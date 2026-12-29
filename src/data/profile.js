@@ -531,7 +531,7 @@ export const projects = [
     technologies: ["Arduino Uno", "4× LDR", "3× servo motor", "C++"],
     image: "",
     imageAlt: "",
-    github: "",
+    github: "https://github.com/devrimdaskiran/akilli-gunes-paneli",
     demo: "",
     details: [
       "Dört ışık sensörü arasındaki fark, güneşin hangi yönde olduğunu gösteriyor. Arduino Uno bu farka bakıp paneli X, Y ve Z eksenlerindeki üç servoyla çeviriyor.",
