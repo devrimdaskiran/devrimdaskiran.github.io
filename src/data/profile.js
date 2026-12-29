@@ -32,7 +32,7 @@ export const profile = {
   // Hakkımda bölümündeki paragraflar
   about: [
     "Meslek lisesinde Elektrik-Elektronik Teknolojisi alanında başlayan teknik eğitimimi, Çanakkale Onsekiz Mart Üniversitesi Çan Meslek Yüksekokulu Mekatronik programında tamamladım. Eğitimim boyunca elektronik, mekanik, otomasyon ve teknik sistemler üzerine çalıştım; endüstriyel ortamda iki dönem staj yaptım.",
-    "AutoCAD, Proteus ISIS, Arduino IDE, Festo FluidSIM, Tinkercad, EasyEDA, Visual Studio ve Python ile teknik çalışmalar gerçekleştirdim. Güneş takip sisteminden ESP32 tabanlı robot köpeğe, ROS tabanlı robot süpürgeden akıllı atık konteyneri sistemine kadar fikirleri çalışan prototiplere dönüştürmeyi seviyorum.",
+    "AutoCAD, Proteus ISIS, Arduino IDE, Festo FluidSIM, Tinkercad, EasyEDA, Visual Studio ve Python ile teknik çalışmalar gerçekleştirdim. Güneş takip sisteminden ESP32 tabanlı robot köpeğe, ROS tabanlı robot süpürgeden akıllı atık konteyneri sistemine kadar fikirleri çalışan prototiplere dönüştürmeyi seviyorum. Yazılım tarafında ise Python ile bulutta kendi kendine çalışan otomasyonlar geliştiriyorum.",
     "Teknik problemlere çözüm odaklı yaklaşan, ekip çalışmasına uyumlu ve üretim ortamında kendini geliştirmeye istekli bir çalışma anlayışına sahibim. Hedefim; endüstriyel otomasyon, elektrik-elektronik, bakım/teknik servis, mekatronik ve robotik alanlarında deneyim kazanmak.",
   ],
   // İlgi / odak alanları (Hakkımda bölümünde etiket olarak görünür)
@@ -117,13 +117,12 @@ export const education = [
       "Elektronik, mekanik, otomasyon ve teknik sistemler üzerine eğitim aldım. Bitirme projesi olarak akıllı çöp konteyneri doluluk ve yönlendirme sistemi geliştirdim.",
   },
   {
-    // Güncel CV'de yer almıyor; kayıt durumun değiştiyse bu bloğu silebilir veya status'u güncelleyebilirsin.
     school: "Anadolu Üniversitesi",
     unit: "Açıköğretim Fakültesi",
     program: "Bilgisayar Programcılığı",
     type: "Açıköğretim (Önlisans)",
-    status: "Öğrenci",
-    start: "",
+    status: "Devam ediyor",
+    start: "2025",
     end: "",
     description:
       "Bilgisayar programlama, yazılım geliştirme ve bilgisayar teknolojileri alanlarında bilgimi geliştiriyorum.",
@@ -167,23 +166,29 @@ export const experience = [
 // KURSLAR VE SERTİFİKALAR
 // ---------------------------------------------------------------------
 export const certificates = [
+  // org: kartta yılın yanında görünen kurum (isteğe bağlı)
   // issuer: kurum adı (sitede bu başlık altında gruplanır)
   // cv: false → yalnızca sitede görünür, CV PDF'ine girmez
   // status: "Devam ediyor" → devam eden eğitim olarak gösterilir
+  { name: "İHA-1 Ticari Pilot Eğitimi", issuer: "Mesleki belgeler", org: "Skyview Havacılık", year: "2026" },
+  { name: "İşyeri Açma Belgesi (Ustalık Yetkisi)", issuer: "Mesleki belgeler", year: "" },
+  { name: "Usta Öğreticilik Belgesi", issuer: "Mesleki belgeler", year: "" },
+  { name: "Temel Radyo Haberleşme Eğitimi", issuer: "Mesleki belgeler", year: "" },
+  { name: "Tehlikeli ve Çok Tehlikeli İşlerde Çelik Yapılandırma Eğitimi", issuer: "Mesleki belgeler", year: "" },
   { name: "ROS ile Robotik Programlama", issuer: "BTK Akademi", year: "2026" },
   { name: "C# Programlama", issuer: "BTK Akademi", year: "2026" },
   { name: "AutoCAD ile 2D Tasarımlar", issuer: "BTK Akademi", year: "2025" },
-  { name: "Autocad ile 3B Mimari Tasarım", issuer: "BTK Akademi", year: "2025" },
+  { name: "AutoCAD ile 3B Mimari Tasarım", issuer: "BTK Akademi", year: "2025" },
   { name: "Proteus ile Devre Tasarımı", issuer: "BTK Akademi", year: "2025" },
   { name: "Projelerle Arduino Programlama", issuer: "BTK Akademi", year: "2025" },
   { name: "Temel Elektronik ve Robotiğe Giriş", issuer: "BTK Akademi", year: "2025" },
-  { name: "Tinkercad ile Arduino", issuer: "BTK Akademi", year: "2025" },
-  { name: "Tinkercad ile Tasarım Dünyasına Giriş", issuer: "BTK Akademi", year: "2025" },
-  { name: "Güvenlik Duvarına Giriş", issuer: "BTK Akademi", year: "2025" },
-  { name: "Temel Çizim Teknikleri", issuer: "BTK Akademi", year: "2025" },
-  { name: "Proje Yönetim Temelleri", issuer: "BTK Akademi", year: "2025" },
-  { name: "Ekip Kurma ve Yönetme", issuer: "BTK Akademi", year: "2025" },
-  { name: "Etkili İletişim Stratejileri", issuer: "BTK Akademi", year: "2025" },
+  { name: "Tinkercad ile Arduino", issuer: "BTK Akademi", year: "2025", cv: false },
+  { name: "Tinkercad ile Tasarım Dünyasına Giriş", issuer: "BTK Akademi", year: "2025", cv: false },
+  { name: "Güvenlik Duvarına Giriş", issuer: "BTK Akademi", year: "2025", cv: false },
+  { name: "Temel Çizim Teknikleri", issuer: "BTK Akademi", year: "2025", cv: false },
+  { name: "Proje Yönetim Temelleri", issuer: "BTK Akademi", year: "2025", cv: false },
+  { name: "Ekip Kurma ve Yönetme", issuer: "BTK Akademi", year: "2025", cv: false },
+  { name: "Etkili İletişim Stratejileri", issuer: "BTK Akademi", year: "2025", cv: false },
   { name: "Uygulamalı Canva", issuer: "BTK Akademi", year: "2025", cv: false },
   { name: "İkna Becerileri", issuer: "BTK Akademi", year: "2025", cv: false },
   { name: "Girişimcilikte Sunum Teknikleri ve İletişim Yönetimi", issuer: "BTK Akademi", year: "2025", cv: false },
@@ -206,19 +211,19 @@ export const certificates = [
   { name: "Karayollarında Trafik Güvenliği Çalışmaları", issuer: "BTK Akademi", year: "2025", cv: false },
   { name: "Devlet ve İl Yollarında Bakım ve İşletme Sürecine Giriş", issuer: "BTK Akademi", year: "2025", cv: false },
   { name: "Özel ve Tarihi Köprüler", issuer: "BTK Akademi", year: "2025", cv: false },
-  { name: "Microsoft Word Temelleri", issuer: "BTK Akademi", year: "2024" },
-  { name: "Microsoft Excel Temelleri", issuer: "BTK Akademi", year: "2024" },
-  { name: "Microsoft PowerPoint", issuer: "BTK Akademi", year: "2024" },
+  { name: "Microsoft Word Temelleri", issuer: "BTK Akademi", year: "2024", cv: false },
+  { name: "Microsoft Excel Temelleri", issuer: "BTK Akademi", year: "2024", cv: false },
+  { name: "Microsoft PowerPoint", issuer: "BTK Akademi", year: "2024", cv: false },
   { name: "İlk Yardım", issuer: "Çan Halk Eğitimi Merkezi (MEB)", year: "2025" },
   { name: "Afet ve Acil Durum Farkındalık Eğitimi", issuer: "MEB Hayat Boyu Öğrenme", year: "2025" },
-  { name: "Bilgisayarda Hızlı Klavye Kullanımı", issuer: "MEB Hayat Boyu Öğrenme", year: "2025" },
-  { name: "Meslek Etiği", issuer: "MEB Hayat Boyu Öğrenme", year: "2026" },
+  { name: "Bilgisayarda Hızlı Klavye Kullanımı", issuer: "MEB Hayat Boyu Öğrenme", year: "2025", cv: false },
+  { name: "Meslek Etiği", issuer: "MEB Hayat Boyu Öğrenme", year: "2026", cv: false },
   { name: "Diksiyon Eğitimi", issuer: "MEB Hayat Boyu Öğrenme", year: "2026" },
   { name: "Genel Sağlık Tarama ve Kontrol Farkındalık Eğitimi", issuer: "MEB Hayat Boyu Öğrenme", year: "2026", cv: false },
   { name: "Ulaşım Sektöründe Mikro İşletmeler İçin Hijyen Eğitimi (İşimiz Temiz)", issuer: "MEB Hayat Boyu Öğrenme", year: "2026", cv: false },
   { name: "Bilgisayar İşletmenliği", issuer: "GASMEK", year: "", status: "Devam ediyor" },
   { name: "Klavye Teknikleri", issuer: "GASMEK", year: "", status: "Devam ediyor" },
-  { name: "İHA-1 (Drone) Pilot Ehliyeti", issuer: "SHGM", year: "", status: "Devam ediyor" },
+  { name: "İHA-1 Ticari Pilot Kaydı", issuer: "SHGM", year: "", status: "Başvuru sürecinde", cv: false },
 ];
 
 // ---------------------------------------------------------------------
@@ -277,7 +282,7 @@ export const skills = [
       { name: "Python", level: "Geliştiriyorum" },
       { name: "C#", level: "Geliştiriyorum" },
       { name: "Visual Studio", level: "" },
-      { name: "Godot 4 (GDScript)", level: "" },
+      { name: "Godot 4", level: "" },
     ],
   },
   {
@@ -298,6 +303,7 @@ export const skills = [
 //   context  : "Lise Projesi" | "Üniversite Projesi" | "Bitirme Projesi" | "Kişisel Proje" | ""
 //   status   : "Geliştirme aşamasında" | "Tamamlandı" | "Prototip" | "" (boşsa gösterilmez)
 //   image    : public/images/projeler/ içindeki dosya (boşsa kategoriye uygun bir görsel çizilir)
+//   cv       : false → proje sitede görünür, CV PDF'ine girmez
 //   github / demo : bağlantı yoksa "" bırak
 //   details  : detay sayfasında görünen paragraflar
 //   Yeni proje eklemek için bir bloğu kopyalayıp düzenle. slug benzersiz olmalı
@@ -331,6 +337,20 @@ export const projects = [
       "Proje ekibi: Devrim Daşkıran, Abdulsamet Korkmaz, Arda Kora, Bedirhan Omurca ve Yiğitcan Arka. Danışman: Yakup Kılıçarslan; projeyi değerlendiren öğretim elemanları: Recep Yavuz Turan, Adem Yavuz Vural, Memduh Emrah Özcan ve Sevcan Turan.",
     ],
     highlights: ["3 kutu + 1 köprü", "Multi-hop mesh", "8 durum kodu", "Harita tabanlı panel"],
+    // Karşılaşılan sorunlar: { problem, solution }
+    challenges: [
+      { problem: "LoRa ile gönderilen mesajların yaklaşık %10'u kayboluyordu; yayın tek yönlüydü ve alındı onayı yoktu.", solution: "Haberleşme painlessMesh ile WiFi mesh ağına taşındı." },
+      { problem: "Deep sleep sırasında lamba sönüyor, kapak açık kalınca cihaz sürekli uyanıp uyuyordu.", solution: "Deep sleep kaldırıldı, sürekli açık mimariye geçildi." },
+      { problem: "Röle açılırken bobinin ani akımı ESP32'yi yeniden başlatıyordu.", solution: "Aynı anda tek kanal çalıştırıldı, ölçüm sırasında lamba kapatıldı." },
+      { problem: "ESP32-S3 köprü sürekli yeniden başlıyordu: painlessMesh, ESP32 kart paketinin 3.1 ve sonrasıyla uyumsuzdu.", solution: "Kart paketi 3.0.7 sürümüne düşürüldü." },
+      { problem: "RTC saati her açılışta kodun derlendiği ana geri dönüyordu.", solution: "Saat ayarı tek seferlik bir derleme seçeneğine bağlandı." },
+    ],
+    gallery: [
+      { src: "images/projeler/akilli-cop-kutusu/web-paneli.webp", thumb: "images/projeler/akilli-cop-kutusu/web-paneli-k.webp", alt: "Çöp kutusu yönetim paneli: doluluk çubuklu üç kutu kartı", caption: "Flask web paneli: kutuların doluluğu, sorun durumu ve son veri zamanı." },
+      { src: "images/projeler/akilli-cop-kutusu/test-duzenegi.webp", thumb: "images/projeler/akilli-cop-kutusu/test-duzenegi-k.webp", alt: "Beyaz kutu içinde ESP32, ultrasonik sensörler ve kablolama", caption: "Test düzeneği: ESP32 ve 4 ultrasonik sensör, kutunun içine yerleştirilmiş halde." },
+      { src: "images/projeler/akilli-cop-kutusu/blok-semasi.webp", thumb: "images/projeler/akilli-cop-kutusu/blok-semasi-k.webp", alt: "Çöp kutusu düğümünün donanım blok şeması", caption: "Kutu düğümünün donanım blok şeması." },
+      { src: "images/projeler/akilli-cop-kutusu/mesh.webp", thumb: "images/projeler/akilli-cop-kutusu/mesh-k.webp", alt: "Köprü ve üç düğümden oluşan ESP mesh ağ topolojisi", caption: "Mesh ağ topolojisi: ESP32-S3 köprü (kök) ve üç kutu düğümü." },
+    ],
   },
   {
     slug: "akilli-sera-ros2",
@@ -351,6 +371,28 @@ export const projects = [
       "Proje ekibi: Devrim Daşkıran, Abdulsamet Korkmaz, Arda Kora, Nilşan Küçükler ve Fatma Serra Yeşilçayır. Ders hocası: Recep Yavuz Turan (ROS 2).",
     ],
     highlights: ["5 ROS 2 node", "Özel service + action", "15 bitki profili", "Fişe tak, çalışsın"],
+    // Kendi sunucumuzdaki video: public/images/projeler/ içinde
+    videoFile: {
+      src: "images/projeler/akilli-sera-ros2/demo.mp4",
+      poster: "images/projeler/akilli-sera-ros2/demo-kapak.webp",
+      caption: "Çalışan prototip (53 sn, sessiz).",
+    },
+    // Karşılaşılan sorunlar: { problem, solution }
+    challenges: [
+      { problem: "SHT30 sensörü sürekli -45 °C ve %0 nem gösteriyordu; ölçüm komutundan sonra beklenmeden okunuyordu.", solution: "Tek seferlik ölçüm komutu ve 20 ms bekleme eklendi." },
+      { problem: "Pompa ve fan 12 V'ta çalışmıyordu; adaptörde çizgili kablo eksi çıkmış, kutuplar ters bağlanmıştı.", solution: "Kutuplar multimetreyle ölçülüp düzeltildi." },
+      { problem: "Röle komutun tersine davranıyordu.", solution: "Modülün aktif-LOW olduğu görüldü, sürücü kodu buna göre ayarlandı." },
+      { problem: "Telefonun hotspot'u her açılışta farklı IP veriyor, panel adresi değişiyordu.", solution: "Statik IP atayan bir betik yazıldı ve bağlantıya öncelik verildi." },
+      { problem: "RViz ekranı boştu; TF çerçevesi tanımlı değildi.", solution: "Görselleştirme node'u başlatıldı ve static_transform_publisher eklendi." },
+    ],
+    gallery: [
+      { src: "images/projeler/akilli-sera-ros2/genel.webp", thumb: "images/projeler/akilli-sera-ros2/genel-k.webp", alt: "Ahşap çerçeveli, pleksi duvarlı sera prototipi", caption: "Sera prototipi: ahşap çerçeve, pleksi duvarlar ve fideler." },
+      { src: "images/projeler/akilli-sera-ros2/ic-detay.webp", thumb: "images/projeler/akilli-sera-ros2/ic-detay-k.webp", alt: "Seranın içi: fideler, sulama hortumu ve fan", caption: "İç görünüm: sulama hortumu, fideler ve fan." },
+      { src: "images/projeler/akilli-sera-ros2/ust-gorunum.webp", thumb: "images/projeler/akilli-sera-ros2/ust-gorunum-k.webp", alt: "Seranın üstten görünümü; su deposu, fan ve hortum", caption: "Üstten görünüm: su deposu, fan ve sulama hattı." },
+      { src: "images/projeler/akilli-sera-ros2/elektronik.webp", thumb: "images/projeler/akilli-sera-ros2/elektronik-k.webp", alt: "Karton kutu içinde Raspberry Pi ve röle modülü", caption: "Elektronik kutusu: Raspberry Pi ve röle modülü." },
+      { src: "images/projeler/akilli-sera-ros2/web-paneli.webp", thumb: "images/projeler/akilli-sera-ros2/web-paneli-k.webp", alt: "Akıllı sera web paneli: sıcaklık, nem, çalışma modu ve grafik", caption: "Web paneli: canlı sıcaklık/nem, çalışma modu, grafik ve sunucu sağlığı." },
+      { src: "images/projeler/akilli-sera-ros2/baglanti.webp", thumb: "images/projeler/akilli-sera-ros2/baglanti-k.webp", alt: "Sensör, röle, pompa ve fan bağlantı şeması", caption: "Bağlantı şeması: SHT30, röle, pompa, fan ve ortak GND." },
+    ],
   },
   {
     slug: "dert-yenilenebilir-enerji",
@@ -371,6 +413,17 @@ export const projects = [
       "Proje ekibi: Abdulsamet Korkmaz, Devrim Daşkıran, Arda Kora ve Bedirhan Omurca. Yenilenebilir Enerji Kaynakları dersi projesi.",
     ],
     highlights: ["2 prototip aşaması", "3D baskı", "Savonius VAWT", "4 kişilik ekip"],
+    // Karşılaşılan sorunlar: { problem, solution }
+    challenges: [
+      { problem: "Mazgal altı türbinin başlangıç torku düşüktü; düşük rüzgâr hızında hiç dönmedi.", solution: "Düşük hızda yüksek tork üreten Savonius tipi dikey eksenli türbine geçildi." },
+      { problem: "Türbülanslı akışta kanatlar titreşti ve deforme oldu.", solution: "Her yönden rüzgâr alabilen S profilli kanat tasarlandı." },
+      { problem: "Kapalı ve dar hacimde mekanik kayıplar yüksekti.", solution: "Türbin mazgalın altından yol ortasındaki refüje taşındı." },
+    ],
+    gallery: [
+      { src: "images/projeler/dert-yenilenebilir-enerji/tasarim-evrimi.webp", thumb: "images/projeler/dert-yenilenebilir-enerji/tasarim-evrimi-k.webp", alt: "Mazgal altı türbinden refüje entegre türbine tasarım evrimi", caption: "Tasarımın evrimi: mazgal altı türbinden refüje entegre Savonius türbinine." },
+      { src: "images/projeler/dert-yenilenebilir-enerji/savonius.webp", thumb: "images/projeler/dert-yenilenebilir-enerji/savonius-k.webp", alt: "Savonius rotorunun 3B modeli", caption: "Savonius rotorunun temsili 3B modeli." },
+      { src: "images/projeler/dert-yenilenebilir-enerji/tahmini.webp", thumb: "images/projeler/dert-yenilenebilir-enerji/tahmini-k.webp", alt: "İki tasarımın hava hızına göre tahmini voltaj ve güç grafiği", caption: "Tahmini performans karşılaştırması. Değerler ölçüm değil, rapordaki öngörülerdir." },
+    ],
   },
   {
     slug: "ros-robot-supurge",
@@ -390,6 +443,17 @@ export const projects = [
       "Gömülü Sistemler dersi kapsamında 3. dönemde geliştirildi. Proje ekibi: Alparslan Kılıçarslan, Abdulsamet Korkmaz, Devrim Daşkıran, Mustafa Çakıcı, Ali Ekinci, Fedai Koyun, Abdussamed Orhan ve Hakan Cem Tapu. Ders hocası: Recep Yavuz Turan.",
     ],
     highlights: ["LiDAR", "SLAM haritalama", "RViz", "Diferansiyel sürüş"],
+    videoFile: {
+      src: "images/projeler/slam-robot-supurge/tanitim.mp4",
+      poster: "images/projeler/slam-robot-supurge/tanitim-kapak.webp",
+      caption: "Robotun tanıtım videosu (14 sn, sessiz).",
+    },
+    gallery: [
+      { src: "images/projeler/slam-robot-supurge/on.webp", thumb: "images/projeler/slam-robot-supurge/on-k.webp", alt: "Robotun önden görünümü; üstte LiDAR", caption: "Üst katta LiDAR, alt katta step motorlar ve elektronik." },
+      { src: "images/projeler/slam-robot-supurge/yan.webp", thumb: "images/projeler/slam-robot-supurge/yan-k.webp", alt: "Robotun yandan görünümü", caption: "Ahşap ara parçalarla iki katlı şasi, altta sarhoş teker." },
+      { src: "images/projeler/slam-robot-supurge/elektronik.webp", thumb: "images/projeler/slam-robot-supurge/elektronik-k.webp", alt: "Breadboard üzerinde step motor sürücüleri", caption: "Elektronik katı: step motor sürücüleri ve kablolama." },
+      { src: "images/projeler/slam-robot-supurge/atolye.webp", thumb: "images/projeler/slam-robot-supurge/atolye-k.webp", alt: "Atölyede taşlama sırasında çıkan kıvılcımlar", caption: "Atölyede yapım aşaması." },
+    ],
   },
   {
     slug: "robotik-kopek",
@@ -416,6 +480,27 @@ export const projects = [
       { src: "images/projeler/robotik-kopek/elektronik.webp", thumb: "images/projeler/robotik-kopek/elektronik-k.webp", alt: "Gövdedeki ESP32, PCA9685 ve soğutuculu DC-DC dönüştürücü", caption: "Elektronik yerleşim: ESP32, PCA9685 ve soğutuculu DC-DC düşürücü dönüştürücü gövdeye monte edilmiş." },
       { src: "images/projeler/robotik-kopek/servo-testi.webp", thumb: "images/projeler/robotik-kopek/servo-testi-k.webp", alt: "Devrim Daşkıran montaj öncesinde MG90S servoları breadboard üzerinde test ediyor", caption: "Montaj öncesi test: 8 MG90S servo breadboard üzerinde bağlanıp multimetreyle kontrol ediliyor." },
     ],
+  },
+  {
+    slug: "is-radar",
+    title: "AI Career Radar — İş İlanı Takip Botu",
+    category: "yazilim",
+    context: "Kişisel Proje",
+    status: "Aktif kullanımda",
+    cv: false, // CV PDF'ine girmez
+    summary:
+      "İş ilanlarını toplayan, şartlarını okuyup 100 üzerinden puanlayan ve uygun olanları Telegram'dan bildiren Python botu.",
+    technologies: ["Python", "GitHub Actions", "Telegram Bot API", "Gemini API", "SQLAlchemy", "BeautifulSoup", "pytest", "Fernet şifreleme"],
+    image: "images/projeler/is-radar.webp",
+    imageAlt: "AI Career Radar akışı: topla, oku, puanla, bildir",
+    github: "https://github.com/devrimdaskiran/is-radar",
+    demo: "",
+    details: [
+      "Bot, özel sektör ve kamu ilan kaynaklarını gün boyu her 30 dakikada bir tarıyor. GitHub Actions üzerinde çalıştığı için bilgisayarın açık olması gerekmiyor.",
+      "Her ilandan eğitim, bölüm, deneyim, askerlik ve ehliyet şartları çıkarılıyor. Zorunlu şartlar puandan ayrı değerlendiriliyor: karşılanmayan bir zorunlu şart varsa ilan, puanı ne olursa olsun bildirilmiyor. Kalanlar altı ağırlıklı ölçütle puanlanıyor.",
+      "Depo herkese açık olduğu için kişisel profil ve kayıtlar şifreli saklanıyor, anahtar yalnızca GitHub Secrets'ta duruyor.",
+    ],
+    highlights: ["Bulutta kendi kendine çalışır", "Zorunlu şart kontrolü", "Şifreli kayıt", "Otomatik testler"],
   },
   {
     slug: "akilli-gunes-takip-paneli",
@@ -448,7 +533,7 @@ export const projects = [
     context: "Kişisel Proje",
     status: "Geliştirme aşamasında",
     summary:
-      "Küçük miktarlarda su toplayarak bir göl oluşturmayı hedefleyen, ilerlemeye dayalı bir oyun.",
+      "Avucunla su taşıyarak başlayıp pompa, boru ve otomasyon sistemleriyle koca bir göl doldurduğun 3B ilerleme oyunu.",
     technologies: ["Godot 4", "GDScript"],
     image: "images/projeler/damla-damla-gol-olur.webp",
     imageAlt: "Damla Damla Göl Olur oyunundan ekran görüntüsü: göl dolduğunda çıkan \"Damla damla göl oldu!\" ekranı",
@@ -457,12 +542,35 @@ export const projects = [
     details: [
       "Damla Damla Göl Olur, Godot 4 oyun motoruyla geliştirdiğim bir oyun projesi. Oyuncu başlangıçta çok küçük miktarlarda su taşıyarak işe başlar ve amacı zamanla bir göl oluşturmaktır.",
       "Oyun ilerledikçe kaşık, bardak, kova ve el arabası gibi taşıma araçlarının yanı sıra boru sistemleri, hidrofor ve otomasyon sistemleri gibi geliştirmeler açılır. Projenin amacı, su toplama ve göl oluşturma sürecini adım adım büyüyen bir ilerleme deneyimine dönüştürmek.",
+      "Oyunda 150 seviye, teknoloji ağacı ve sekiz kategorili bir Su Dükkânı var. Haritalar 300 litrelik Küçük Gölet'ten 5 milyar litrelik Hazar Gölü'ne kadar uzanıyor. Android için test sürümleri de hazırlandı.",
     ],
-    highlights: ["Kaşık", "Bardak", "Kova", "El arabası", "Boru sistemleri", "Hidrofor", "Otomasyon sistemleri"],
+    cv: false,
+    highlights: ["150 seviye", "Teknoloji ağacı", "8 kategorili dükkân", "Su çarkı, pompa ve boru hatları"],
     gallery: [
       { src: "images/projeler/damla-damla-gol-olur/gol-doldu.webp", thumb: "images/projeler/damla-damla-gol-olur/gol-doldu-k.webp", alt: "Oyunda göl tamamen dolduğunda çıkan Damla damla göl oldu ekranı", caption: "Göl tamamen dolduğunda: seviye 34, 12.000 L/sn otomasyon; arkada su çarkları, şelale ve boru hatları." },
       { src: "images/projeler/damla-damla-gol-olur/seviye-150.webp", thumb: "images/projeler/damla-damla-gol-olur/seviye-150-k.webp", alt: "Oyunda en yüksek seviye olan 150'de Hazar Gölü haritası, zincirli kovalı bant ve su çarkları", caption: "Son seviye (150): Hazar Gölü haritasında 5 milyar litrelik göl, 17.400 L/sn otomasyon; zincirli kovalı bant, su çarkları, şelale ve boru hatları." },
       { src: "images/projeler/damla-damla-gol-olur/su-dukkani.webp", thumb: "images/projeler/damla-damla-gol-olur/su-dukkani-k.webp", alt: "Oyundaki Su Dükkânı ekranı: el ekipmanları, taşıma, kanallar, pompa ve otomasyon kategorileri", caption: "Su Dükkânı: önce teknoloji ağacından açılır, sonra satın alınır ve yükseltilir. Büyük kova, bidon, su fıçısı gibi kaplar; pompa, boru ve otomasyon kategorileri." },
     ],
+  },
+  {
+    slug: "musicai",
+    title: "MUSİCAİ — Yapay Zekâ ile Şarkı Üretim Hattı",
+    category: "yazilim",
+    context: "Kişisel Proje",
+    status: "Aktif kullanımda",
+    cv: false,
+    summary:
+      "Haftada iki kez Türkçe şarkı sözü, müzik, kapak ve video üreten; Telegram'dan onay alınca yayına hazırlayan otomasyon.",
+    technologies: ["Python", "GitHub Actions", "ACE-Step 1.5", "Gemini API", "FFmpeg", "Telegram Bot API"],
+    image: "images/projeler/musicai.webp",
+    imageAlt: "MUSİCAİ akışı: söz, müzik, video, onay",
+    github: "https://github.com/devrimdaskiran/musicai",
+    demo: "",
+    details: [
+      "Sözleri yapay zekâ yazıyor, kod denetliyor: yasaklı kelimeler, eski şarkılarla tekrar, hece ölçüsü ve şarkı yapısı kontrol ediliyor. Kurala uymayan sözler modele düzelttiriliyor.",
+      "Müzik, açık kaynaklı ACE-Step 1.5 modeliyle ekran kartı olmadan GitHub'ın sunucularında üretiliyor. Ardından kapak, tam video ve dikey kısa video hazırlanıyor.",
+      "Hiçbir şarkı onaysız yayınlanmıyor: sonuç Telegram'a geliyor, onaylanırsa yapay içerik etiketiyle yükleniyor.",
+    ],
+    highlights: ["Uçtan uca otomasyon", "Kodla söz denetimi", "İnsan onayı", "Açık kaynak model"],
   },
 ];

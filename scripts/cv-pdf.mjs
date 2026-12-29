@@ -41,6 +41,10 @@ await page.pdf({
 });
 await browser.close();
 
+// Tek sayfa kontrolü: taşarsa uyarır (sertifika veya projelere cv: false ekleyerek kısaltılabilir)
+const pages = ((await fs.readFile(out)).toString("latin1").match(/\/Type\s*\/Page\b(?!s)/g) || []).length;
+if (pages > 1) console.warn(`⚠ CV PDF ${pages} sayfa oldu; tek sayfa için profile.js içinde bazı öğelere cv: false ekle.`);
+
 // PDF meta verileri (başlık, yazar) — Playwright bunları <title>'dan alır
 const size = (await fs.stat(out)).size;
 console.log(`✔ CV PDF oluşturuldu → dist/${profile.cvPdf} (${Math.round(size / 1024)} KB)`);

@@ -179,3 +179,15 @@ Yayından sonra senin yapman gerekenler:
 5. LinkedIn, GitHub profil README'si ve Instagram biyografine site adresini ekle — bu bağlantılar Google'ın siteyi "Devrim Daşkıran" ile ilişkilendirmesine yardım eder.
 
 Not: Google'da görünmek genellikle birkaç gün ile birkaç hafta sürer; sıralama garanti edilemez.
+
+## Proje sayfası alanları (`src/data/profile.js`)
+
+| Alan | Ne işe yarar |
+| --- | --- |
+| `gallery` | Fotoğraflar; tıklanınca sayfa içinde büyür (`src`, `thumb`, `alt`, `caption`) |
+| `video` | YouTube videosu (`youtube`: video kimliği) |
+| `videoFile` | Sitede barındırılan kısa video (`src`, `poster`, `caption`) |
+| `challenges` | Karşılaşılan sorunlar ve çözümleri (`problem`, `solution`) |
+| `cv: false` | Proje veya sertifika sitede görünür, CV PDF'ine girmez (CV'yi tek sayfada tutmak için) |
+
+Paylaşım görseli (LinkedIn, WhatsApp): `public/images/og/<slug>.jpg`, 1200×630.

@@ -2,7 +2,7 @@
 // Çalıştırma: npm run build   →   çıktı: dist/
 // Harici bağımlılık kullanmaz (yalnızca Node.js).
 
-import { promises as fs } from "node:fs";
+import { promises as fs, existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { icons, categoryIcon } from "./icons.mjs";
@@ -77,11 +77,42 @@ function videoEmbed(p) {
     </figure>`;
 }
 
-// Fotoğraf galerisi: küçük görsele tıklanınca tam boyutu açılır
+// Sitede barındırılan kısa video (yalnızca oynatılınca indirilir)
+function videoFileBlock(p, base) {
+  const v = p.videoFile;
+  if (!has(v?.src)) return "";
+  return `<h2 class="sub-title">Video</h2>
+    <figure class="video-file"><video controls muted playsinline preload="none" poster="${base}${esc(v.poster)}" aria-label="${esc(p.title)} videosu"><source src="${base}${esc(v.src)}" type="video/mp4"></video>${has(v.caption) ? `<figcaption>${esc(v.caption)}</figcaption>` : ""}</figure>`;
+}
+
+// Karşılaşılan sorunlar ve çözümler
+function challengesBlock(p) {
+  if (!has(p.challenges)) return "";
+  return `<h2 class="sub-title">Karşılaştığımız sorunlar ve çözümler</h2>
+    <ol class="challenges">${p.challenges
+      .map((c) => `<li class="card"><p><span class="ch-label ch-bad">Sorun</span>${esc(c.problem)}</p><p><span class="ch-label ch-ok">Çözüm</span>${esc(c.solution)}</p></li>`)
+      .join("")}</ol>`;
+}
+
+// Önceki / sonraki proje
+function projectNav(p, base) {
+  const i = projects.indexOf(p);
+  const n = projects.length;
+  const link = (q, label, cls) => `<a class="card pn ${cls}" href="${base}projeler/${esc(q.slug)}/"><span>${label}</span><strong>${esc(q.title)}</strong></a>`;
+  return `<nav class="project-nav" aria-label="Diğer projeler">${link(projects[(i - 1 + n) % n], "← Önceki proje", "prev")}${link(projects[(i + 1) % n], "Sonraki proje →", "next")}</nav>`;
+}
+
+// Paylaşım görseli: public/images/og/<slug>.jpg varsa o, yoksa sitenin genel görseli
+const ogFor = (p) => {
+  const rel = `images/og/${p.slug}.jpg`;
+  return existsSync(path.join(ROOT, "public", rel)) ? { ogImage: rel, ogAlt: p.title } : {};
+};
+
+// Fotoğraf galerisi: küçük görsele tıklanınca büyük hali sayfada açılır (JS kapalıysa yeni sekmede)
 function galleryBlock(p, base) {
   if (!has(p.gallery)) return "";
   return `<h2 class="sub-title">Fotoğraflar</h2>
-    <ul class="gallery">${p.gallery
+    <ul class="gallery" data-gallery>${p.gallery
       .map(
         (g) => `<li><figure><a href="${base}${esc(g.src)}" target="_blank" rel="noopener"><img src="${base}${esc(g.thumb || g.src)}" alt="${esc(g.alt)}" loading="lazy" decoding="async" width="600" height="450"></a>${has(g.caption) ? `<figcaption>${esc(g.caption)}</figcaption>` : ""}</figure></li>`
       )
@@ -89,7 +120,7 @@ function galleryBlock(p, base) {
 }
 
 // ---------- ortak şablon ----------
-function layout({ pagePath, title, description, body, base, type = "website", jsonld = [], bodyClass = "", noindex = false, ogImage = "images/og-image.jpg" }) {
+function layout({ pagePath, title, description, body, base, type = "website", jsonld = [], bodyClass = "", noindex = false, ogImage = "images/og-image.jpg", ogAlt = "" }) {
   const url = abs(pagePath);
   const ld = jsonld.map((o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, "\\u003c")}</script>`).join("\n");
   const html = `<!doctype html>
@@ -114,7 +145,7 @@ ${has(site.googleSiteVerification) ? `<meta name="google-site-verification" cont
 <meta property="og:image" content="${abs(ogImage)}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="${esc(profile.name)} — ${esc(profile.title)}">
+<meta property="og:image:alt" content="${esc(ogAlt || `${profile.name} — ${profile.title}`)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(description)}">
@@ -146,9 +177,9 @@ ${footer(base)}
 const NAV = [
   ["#anasayfa", "Ana Sayfa"],
   ["#hakkimda", "Hakkımda"],
-  ["#egitim", "Eğitim"],
-  ["#yetenekler", "Yetenekler"],
   ["#projeler", "Projeler"],
+  ["#yetenekler", "Yetenekler"],
+  ["#egitim", "Eğitim"],
   ["cv/", "CV"],
   ["#iletisim", "İletişim"],
 ];
@@ -210,6 +241,10 @@ function personLd() {
   if (profile.private.showBirthDate && has(profile.private.birthDate)) o.birthDate = profile.private.birthDate;
   return o;
 }
+const profilePageLd = () => {
+  const { "@context": _c, ...person } = personLd();
+  return { "@context": "https://schema.org", "@type": "ProfilePage", url: SITE_URL, inLanguage: "tr-TR", dateModified: new Date().toISOString(), mainEntity: person };
+};
 const websiteLd = () => ({
   "@context": "https://schema.org",
   "@type": "WebSite",
@@ -283,7 +318,7 @@ function aboutSection() {
 function educationSection() {
   const items = education
     .map((e) => {
-      const dates = [e.start, e.end].filter(has).join(" – ");
+      const dates = [e.start, e.end || (has(e.start) && e.status === "Devam ediyor" ? "devam ediyor" : "")].filter(has).join(" – ");
       const meta = [
         has(e.type) ? `<span>${esc(e.type)}</span>` : "",
         has(dates) ? `<span>${esc(dates)}</span>` : "",
@@ -305,7 +340,7 @@ function educationSection() {
     .join("");
   return `<section class="section section-alt" id="egitim" aria-labelledby="egitim-title">
   <div class="container">
-    <div class="section-head"><p class="kicker">02 · Eğitim</p><h2 id="egitim-title">Eğitim ve deneyim</h2></div>
+    <div class="section-head"><p class="kicker">04 · Eğitim</p><h2 id="egitim-title">Eğitim ve deneyim</h2></div>
     <ol class="timeline">${items}</ol>
     ${experienceBlock()}
     ${certificatesBlock()}
@@ -332,7 +367,7 @@ function experienceBlock() {
 
 function certificatesBlock() {
   if (!certificates.length) return "";
-  const groupOf = (c) => (has(c.status) ? "Devam eden eğitimler" : /MEB|Halk Eğitim/i.test(c.issuer || "") ? "MEB · e-Yaygın" : c.issuer || "Diğer");
+  const groupOf = (c) => (has(c.status) ? "Devam edenler" : /MEB|Halk Eğitim/i.test(c.issuer || "") ? "MEB · e-Yaygın" : c.issuer || "Diğer");
   const groups = [];
   for (const c of certificates) {
     const g = groupOf(c);
@@ -342,14 +377,16 @@ function certificatesBlock() {
   }
   const card = (c) =>
     `<li class="card cert"><span class="skill-icon">${icons.file}</span><span><strong>${esc(c.name)}</strong>${
-      [c.status ? c.issuer : "", c.year].filter(has).length ? `<span>${esc([c.status ? c.issuer : "", c.year].filter(has).join(" · "))}</span>` : ""
+      [c.status ? c.issuer : c.org, c.year].filter(has).length ? `<span>${esc([c.status ? c.issuer : c.org, c.year].filter(has).join(" · "))}</span>` : ""
     }${has(c.status) ? `<span class="level lvl-1">${esc(c.status)}</span>` : ""}</span></li>`;
   const done = certificates.filter((c) => !has(c.status)).length;
   return `<h3 class="sub-title sub-title-lg" id="sertifikalar">Kurslar ve sertifikalar <span class="cert-count">(${done})</span></h3>
   ${groups
     .map((g) => {
-      const main = g.items.filter((c) => c.cv !== false);
-      const rest = g.items.filter((c) => c.cv === false);
+      // Her grupta ilk 6 belge kart olarak, kalanı açılır listede görünür
+      const sorted = [...g.items.filter((c) => c.cv !== false), ...g.items.filter((c) => c.cv === false)];
+      const main = sorted.slice(0, 6);
+      const rest = sorted.slice(6);
       const more = rest.length
         ? `<details class="cert-more"><summary>+${rest.length} diğer sertifika</summary><ul class="cert-mini">${rest
             .map((c) => `<li>${esc(c.name)}${has(c.year) ? ` <span>${esc(c.year)}</span>` : ""}</li>`)
@@ -387,7 +424,7 @@ function projectCard(p) {
     <div class="project-meta"><span class="cat">${esc(p.context || catName(p.category))}</span>${has(p.status) ? `<span class="badge">${esc(p.status)}</span>` : ""}</div>
     <h3><a href="{{base}}projeler/${esc(p.slug)}/">${esc(p.title)}</a></h3>
     <p>${esc(p.summary)}</p>
-    ${has(p.technologies) ? `<ul class="tech" aria-label="Kullanılan teknolojiler">${p.technologies.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
+    ${has(p.technologies) ? `<ul class="tech" aria-label="Kullanılan teknolojiler">${p.technologies.slice(0, 5).map((t) => `<li>${esc(t)}</li>`).join("")}${p.technologies.length > 5 ? `<li class="more">+${p.technologies.length - 5}</li>` : ""}</ul>` : ""}
     <div class="project-actions">
       <a class="link" href="{{base}}projeler/${esc(p.slug)}/">Detayları görüntüle ${icons.arrow}</a>
       ${has(p.github) ? `<a class="link" href="${esc(p.github)}" target="_blank" rel="noopener">${icons.github} GitHub</a>` : ""}
@@ -417,8 +454,8 @@ function projectsSection() {
     .join("");
   return `<section class="section section-alt" id="projeler" aria-labelledby="projeler-title">
   <div class="container">
-    <div class="section-head"><p class="kicker">04 · Projeler</p><h2 id="projeler-title">Portfolyo</h2>
-    <p class="section-note">Oyun geliştirme, elektronik, CAD ve yazılım alanlarında üzerinde çalıştığım projeler.</p></div>
+    <div class="section-head"><p class="kicker">02 · Projeler</p><h2 id="projeler-title">Portfolyo</h2>
+    <p class="section-note">Elektronik, robotik, CAD, yazılım ve oyun projelerim. Detay sayfalarında fotoğraflar, videolar ve karşılaştığımız sorunların çözümleri var.</p></div>
     <div class="filters" role="group" aria-label="Projeleri kategoriye göre filtrele">${filters}</div>
     <div class="projects-grid" aria-live="polite">${projects.map(projectCard).join("")}${empties}</div>
   </div>
@@ -489,7 +526,7 @@ function contactSection() {
 
 // ---------- sayfalar ----------
 function homePage() {
-  const body = [heroSection(), aboutSection(), educationSection(), skillsSection(), projectsSection(), cvSection(), contactSection()].join("\n");
+  const body = [heroSection(), aboutSection(), projectsSection(), skillsSection(), educationSection(), cvSection(), contactSection()].join("\n");
   return layout({
     pagePath: "",
     base: "",
@@ -497,7 +534,7 @@ function homePage() {
     description: `${profile.name} — ${profile.title}. Elektronik, otomasyon, Arduino/ESP32, CAD ve yazılım projelerini içeren kişisel web sitesi ve teknik portfolyo. CV ve iletişim bilgileri.`,
     body,
     type: "profile",
-    jsonld: [personLd(), websiteLd()],
+    jsonld: [profilePageLd(), websiteLd()],
     bodyClass: "home",
   });
 }
@@ -513,7 +550,9 @@ function projectPage(p) {
     ${has(p.image) || !has(p.video?.youtube) ? projectArt(p, "project-hero-media") : ""}
     ${has(p.video?.youtube) ? videoEmbed(p) : ""}
     <div class="prose">${(p.details || []).map((d) => `<p>${esc(d)}</p>`).join("")}</div>
+    ${videoFileBlock(p, base)}
     ${galleryBlock(p, base)}
+    ${challengesBlock(p)}
     ${has(p.highlights) ? `<h2 class="sub-title">Öne çıkan özellikler</h2><ul class="tags">${p.highlights.map((h) => `<li>${esc(h)}</li>`).join("")}</ul>` : ""}
     ${has(p.technologies) ? `<h2 class="sub-title">Kullanılan teknolojiler</h2><ul class="tech">${p.technologies.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
     <div class="actions">
@@ -521,6 +560,7 @@ function projectPage(p) {
       ${has(p.github) ? btn(esc(p.github), "GitHub deposu", "github", "btn", ' target="_blank" rel="noopener"') : ""}
       ${has(p.demo) ? btn(esc(p.demo), "Canlı demo", "external", "btn btn-primary", ' target="_blank" rel="noopener"') : ""}
     </div>
+    ${projectNav(p, base)}
   </div>
 </article>`;
   const url = abs(`projeler/${p.slug}/`);
@@ -531,7 +571,7 @@ function projectPage(p) {
     description: `${p.summary} — ${profile.name} tarafından geliştirilen ${catName(p.category).toLowerCase()} projesi.`,
     body,
     type: "article",
-    ...(has(p.image) ? { ogImage: p.image } : {}),
+    ...ogFor(p),
     jsonld: [
       {
         "@context": "https://schema.org",
@@ -541,6 +581,8 @@ function projectPage(p) {
         url,
         inLanguage: "tr-TR",
         keywords: p.technologies.join(", "),
+        ...(has(p.image) ? { image: abs(p.image) } : {}),
+        ...(has(p.github) ? { sameAs: p.github } : {}),
         creativeWorkStatus: p.status || undefined,
         author: { "@type": "Person", name: profile.name, url: SITE_URL },
       },
@@ -554,10 +596,10 @@ function cvPage() {
   const base = "../";
   const edu = education
     .map((e) => {
-      const dates = [e.start, e.end].filter(has).join(" – ");
+      const dates = [e.start, e.end || (has(e.start) && e.status === "Devam ediyor" ? "devam ediyor" : "")].filter(has).join(" – ");
       return `<div class="cv-entry">
         <div class="cv-entry-head"><h3>${esc(e.program)}${has(e.degree) ? ` — ${esc(e.degree)}` : ""}</h3>${has(dates) ? `<span>${esc(dates)}</span>` : ""}</div>
-        <p class="cv-org">${esc(e.school)}${has(e.unit) ? `, ${esc(e.unit)}` : ""}${has(e.type) ? ` · ${esc(e.type)}` : ""}${has(e.status) ? ` · ${esc(e.status)}` : ""}${has(e.gpa) ? ` · Not ortalaması: ${esc(e.gpa)}` : ""}</p>
+        <p class="cv-org">${esc(e.school)}${has(e.unit) ? `, ${esc(e.unit)}` : ""}${has(e.type) ? ` · ${esc(e.type)}` : ""}${has(e.status) ? ` · ${esc(e.status)}` : ""}${has(e.gpa) ? ` · GNO: ${esc(e.gpa)}` : ""}</p>
       </div>`;
     })
     .join("");
@@ -575,6 +617,7 @@ function cvPage() {
     })
     .join("");
   const pr = projects
+    .filter((p) => p.cv !== false)
     .map(
       (p) => `<div class="cv-entry">
         <div class="cv-entry-head"><h3>${esc(p.title)}${has(p.context) ? ` | ${esc(p.context)}` : ""}</h3>${has(p.status) ? `<span>${esc(p.status)}</span>` : ""}</div>
@@ -585,8 +628,7 @@ function cvPage() {
   const exp = experience
     .map(
       (x) => `<div class="cv-entry">
-        <div class="cv-entry-head"><h3>${esc(x.role)}</h3><span>${esc([x.start, x.end].filter(has).join(" – "))}</span></div>
-        <p class="cv-org">${esc(x.company)}${has(x.location) ? ` · ${esc(x.location)}` : ""}</p>
+        <div class="cv-entry-head"><h3>${esc(x.role)} <small>· ${esc(x.company)}${has(x.location) ? `, ${esc(x.location)}` : ""}</small></h3><span>${esc([x.start, x.end].filter(has).join(" – "))}</span></div>
         ${has(x.description) ? `<p>${esc(x.description)}</p>` : ""}
       </div>`
     )
@@ -596,8 +638,8 @@ function cvPage() {
     .map((c) => esc(c.name) + (has(c.year) ? ` (${esc(c.year)})` : ""))
     .join(" · ");
   const certsOngoing = certificates
-    .filter((c) => has(c.status))
-    .map((c) => esc(c.name) + (has(c.issuer) ? ` (${esc(c.issuer)})` : ""))
+    .filter((c) => has(c.status) && c.cv !== false)
+    .map((c) => esc(c.name) + (has(c.issuer) ? ` (${esc(c.issuer)}${c.status !== "Devam ediyor" ? `, ${esc(c.status.toLocaleLowerCase("tr"))}` : ""})` : ""))
     .join(" · ");
   const extraLines = [
     ...(profile.languages || []).map((l) => `<li><strong>${esc(l.name)}:</strong> ${esc(l.level)}</li>`),

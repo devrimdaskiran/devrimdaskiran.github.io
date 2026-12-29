@@ -61,6 +61,44 @@
     });
   }
 
+  // Fotoğraf galerisi: büyük görünüm (ok tuşları, Esc ve kaydırma ile gezilir)
+  const shots = [...document.querySelectorAll("[data-gallery] a")];
+  if (shots.length && typeof HTMLDialogElement === "function") {
+    const dlg = document.createElement("dialog");
+    dlg.className = "lightbox";
+    dlg.setAttribute("aria-label", "Fotoğraf görüntüleyici");
+    dlg.innerHTML = '<figure><img alt=""></figure><p class="lb-cap" aria-live="polite"></p><button type="button" class="lb-btn lb-prev" aria-label="Önceki">‹</button><button type="button" class="lb-btn lb-next" aria-label="Sonraki">›</button><button type="button" class="lb-btn lb-close" aria-label="Kapat">×</button>';
+    document.body.append(dlg);
+    const img = dlg.querySelector("img");
+    let cur = 0;
+    const show = (i) => {
+      cur = (i + shots.length) % shots.length;
+      const a = shots[cur];
+      img.src = a.href;
+      img.alt = a.querySelector("img").alt;
+      const cap = a.parentElement.querySelector("figcaption");
+      dlg.querySelector(".lb-cap").textContent = (cap ? cap.textContent + " " : "") + "(" + (cur + 1) + "/" + shots.length + ")";
+    };
+    shots.forEach((a, i) => a.addEventListener("click", (e) => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault(); show(i); dlg.showModal();
+    }));
+    dlg.querySelector(".lb-prev").addEventListener("click", () => show(cur - 1));
+    dlg.querySelector(".lb-next").addEventListener("click", () => show(cur + 1));
+    dlg.querySelector(".lb-close").addEventListener("click", () => dlg.close());
+    dlg.addEventListener("click", (e) => { if (e.target.tagName === "FIGURE" || e.target === dlg) dlg.close(); });
+    dlg.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") show(cur - 1);
+      if (e.key === "ArrowRight") show(cur + 1);
+    });
+    let x0 = null;
+    dlg.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+    dlg.addEventListener("touchend", (e) => {
+      const dx = e.changedTouches[0].clientX - x0;
+      if (Math.abs(dx) > 50) show(cur + (dx < 0 ? 1 : -1));
+    }, { passive: true });
+  }
+
   // CV yazdır
   document.querySelectorAll("[data-print]").forEach((b) => b.addEventListener("click", () => window.print()));
 
