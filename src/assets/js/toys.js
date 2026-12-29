@@ -110,7 +110,7 @@
     const m = map.getContext("2d");
     const h1 = env.root.querySelector("h1");
     let gw = 0, gh = 0, solid, name, seen, img, total = 1, count = 0;
-    let grow = 0, spin = 0, rays = [];
+    let grow = 0, spin = 0, rays = [], born = 0, clock = 0;
     let nw = 0, nh = 0, open, field, goal = -1, plan = 0;
     const small = innerWidth < 760, NAV = small ? 7 : 10, size = small ? 0.6 : 1;
     const bot = { x: 0, y: 0, a: 0, r: 20 * size };
@@ -167,7 +167,7 @@
     function reset() {
       seen = new Uint8Array(gw * gh); count = 0;
       img = m.createImageData(gw, gh);
-      goal = -1; [bot.x, bot.y] = start;
+      goal = -1; born = performance.now(); [bot.x, bot.y] = start;
       if (REDUCED) for (let k = 0; k < seen.length; k++) { seen[k] = 2; paint(k, ...(name[k] ? [20, 24, 26] : [255, 255, 255])); }
     }
 
@@ -249,8 +249,11 @@
     return {
       resize,
       click() { env.ptr.moved = performance.now() + (env.ptr.touch ? 3000 : 0); },
-      draw(c, W, H, dt) {
-        if (!REDUCED) {
+      draw(c, W, H) {
+        // Yavaş cihazda kare atlansa bile robot aynı hızda ilerler
+        const now = performance.now(), real = clamp((now - clock) / 1000, 0.008, 0.3), steps = Math.ceil(real / 0.034), dt = real / steps;
+        clock = now;
+        if (!REDUCED) for (let q = 0; q < steps; q++) {
           plan -= dt;
           if (manual()) { if (plan < 0) { plan = 0.08; setGoal(nearestOpen(env.ptr.x, env.ptr.y)); } }
           else if (goal < 0 || field[cellOf(bot.x, bot.y)] === 0 || (plan < 0 && (plan = 0.5) && count / total < 0.97 && !unknown(goal))) explore();
@@ -262,7 +265,13 @@
             bot.x += Math.cos(want) * v; bot.y += Math.sin(want) * v;
           }
         }
-        if (!REDUCED) { scan(); if ((grow += dt) > 0.028) { fill(); grow = 0; } }
+        if (!REDUCED) {
+          for (let q = 0; q < Math.min(4, steps); q++) scan();
+          grow += real;
+          for (let q = 0; q < 8 && grow > 0.028; q++, grow -= 0.028) fill();
+          // Güvence: 4 saniye sonra ismin kalan parçaları da belirir
+          if (now - born > 4000) for (let q = 0; q < 60 * steps; q++) { const k = (Math.random() * name.length) | 0; if (name[k] && !seen[k]) { seen[k] = 2; paint(k, 20, 24, 26); } }
+        }
         m.putImageData(img, 0, 0);
         c.imageSmoothingEnabled = false;
         c.drawImage(map, 0, 0, gw * CELL, gh * CELL);
