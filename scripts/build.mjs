@@ -111,7 +111,7 @@ const ogFor = (p) => {
 // Fotoğraf galerisi: küçük görsele tıklanınca büyük hali sayfada açılır (JS kapalıysa yeni sekmede)
 function galleryBlock(p, base) {
   if (!has(p.gallery)) return "";
-  return `<h2 class="sub-title">Fotoğraflar</h2>
+  return `<h2 class="sub-title">${p.galleryTitle || "Fotoğraflar"}</h2>
     <ul class="gallery" data-gallery>${p.gallery
       .map(
         (g) => `<li><figure><a href="${base}${esc(g.src)}" target="_blank" rel="noopener"><img src="${base}${esc(g.thumb || g.src)}" alt="${esc(g.alt)}" loading="lazy" decoding="async" width="600" height="450"></a>${has(g.caption) ? `<figcaption>${esc(g.caption)}</figcaption>` : ""}</figure></li>`

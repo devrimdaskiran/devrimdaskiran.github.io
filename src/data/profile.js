@@ -527,17 +527,24 @@ export const projects = [
     category: "elektronik",
     context: "Lise Projesi",
     status: "Tamamlandı",
-    summary: "Güneşin konumuna göre panelin yönünü otomatik olarak değiştiren, sensör ve motor kontrollü takip sistemi.",
-    technologies: ["Mikrodenetleyici", "Işık sensörleri", "Motor kontrolü", "Yenilenebilir enerji"],
+    summary: "Güneşi 4 ışık sensörüyle bulan ve paneli 3 servoyla ona çeviren, Arduino Uno tabanlı takip sistemi.",
+    technologies: ["Arduino Uno", "4× LDR", "3× servo motor", "C++"],
     image: "",
     imageAlt: "",
     github: "",
     demo: "",
     details: [
-      "Güneşin konumuna göre panelin yönünü otomatik olarak değiştiren bir sistem geliştirildi. Sensör, mikrodenetleyici ve motor kontrollü mekanik bir yapı kullanıldı.",
+      "Dört ışık sensörü arasındaki fark, güneşin hangi yönde olduğunu gösteriyor. Arduino Uno bu farka bakıp paneli X, Y ve Z eksenlerindeki üç servoyla çeviriyor.",
       "Proje TEKNOFEST başvurusunda kullanıldı.",
+      "Lisedeki orijinal kod kayıp. Aşağıdaki şemalar ve yazılım, aynı donanım düzeni için 2026'da yeniden hazırlandı ve simülasyonda test edildi.",
     ],
-    highlights: [],
+    galleryTitle: "Şemalar",
+    highlights: ["3 eksen hareket", "4 LDR ile takip"],
+    gallery: [
+      { src: "images/projeler/akilli-gunes-paneli/baglanti.webp", thumb: "images/projeler/akilli-gunes-paneli/baglanti-k.webp", alt: "Arduino Uno, 4 LDR ve 3 servonun bağlantı şeması", caption: "Bağlantı şeması (2026 sürümü)." },
+      { src: "images/projeler/akilli-gunes-paneli/mantik.webp", thumb: "images/projeler/akilli-gunes-paneli/mantik-k.webp", alt: "Dört sensörle güneşin yönünü bulma mantığı", caption: "Dört sensör ve gölgelikle güneşin yönü nasıl bulunuyor." },
+      { src: "images/projeler/akilli-gunes-paneli/simulasyon.webp", thumb: "images/projeler/akilli-gunes-paneli/simulasyon-k.webp", alt: "Sanal bir günde güneş ve servo açıları grafiği", caption: "Simülasyon sonucu; gerçek ölçüm değildir." },
+    ],
     // YouTube videosu: yalnızca video kimliğini yaz (youtu.be/BURASI)
     video: {
       youtube: "coYgVs55yGs",
