@@ -29,7 +29,14 @@ export const profile = {
   // Ana sayfadaki kısa tanıtım
   intro:
     "Elektrik-elektronik temelli eğitim almış bir Mekatronik Teknikeriyim. Endüstriyel otomasyon, elektrik-elektronik sistemler, robotik ve teknik tasarım alanlarında çalışmaya odaklanıyor; Arduino, ESP32 ve ROS tabanlı projeler geliştiriyorum.",
-  // Hakkımda bölümündeki paragraflar
+  // Ana sayfanın girişi ve "Ben Devrim" bölümü (konuşma dili)
+  hello: "Mekatronik teknikeriyim. Robot yapıyorum, devre kuruyorum, kod yazıyorum. Bu sayfadaki makinelerle oynayabilirsin.",
+  me: [
+    "Meslek lisesinde elektrik-elektronikle başladım, Çanakkale Onsekiz Mart Üniversitesi’nde mekatronik okuyup mezun oldum. En sevdiğim an, haftalardır çalışmayan şeyin bir anda çalıştığı an.",
+    "Son zamanlarda İHA-1 ticari pilot eğitimini bitirdim, Godot’ta bir göl doldurma oyunu yapıyorum ve şarkı üreten bir botum var.",
+    "Gaziantep’te yaşıyorum. Otomasyon, elektrik-elektronik, bakım ve robotik işlerinde çalışmak istiyorum.",
+  ],
+  // Belgeler sayfasındaki uzun tanıtım
   about: [
     "Meslek lisesinde Elektrik-Elektronik Teknolojisi alanında başlayan teknik eğitimimi, Çanakkale Onsekiz Mart Üniversitesi Çan Meslek Yüksekokulu Mekatronik programında tamamladım. Eğitimim boyunca elektronik, mekanik, otomasyon ve teknik sistemler üzerine çalıştım; endüstriyel ortamda iki dönem staj yaptım.",
     "AutoCAD, Proteus ISIS, Arduino IDE, Festo FluidSIM, Tinkercad, EasyEDA, Visual Studio ve Python ile teknik çalışmalar gerçekleştirdim. Güneş takip sisteminden ESP32 tabanlı robot köpeğe, ROS tabanlı robot süpürgeden akıllı atık konteyneri sistemine kadar fikirleri çalışan prototiplere dönüştürmeyi seviyorum. Yazılım tarafında ise Python ile bulutta kendi kendine çalışan otomasyonlar geliştiriyorum.",
@@ -303,6 +310,9 @@ export const skills = [
 //   context  : "Lise Projesi" | "Üniversite Projesi" | "Bitirme Projesi" | "Kişisel Proje" | ""
 //   status   : "Geliştirme aşamasında" | "Tamamlandı" | "Prototip" | "" (boşsa gösterilmez)
 //   image    : public/images/projeler/ içindeki dosya (boşsa kategoriye uygun bir görsel çizilir)
+//   world    : ana sayfadaki sahne. toy: src/assets/js/toys.js içindeki sahne adı (yoksa fotoğraf),
+//              bg/fg: renkler, line: büyük cümle, text: kısa anlatım, war: başımıza gelen,
+//              layout: "split" | "flip" | "full" | "photo" (layout yoksa altta satır olarak listelenir)
 //   cv       : false → proje sitede görünür, CV PDF'ine girmez
 //   github / demo : bağlantı yoksa "" bırak
 //   details  : detay sayfasında görünen paragraflar
@@ -319,6 +329,7 @@ export const projectCategories = [
 export const projects = [
   {
     slug: "akilli-cop-konteyneri",
+    world: {"toy": "bins", "bg": "#f2b70a", "fg": "#14181a", "name": "Akıllı çöp kutusu", "line": "Dolunca haber veren kutu.", "text": "Kapağın içindeki sensör boşluğu ölçüyor, kutular kendi aralarında bir ağ kurup haberi merkeze taşıyor. Biri susarsa mesaj başka yoldan gidiyor.", "war": "İlk sürümde her on mesajdan biri havada kayboluyordu. LoRa’yı bırakıp kutuları birbirine bağladık.", "layout": "split"},
     title: "Akıllı Çöp Kutusu — IoT Tabanlı Atık İzleme Sistemi",
     category: "elektronik",
     context: "Bitirme Projesi",
@@ -354,6 +365,7 @@ export const projects = [
   },
   {
     slug: "akilli-sera-ros2",
+    world: {"toy": "sera", "bg": "#17523a", "fg": "#f1f7ea", "name": "Akıllı sera", "line": "Sen unut, sera hatırlar.", "text": "Sıcaklığı ya da nemi boz, bak ne yapıyor. Gerçeği Raspberry Pi ve ROS 2 ile çalışıyor, 15 bitkinin ne istediğini biliyor.", "war": "Sensör bir süre serayı −45 °C gösterdi. Fideler donmamıştı, kod fazla aceleciydi.", "layout": "flip"},
     cv: false, // CV (docx) ile aynı: CV PDF'inde 4 proje
     title: "Akıllı Sera — ROS 2 Tabanlı Sera Otomasyonu",
     category: "elektronik",
@@ -397,6 +409,7 @@ export const projects = [
   },
   {
     slug: "dert-yenilenebilir-enerji",
+    world: {"toy": "dert", "bg": "#1d232b", "fg": "#f3f5f2", "name": "DERT", "line": "Araba geçsin, lamba yansın.", "text": "Yolun ortasına dikilen bir türbin, geçen araçların rüzgârıyla dönüyor. Maketinde döndürünce LED’leri yaktı.", "war": "İlk türbin düşük rüzgârda hiç dönmedi. Mazgalın altından çıkarıp baştan tasarladık.", "layout": "full"},
     cv: false, // CV (docx) ile aynı: CV PDF'inde 4 proje
     title: "DERT — Kentsel Mikro Rüzgâr Enerjisi Hasadı",
     category: "cad",
@@ -429,6 +442,7 @@ export const projects = [
   },
   {
     slug: "ros-robot-supurge",
+    world: {"bg": "#c9cfcd", "fg": "#14181a", "name": "SLAM robot süpürge", "line": "Yukarıda gezen robot, bu robot.", "text": "Önce odayı lazerle tarıyor, sonra kendi çizdiği haritada nerede olduğunu buluyor. Adımı nasıl çizdiyse odayı da öyle çizdi.", "layout": "photo"},
     title: "SLAM Robot Süpürge — ROS ve LiDAR ile Haritalama",
     category: "elektronik",
     context: "Üniversite Projesi",
@@ -459,6 +473,7 @@ export const projects = [
   },
   {
     slug: "robotik-kopek",
+    world: {"toy": "dog", "bg": "#ff7a3d", "fg": "#14181a", "name": "Robot köpek", "line": "Sekiz servo, dört bacak, sıfır havlama.", "text": "Gövdesi 3D baskı, beyni ESP32, kumandası Wi-Fi. Havlamayı da eklerim bir gün.", "layout": "full"},
     title: "ESP32 Tabanlı Akıllı Robot Köpek",
     category: "elektronik",
     context: "Üniversite Projesi",
@@ -485,6 +500,7 @@ export const projects = [
   },
   {
     slug: "is-radar",
+    world: {"bg": "#14181a", "fg": "#ffffff", "name": "AI Career Radar", "line": "İş ilanlarını benim yerime okuyan bot."},
     title: "AI Career Radar — İş İlanı Takip Botu",
     category: "yazilim",
     context: "Kişisel Proje",
@@ -506,6 +522,7 @@ export const projects = [
   },
   {
     slug: "akilli-gunes-takip-paneli",
+    world: {"toy": "gunes", "bg": "#a5dcf8", "fg": "#14181a", "name": "Güneş takip paneli", "line": "Güneş nereye, panel oraya.", "text": "Lise projem. Güneşi istediğin yere çek, panel peşinden gelsin.", "layout": "full"},
     title: "Akıllı Güneş Paneli Takip Sistemi",
     category: "elektronik",
     context: "Lise Projesi",
@@ -530,6 +547,7 @@ export const projects = [
   },
   {
     slug: "damla-damla-gol-olur",
+    world: {"toy": "damla", "bg": "#e6c48f", "fg": "#14181a", "name": "Damla Damla Göl Olur", "line": "Avucunla başla, gölle bitir.", "text": "Godot’ta yaptığım oyun tam olarak bu, sadece çok daha büyüğü: 150 seviye ve 5 milyar litrelik Hazar Gölü.", "layout": "full"},
     title: "Damla Damla Göl Olur",
     category: "oyun",
     context: "Kişisel Proje",
@@ -556,6 +574,7 @@ export const projects = [
   },
   {
     slug: "musicai",
+    world: {"bg": "#5b35d5", "fg": "#ffffff", "name": "MUSİCAİ", "line": "Haftada iki şarkı yapıp onayımı bekleyen bot."},
     title: "MUSİCAİ — Yapay Zekâ ile Şarkı Üretim Hattı",
     category: "yazilim",
     context: "Kişisel Proje",

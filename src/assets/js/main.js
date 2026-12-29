@@ -22,7 +22,7 @@
   }
 
   // Aktif menü bağlantısını vurgula (ana sayfa)
-  const sections = [...document.querySelectorAll("main section[id]")];
+  const sections = [...document.querySelectorAll("main [id].me, main #projeler, main #iletisim")];
   const links = [...document.querySelectorAll(".nav-links a")];
   if ("IntersectionObserver" in window && sections.length) {
     const io = new IntersectionObserver((entries) => {
@@ -32,33 +32,6 @@
       });
     }, { rootMargin: "-45% 0px -50% 0px" });
     sections.forEach((s) => io.observe(s));
-  }
-
-  // Proje filtreleri
-  const filters = document.querySelectorAll(".filter");
-  filters.forEach((btn) =>
-    btn.addEventListener("click", () => {
-      const f = btn.dataset.filter;
-      filters.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
-      document.querySelectorAll(".projects-grid [data-category]").forEach((el) => {
-        const match = f === "all" || el.dataset.category === f;
-        if (el.hasAttribute("data-empty")) el.classList.toggle("show", f !== "all" && match);
-        else el.classList.toggle("hidden", !match);
-      });
-    })
-  );
-
-  // Hafif giriş animasyonu
-  const revealEls = document.querySelectorAll(".section-head, .card, .tl-item");
-  if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    const ro = new IntersectionObserver((entries) => {
-      entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("in"); ro.unobserve(en.target); } });
-    }, { rootMargin: "0px 0px -8% 0px" });
-    revealEls.forEach((el) => {
-      if (el.closest(".cv-page")) return;
-      el.classList.add("reveal");
-      ro.observe(el);
-    });
   }
 
   // Fotoğraf galerisi: büyük görünüm (ok tuşları, Esc ve kaydırma ile gezilir)

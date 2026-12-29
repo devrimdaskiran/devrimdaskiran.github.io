@@ -98,8 +98,8 @@ function challengesBlock(p) {
 function projectNav(p, base) {
   const i = projects.indexOf(p);
   const n = projects.length;
-  const link = (q, label, cls) => `<a class="card pn ${cls}" href="${base}projeler/${esc(q.slug)}/"><span>${label}</span><strong>${esc(q.title)}</strong></a>`;
-  return `<nav class="project-nav" aria-label="Diğer projeler">${link(projects[(i - 1 + n) % n], "← Önceki proje", "prev")}${link(projects[(i + 1) % n], "Sonraki proje →", "next")}</nav>`;
+  const link = (q, label, cls) => `<a class="pn ${cls}" style="${worldVars(q.world || { bg: "#c9cfcd", fg: "#14181a" })}" href="${base}projeler/${esc(q.slug)}/"><span>${label}</span><strong>${esc(q.world?.name || q.title)}</strong></a>`;
+  return `<nav class="project-nav" aria-label="Diğer projeler">${link(projects[(i - 1 + n) % n], "Önceki proje", "prev")}${link(projects[(i + 1) % n], "Sonraki proje", "next")}</nav>`;
 }
 
 // Paylaşım görseli: public/images/og/<slug>.jpg varsa o, yoksa sitenin genel görseli
@@ -120,7 +120,7 @@ function galleryBlock(p, base) {
 }
 
 // ---------- ortak şablon ----------
-function layout({ pagePath, title, description, body, base, type = "website", jsonld = [], bodyClass = "", noindex = false, ogImage = "images/og-image.jpg", ogAlt = "" }) {
+function layout({ pagePath, title, description, body, base, type = "website", jsonld = [], bodyClass = "", noindex = false, ogImage = "images/og-image.jpg", ogAlt = "", themeColor = "#ffffff", toys = false }) {
   const url = abs(pagePath);
   const ld = jsonld.map((o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, "\\u003c")}</script>`).join("\n");
   const html = `<!doctype html>
@@ -134,8 +134,8 @@ function layout({ pagePath, title, description, body, base, type = "website", js
 <meta name="robots" content="${noindex ? "noindex, follow" : "index, follow, max-image-preview:large"}">
 ${noindex ? "" : `<link rel="canonical" href="${url}">`}
 ${has(site.googleSiteVerification) ? `<meta name="google-site-verification" content="${esc(site.googleSiteVerification)}">` : "<!-- Google Search Console doğrulama kodu: src/data/profile.js → site.googleSiteVerification -->"}
-<meta name="theme-color" content="#070b14">
-<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="${themeColor}">
+<meta name="color-scheme" content="light">
 <meta property="og:type" content="${type}">
 <meta property="og:site_name" content="${esc(profile.name)}">
 <meta property="og:locale" content="${site.locale}">
@@ -154,8 +154,8 @@ ${has(site.googleSiteVerification) ? `<meta name="google-site-verification" cont
 <link rel="icon" href="${base}favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="${base}apple-touch-icon.png">
 <link rel="manifest" href="${base}site.webmanifest">
-<link rel="preload" href="${base}assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="${base}assets/fonts/inter-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${base}assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${base}assets/fonts/archivo-tr.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${base}assets/css/style.css">
 ${ld}
 <script>document.documentElement.classList.add('js')</script>
@@ -167,7 +167,8 @@ ${header(base)}
 ${body}
 </main>
 ${footer(base)}
-<script src="${base}assets/js/main.js" defer></script>
+<script src="${base}assets/js/main.js" defer></script>${toys ? `
+<script src="${base}assets/js/toys.js" defer></script>` : ""}
 </body>
 </html>
 `;
@@ -175,11 +176,9 @@ ${footer(base)}
 }
 
 const NAV = [
-  ["#anasayfa", "Ana Sayfa"],
-  ["#hakkimda", "Hakkımda"],
   ["#projeler", "Projeler"],
-  ["#yetenekler", "Yetenekler"],
-  ["#egitim", "Eğitim"],
+  ["#hakkimda", "Hakkımda"],
+  ["belgeler/", "Belgeler"],
   ["cv/", "CV"],
   ["#iletisim", "İletişim"],
 ];
@@ -191,7 +190,7 @@ function header(base) {
   }).join("");
   return `<header class="site-header">
   <nav class="nav container" aria-label="Ana menü">
-    <a class="brand" href="${base || "./"}#anasayfa" aria-label="${esc(profile.name)} — Ana sayfa"><span class="brand-mark" aria-hidden="true">DD</span><span class="brand-name">${esc(profile.name)}</span></a>
+    <a class="brand" href="${base || "./"}#anasayfa" aria-label="${esc(profile.name)}, ana sayfa">${esc(profile.name)}</a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menüyü aç">${icons.menu}${icons.close}</button>
     <ul class="nav-links" id="menu">${links}</ul>
   </nav>
@@ -204,7 +203,7 @@ function footer(base) {
     .join("");
   return `<footer class="site-footer">
   <div class="container footer-inner">
-    <p>© ${YEAR} ${esc(profile.name)} · ${esc(profile.title)}</p>
+    <p>© ${YEAR} ${esc(profile.name)}.</p>
     <div class="footer-social">${has(contact.email) ? `<a href="mailto:${esc(contact.email)}" aria-label="E-posta">${icons.mail}</a>` : ""}${social}</div>
   </div>
 </footer>`;
@@ -265,52 +264,92 @@ const btn = (href, label, icon, cls = "btn", extra = "") =>
   `<a class="${cls}" href="${href}"${extra}>${icon ? icons[icon] : ""}<span>${label}</span></a>`;
 
 function heroSection() {
-  const ph = profile.photo;
-  const photo = has(ph.jpg)
-    ? `<picture>
-        <source type="image/webp" srcset="${esc(ph.small)} 320w, ${esc(ph.webp)} 640w" sizes="(max-width: 700px) 220px, 340px">
-        <img src="${esc(ph.jpg)}" alt="${esc(ph.alt)}" width="640" height="640" fetchpriority="high" decoding="async">
-      </picture>`
-    : `<div class="portrait-placeholder" role="img" aria-label="Profil fotoğrafı henüz eklenmedi"><span>DD</span></div>`;
-  return `<section class="hero" id="anasayfa" aria-labelledby="hero-title">
-  <div class="container hero-grid">
-    <div class="hero-text">
-      <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Teknik Portfolyo · ${esc(profile.location)}</p>
-      <h1 id="hero-title">${esc(profile.name)}</h1>
-      <p class="headline">${profile.headline.map((h) => `<span>${esc(h)}</span>`).join('<span class="sep" aria-hidden="true">|</span>')}</p>
-      <p class="lead">${esc(profile.intro)}</p>
+  const [first, ...rest] = profile.name.split(" ");
+  return `<section class="hero" id="anasayfa" data-toy="lidar" aria-labelledby="hero-title">
+  <canvas aria-hidden="true"></canvas>
+  <div class="container hero-in">
+    <h1 id="hero-title"><span>${esc(first)}</span> <span>${esc(rest.join(" "))}</span></h1>
+    <div class="hero-card" data-wall>
+      <p class="hero-lead">${esc(profile.hello)}</p>
       <div class="actions">
-        ${btn("#projeler", "Projelerim", "arrow", "btn btn-primary")}
-        ${btn(esc(profile.cvPdf), "CV İndir", "download", "btn", ` download="Devrim-Daskiran-CV.pdf"`)}
-        ${btn("#iletisim", "İletişim", "mail", "btn btn-ghost")}
+        ${btn("#projeler", "Makinelere bak", "", "btn")}
+        ${btn(esc(profile.cvPdf), "CV indir", "", "text-link", ` download="Devrim-Daskiran-CV.pdf"`)}
       </div>
+      <p class="hero-note">Robotu sen sür: <span class="mouse">imleci gezdir</span><span class="finger">ekrana dokun</span>, LiDAR adımı haritalasın. Haritanın %<span data-mapped>0</span>’i çıktı. <button type="button" class="text-link" data-rescan>Haritayı sil</button></p>
     </div>
-    <div class="hero-photo">
-      <div class="portrait">${photo}</div>
+  </div>
+</section>`;
+}
+
+// ---------- proje sahneleri ----------
+const worldVars = (w) => `--bg:${esc(w.bg)};--fg:${esc(w.fg)}`;
+function band(p, base = "", page = false) {
+  const w = p.world;
+  const H = page ? "h1" : "h3";
+  const url = `${base}projeler/${esc(p.slug)}/`;
+  const layoutName = w.layout || "photo";
+  const canvas = w.toy ? `<canvas role="img" aria-label="${esc(w.name)} simülasyonu"></canvas>` : "";
+  const media = w.toy
+    ? `<div class="band-toy">${canvas}</div>`
+    : has(p.image)
+      ? `<div class="band-photo"><img src="${base}${esc(p.image)}" alt="${esc(p.imageAlt || p.title)}" width="1200" height="675" ${page ? "" : 'loading="lazy" '}decoding="async"></div>`
+      : "";
+  const crumb = page ? `<nav class="breadcrumb" aria-label="Sayfa yolu"><a href="${base}">Ana sayfa</a><span aria-hidden="true">/</span><a href="${base}#projeler">Projeler</a></nav>` : "";
+  const links = page
+    ? has(p.github) ? `<p class="band-links">${btn(esc(p.github), "GitHub deposu", "", "btn", ' target="_blank" rel="noopener"')}</p>` : ""
+    : `<p class="band-links">${btn(url, "Nasıl yapıldı?", "", "btn", ` aria-label="${esc(w.name)}: nasıl yapıldı?"`)}${has(p.github) ? `<a class="text-link" href="${esc(p.github)}" target="_blank" rel="noopener">GitHub deposu</a>` : ""}</p>`;
+  return `<section class="band band-${layoutName}${w.layout ? "" : " band-bot"}${page ? " band-page" : ""}" style="${worldVars(w)}"${w.toy ? ` data-toy="${esc(w.toy)}"` : ""}>
+  ${layoutName === "full" ? canvas : ""}
+  <div class="container band-in">
+    <div class="band-text">
+      ${crumb}
+      ${page ? `<h1>${esc(p.title)}</h1>` : `<p class="band-name">${esc(w.name)}</p><${H}>${esc(w.line)}</${H}>`}
+      <p class="band-body">${esc(page ? p.summary : w.text || p.summary)}</p>
+      ${w.toy ? '<div class="toy-ui"></div>' : ""}
+      ${!page && has(w.war) ? `<p class="war">${esc(w.war)}</p>` : ""}
+      ${links}
+    </div>
+    ${layoutName === "full" ? "" : media}
+  </div>
+</section>`;
+}
+
+// Ana sayfadaki sıra
+const BAND_ORDER = ["ros-robot-supurge", "robotik-kopek", "akilli-cop-konteyneri", "akilli-sera-ros2", "dert-yenilenebilir-enerji", "akilli-gunes-takip-paneli", "damla-damla-gol-olur"];
+function projectsSection() {
+  const banded = projects.filter((p) => p.world?.layout).sort((a, b) => ((BAND_ORDER.indexOf(a.slug) + 99) % 99) - ((BAND_ORDER.indexOf(b.slug) + 99) % 99));
+  const rows = projects.filter((p) => !p.world?.layout);
+  return `<div id="projeler">
+  <div class="container intro"><h2>Yaptığım makineler</h2>
+  <p>Hepsinin gerçeği var; bir kısmını tek başıma, bir kısmını ekip arkadaşlarımla yaptım. Buradakiler oynayabileceğin küçük simülasyonları.</p></div>
+  ${banded.map((p) => band(p)).join("\n")}
+</div>
+<section class="container rows-wrap" aria-labelledby="bot-title"><h2 id="bot-title">Bir de ben uyurken çalışanlar</h2>
+  <ul class="rows">${rows
+    .map((p) => `<li><a href="projeler/${esc(p.slug)}/"><strong>${esc(p.world?.name || p.title)}</strong><span>${esc(p.world?.line || p.summary)}</span><small>${esc(p.technologies.slice(0, 3).join(", "))}</small></a></li>`)
+    .join("")}</ul>
+</section>`;
+}
+
+function meSection() {
+  const ph = profile.photo;
+  return `<section class="me" id="hakkimda" aria-labelledby="hakkimda-title">
+  <div class="container me-in">
+    <picture><source type="image/webp" srcset="${esc(ph.small)} 320w, ${esc(ph.webp)} 640w" sizes="(max-width: 700px) 60vw, 380px"><img src="${esc(ph.jpg)}" alt="${esc(ph.alt)}" width="640" height="640" loading="lazy" decoding="async"></picture>
+    <div><h2 id="hakkimda-title">Ben Devrim.</h2>
+      ${profile.me.map((t) => `<p>${esc(t)}</p>`).join("")}
+      <p class="band-links">${btn(esc(profile.cvPdf), "CV indir", "", "btn", ` download="Devrim-Daskiran-CV.pdf"`)}<a class="text-link" href="belgeler/">Eğitim, staj ve ${certificates.filter((c) => !has(c.status)).length} belge</a></p>
     </div>
   </div>
 </section>`;
 }
 
 function aboutSection() {
-  const facts = [
-    ["Unvan", profile.title],
-    ["Odak", "Elektronik · Otomasyon · Yazılım"],
-    ["Eğitim", "Mekatronik — ÇOMÜ Çan MYO (Mezun)"],
-    ["Deneyim", `${experience.length} dönem endüstriyel staj`],
-    ["Konum", profile.location],
-  ];
-  return `<section class="section" id="hakkimda" aria-labelledby="hakkimda-title">
+  return `<section class="section" aria-labelledby="ozet-title">
   <div class="container">
-    <div class="section-head"><p class="kicker">01 · Hakkımda</p><h2 id="hakkimda-title">Üreterek öğrenen bir teknik personel</h2></div>
-    <div class="about-grid">
-      <div class="about-text">${profile.about.map((p) => `<p>${esc(p)}</p>`).join("")}</div>
-      <aside class="card facts" aria-label="Kısa bilgiler">
-        <dl>${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
-      </aside>
-    </div>
-    <h3 class="sub-title">İlgi ve odak alanlarım</h3>
-    <ul class="tags">${profile.interests.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>
+    <h1 id="ozet-title">Eğitim, yetenekler ve belgeler</h1>
+    <div class="about-text">${profile.about.map((p) => `<p>${esc(p)}</p>`).join("")}</div>
+    <p class="band-links">${btn("../" + esc(profile.cvPdf), "CV indir (PDF)", "", "btn", ` download="Devrim-Daskiran-CV.pdf"`)}<a class="text-link" href="../cv/">CV’yi sayfada oku</a></p>
   </div>
 </section>`;
 }
@@ -340,7 +379,7 @@ function educationSection() {
     .join("");
   return `<section class="section section-alt" id="egitim" aria-labelledby="egitim-title">
   <div class="container">
-    <div class="section-head"><p class="kicker">04 · Eğitim</p><h2 id="egitim-title">Eğitim ve deneyim</h2></div>
+    <div class="section-head"><h2 id="egitim-title">Eğitim ve deneyim</h2></div>
     <ol class="timeline">${items}</ol>
     ${experienceBlock()}
     ${certificatesBlock()}
@@ -410,72 +449,9 @@ function skillsSection() {
     .join("");
   return `<section class="section" id="yetenekler" aria-labelledby="yetenekler-title">
   <div class="container">
-    <div class="section-head"><p class="kicker">03 · Yetenekler</p><h2 id="yetenekler-title">Teknik beceriler</h2>
-    <p class="section-note">Seviyeler ölçülmemiş yüzdelerle değil, dürüst bir sınıflandırmayla gösterilir: <span class="level lvl-4">İleri düzey</span> <span class="level lvl-3">Orta düzey</span> <span class="level lvl-2">Temel düzey</span> <span class="level lvl-1">Geliştiriyorum</span></p></div>
+    <div class="section-head"><h2 id="yetenekler-title">Teknik beceriler</h2>
+    <p class="section-note">Yüzde uydurmadım; yanında yazan seviyeler kendi değerlendirmem.</p></div>
     <div class="skills-grid">${cards}</div>
-  </div>
-</section>`;
-}
-
-function projectCard(p) {
-  return `<article class="card project-card" data-category="${esc(p.category)}">
-  <a class="card-media-link" href="{{base}}projeler/${esc(p.slug)}/" tabindex="-1" aria-hidden="true">${projectArt(p)}</a>
-  <div class="project-body">
-    <div class="project-meta"><span class="cat">${esc(p.context || catName(p.category))}</span>${has(p.status) ? `<span class="badge">${esc(p.status)}</span>` : ""}</div>
-    <h3><a href="{{base}}projeler/${esc(p.slug)}/">${esc(p.title)}</a></h3>
-    <p>${esc(p.summary)}</p>
-    ${has(p.technologies) ? `<ul class="tech" aria-label="Kullanılan teknolojiler">${p.technologies.slice(0, 5).map((t) => `<li>${esc(t)}</li>`).join("")}${p.technologies.length > 5 ? `<li class="more">+${p.technologies.length - 5}</li>` : ""}</ul>` : ""}
-    <div class="project-actions">
-      <a class="link" href="{{base}}projeler/${esc(p.slug)}/">Detayları görüntüle ${icons.arrow}</a>
-      ${has(p.github) ? `<a class="link" href="${esc(p.github)}" target="_blank" rel="noopener">${icons.github} GitHub</a>` : ""}
-    </div>
-  </div>
-</article>`;
-}
-
-function projectsSection() {
-  const filters = [{ id: "all", name: "Tümü" }, ...projectCategories]
-    .map(
-      (c, i) =>
-        `<button type="button" class="filter" data-filter="${c.id}" aria-pressed="${i === 0}">${esc(c.name)}${
-          c.id !== "all" ? ` <span class="count">${projects.filter((p) => p.category === c.id).length}</span>` : ""
-        }</button>`
-    )
-    .join("");
-  const empties = projectCategories
-    .filter((c) => !projects.some((p) => p.category === c.id))
-    .map(
-      (c) => `<div class="card empty-card" data-category="${c.id}" data-empty>
-      <span class="skill-icon">${icons[categoryIcon[c.id]]}</span>
-      <h3>${esc(c.name)}</h3>
-      <p>Bu alandaki çalışmalarım yakında burada yer alacak.</p>
-    </div>`
-    )
-    .join("");
-  return `<section class="section section-alt" id="projeler" aria-labelledby="projeler-title">
-  <div class="container">
-    <div class="section-head"><p class="kicker">02 · Projeler</p><h2 id="projeler-title">Portfolyo</h2>
-    <p class="section-note">Elektronik, robotik, CAD, yazılım ve oyun projelerim. Detay sayfalarında fotoğraflar, videolar ve karşılaştığımız sorunların çözümleri var.</p></div>
-    <div class="filters" role="group" aria-label="Projeleri kategoriye göre filtrele">${filters}</div>
-    <div class="projects-grid" aria-live="polite">${projects.map(projectCard).join("")}${empties}</div>
-  </div>
-</section>`;
-}
-
-function cvSection() {
-  return `<section class="section" id="cv" aria-labelledby="cv-title">
-  <div class="container">
-    <div class="card cv-cta">
-      <div>
-        <p class="kicker">05 · CV</p>
-        <h2 id="cv-title">Özgeçmişim</h2>
-        <p>Eğitim bilgilerimi, teknik becerilerimi ve projelerimi tek sayfada inceleyebilir ya da A4 PDF olarak indirebilirsiniz.</p>
-      </div>
-      <div class="actions">
-        ${btn("cv/", "CV'yi görüntüle", "file", "btn")}
-        ${btn(esc(profile.cvPdf), "PDF indir", "download", "btn btn-primary", ` download="Devrim-Daskiran-CV.pdf"`)}
-      </div>
-    </div>
   </div>
 </section>`;
 }
@@ -496,12 +472,12 @@ function contactSection() {
     .join("");
   const other = socialLinks().filter((l) => !["github", "linkedin"].includes(l.key));
   const formNote = has(contact.formEndpoint)
-    ? "Mesajınız doğrudan bana iletilir."
+    ? "Mesajın doğrudan bana gelir."
     : "Gönder'e bastığınızda mesajınız, cihazınızdaki e-posta uygulamasında hazır bir e-posta olarak açılır.";
   return `<section class="section section-alt" id="iletisim" aria-labelledby="iletisim-title">
   <div class="container">
-    <div class="section-head"><p class="kicker">06 · İletişim</p><h2 id="iletisim-title">Birlikte çalışalım</h2>
-    <p class="section-note">İş fırsatları, staj, proje iş birlikleri veya sorularınız için bana ulaşabilirsiniz.</p></div>
+    <div class="section-head"><h2 id="iletisim-title">Bir şey mi yapacağız?</h2>
+    <p class="section-note">İş, proje ya da sadece “bu nasıl çalışıyor?” sorusu için yaz.</p></div>
     <div class="contact-grid">
       <div>
         <ul class="contact-list">${list}</ul>
@@ -512,9 +488,9 @@ function contactSection() {
         <input type="hidden" name="subject" value="Web sitesi üzerinden yeni mesaj">
         <input type="hidden" name="from_name" value="devrimdaskiran.github.io">
         <div class="hp" aria-hidden="true"><label for="f-honey">Bu alanı boş bırakın</label><input id="f-honey" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off"></div>
-        <div class="field"><label for="f-name">Adınız</label><input id="f-name" name="name" type="text" autocomplete="name" required></div>
-        <div class="field"><label for="f-email">E-posta adresiniz</label><input id="f-email" name="email" type="email" autocomplete="email" required></div>
-        <div class="field"><label for="f-msg">Mesajınız</label><textarea id="f-msg" name="message" rows="5" required></textarea></div>
+        <div class="field"><label for="f-name">Adın</label><input id="f-name" name="name" type="text" autocomplete="name" required></div>
+        <div class="field"><label for="f-email">E-posta adresin</label><input id="f-email" name="email" type="email" autocomplete="email" required></div>
+        <div class="field"><label for="f-msg">Mesajın</label><textarea id="f-msg" name="message" rows="5" required></textarea></div>
         <button class="btn btn-primary" type="submit">${icons.mail}<span>Gönder</span></button>
         <p class="form-note">${formNote}</p>
         <p class="form-status" role="status" aria-live="polite"></p>
@@ -526,40 +502,37 @@ function contactSection() {
 
 // ---------- sayfalar ----------
 function homePage() {
-  const body = [heroSection(), aboutSection(), projectsSection(), skillsSection(), educationSection(), cvSection(), contactSection()].join("\n");
+  const body = [heroSection(), projectsSection(), meSection(), contactSection()].join("\n");
   return layout({
     pagePath: "",
     base: "",
-    title: `${profile.name} | ${profile.title} · Elektronik, Otomasyon ve Yazılım`,
-    description: `${profile.name} — ${profile.title}. Elektronik, otomasyon, Arduino/ESP32, CAD ve yazılım projelerini içeren kişisel web sitesi ve teknik portfolyo. CV ve iletişim bilgileri.`,
+    title: `${profile.name} | ${profile.title}: robotlar, devreler, oyunlar`,
+    description: `${profile.name} — ${profile.title}. Robot köpek, akıllı sera, SLAM robotu ve daha fazlası: projelerini tarayıcıda oynanabilir simülasyonlarla anlatan kişisel sitesi, CV’si ve iletişim bilgileri.`,
     body,
     type: "profile",
     jsonld: [profilePageLd(), websiteLd()],
     bodyClass: "home",
+    themeColor: "#c9cfcd",
+    toys: true,
   });
 }
 
 function projectPage(p) {
   const base = "../../";
-  const body = `<article class="section project-page">
-  <div class="container narrow">
-    <nav class="breadcrumb" aria-label="Sayfa yolu"><a href="${base}">Ana Sayfa</a><span aria-hidden="true">/</span><a href="${base}#projeler">Projeler</a><span aria-hidden="true">/</span><span aria-current="page">${esc(p.title)}</span></nav>
-    <div class="project-meta"><span class="cat">${esc(catName(p.category))}${has(p.context) ? " · " + esc(p.context) : ""}</span>${has(p.status) ? `<span class="badge">${esc(p.status)}</span>` : ""}</div>
-    <h1>${esc(p.title)}</h1>
-    <p class="lead">${esc(p.summary)}</p>
-    ${has(p.image) || !has(p.video?.youtube) ? projectArt(p, "project-hero-media") : ""}
+  const body = `<article class="project-page">
+  ${band(p, base, true)}
+  <div class="container narrow page-body">
+    ${p.world?.toy ? '<p class="sim-note">Yukarıdaki sahne tarayıcıda çalışan bir simülasyon; gerçek proje aşağıda.</p>' : ""}
+    ${has(p.image) && p.world?.toy ? projectArt(p, "project-hero-media") : ""}
     ${has(p.video?.youtube) ? videoEmbed(p) : ""}
+    ${has(p.context) || has(p.status) ? `<p class="page-meta">${esc([p.context, p.status].filter(has).join(", "))}</p>` : ""}
     <div class="prose">${(p.details || []).map((d) => `<p>${esc(d)}</p>`).join("")}</div>
     ${videoFileBlock(p, base)}
     ${galleryBlock(p, base)}
     ${challengesBlock(p)}
     ${has(p.highlights) ? `<h2 class="sub-title">Öne çıkan özellikler</h2><ul class="tags">${p.highlights.map((h) => `<li>${esc(h)}</li>`).join("")}</ul>` : ""}
     ${has(p.technologies) ? `<h2 class="sub-title">Kullanılan teknolojiler</h2><ul class="tech">${p.technologies.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
-    <div class="actions">
-      ${btn(base + "#projeler", "Tüm projeler", "back", "btn btn-ghost")}
-      ${has(p.github) ? btn(esc(p.github), "GitHub deposu", "github", "btn", ' target="_blank" rel="noopener"') : ""}
-      ${has(p.demo) ? btn(esc(p.demo), "Canlı demo", "external", "btn btn-primary", ' target="_blank" rel="noopener"') : ""}
-    </div>
+    ${has(p.demo) ? `<div class="actions">${btn(esc(p.demo), "Canlı demo", "", "btn", ' target="_blank" rel="noopener"')}</div>` : ""}
     ${projectNav(p, base)}
   </div>
 </article>`;
@@ -572,6 +545,8 @@ function projectPage(p) {
     body,
     type: "article",
     ...ogFor(p),
+    themeColor: p.world?.bg,
+    toys: Boolean(p.world?.toy),
     jsonld: [
       {
         "@context": "https://schema.org",
@@ -694,12 +669,25 @@ function cvPage() {
   });
 }
 
+function docsPage() {
+  const body = [aboutSection(), educationSection(), skillsSection()].join("\n");
+  return layout({
+    pagePath: "belgeler/",
+    base: "../",
+    title: `Eğitim, yetenekler ve sertifikalar | ${profile.name}`,
+    description: `${profile.name}: mekatronik ve elektrik-elektronik eğitimi, stajlar, teknik beceriler, kurslar ve sertifikalar.`,
+    body,
+    jsonld: [breadcrumbLd([["Ana Sayfa", SITE_URL], ["Belgeler", abs("belgeler/")]])],
+    bodyClass: "subpage docs",
+  });
+}
+
 function notFoundPage() {
   // 404 sayfası farklı adreslerde gösterilebildiği için mutlak adresler kullanır
   const base = SITE_URL;
   const body = `<section class="section notfound"><div class="container narrow">
-    <p class="kicker">Hata 404</p><h1>Sayfa bulunamadı</h1>
-    <p class="lead">Aradığınız sayfa taşınmış veya hiç var olmamış olabilir.</p>
+    <h1>Sayfa bulunamadı</h1>
+    <p class="lead">Lazer bu tarafı taradı ama hiçbir şeye çarpmadı. Adres değişmiş olabilir.</p>
     <div class="actions">${btn(base, "Ana sayfaya dön", "back", "btn btn-primary")}${btn(base + "#projeler", "Projeler", "arrow", "btn")}</div>
   </div></section>`;
   return layout({ pagePath: "404.html", base, title: `Sayfa bulunamadı | ${profile.name}`, description: "Aradığınız sayfa bulunamadı.", body, noindex: true, bodyClass: "subpage" });
@@ -709,6 +697,7 @@ function sitemap() {
   const urls = [
     { loc: SITE_URL, pr: "1.0" },
     { loc: abs("cv/"), pr: "0.8" },
+    { loc: abs("belgeler/"), pr: "0.7" },
     ...projects.map((p) => ({ loc: abs(`projeler/${p.slug}/`), pr: "0.6" })),
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>
@@ -732,8 +721,8 @@ const manifest = () =>
       description: `${profile.name} — ${profile.title}`,
       start_url: "./",
       display: "standalone",
-      background_color: "#070b14",
-      theme_color: "#070b14",
+      background_color: "#ffffff",
+      theme_color: "#ffffff",
       lang: "tr",
       icons: [
         { src: "icon-192.png", sizes: "192x192", type: "image/png" },
@@ -773,6 +762,7 @@ if (oldPdf) await write(pdfRel, oldPdf);
 
 await write("index.html", homePage());
 await write("cv/index.html", cvPage());
+await write("belgeler/index.html", docsPage());
 for (const p of projects) await write(`projeler/${p.slug}/index.html`, projectPage(p));
 await write("404.html", notFoundPage());
 await write("sitemap.xml", sitemap());
