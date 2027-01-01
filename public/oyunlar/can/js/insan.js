@@ -1,6 +1,6 @@
 // İnsanlar: MakeHuman tabanlı (CC0) kemikli gövdeler, tek dokudan okunan kemik matrisleriyle toplu çizilir
 import * as THREE from 'three';
-import {kis,ara,renk,aciFark,tuval,doku} from './temel.js';
+import {kis,ara,renk,aciFark,tuval,doku} from './temel.js?v=1f5babd6';
 const KS=17,UST=[-1,0,1,2,3,2,5,6,2,8,9,0,11,12,0,14,15];
 const TEN=['#d9a07c','#c98e69','#e2ae8b','#b97f5c','#dda687'],SAC=['#17110e','#231811','#3a261a','#0f0d0c','#4d3423'],BEYAZ=['#8d8a86','#b9b6b0','#6f6b67'],
  KOYU=['#23282f','#2d3b2f','#5a2420','#20304a','#3a3530','#171819','#6b5638','#4b5a66','#6d2a35','#2e4a52'],ACIK=['#8fa5b8','#d9d3c5','#b4552f','#7a8f6d','#c9a64f','#a33b3b','#4d6f94','#e6e2da','#93708f'],KOT=['#2b3a52','#1e2a3d','#4b5f7c','#22252b','#3a3d40','#5b5344','#77694f'],ORTU=['#7d2b3a','#d8cdb8','#2f4a6d','#58674a','#8a5a78','#33383d','#c9a27a','#a34a3a','#cfd6da'];
@@ -128,7 +128,7 @@ export class Insanlar{
     o.position.set(a.x,a.y,a.z);o.rotation.set(q.yat,a.yon,0);o.scale.setScalar(s);o.updateMatrix();const e=o.matrix.elements,d=this.md;let w=i*KS*12;const py=q.yat&&!ot?.0:0;
     for(let b=0;b<KS;b++){const m=M[b];for(let r=0;r<3;r++){const e0=e[r],e1=e[r+4],e2=e[r+8];d[w++]=e0*m[0]+e1*m[4]+e2*m[8];d[w++]=e0*m[1]+e1*m[5]+e2*m[9];d[w++]=e0*m[2]+e1*m[6]+e2*m[10];d[w++]=e0*m[3]+e1*(m[7]+dy)+e2*m[11]+e[r+12]}}}
   ciz(km,ben,otur){let i=0;for(const q of this.b)for(const o of q.lod)o.geometry.instanceCount=0;
-    const koy=(a,ot)=>{if(i>=this.N)return;const u=Math.hypot(a.x-km.x,a.z-km.z,a.y-km.y),q=this.v[a.tip],g=q.lod[u<15||a.ben?0:1].geometry,k=g.instanceCount++,A=g.attributes;this.kemik(a,i,ot);A.kim.array[k]=i++;A.cT.array.set(a.r[0],k*3);A.cU.array.set(a.r[1],k*3);A.cA.array.set(a.r[2],k*3);A.cS.array.set(a.r[3],k*3)};
+    const koy=(a,ot)=>{if(i>=this.N)return;const u=Math.hypot(a.x-km.x,a.z-km.z,a.y-km.y),q=this.v[a.tip],g=q.lod[u<(this.n<60?7:15)||a.ben?0:1].geometry,k=g.instanceCount++,A=g.attributes;this.kemik(a,i,ot);A.kim.array[k]=i++;A.cT.array.set(a.r[0],k*3);A.cU.array.set(a.r[1],k*3);A.cA.array.set(a.r[2],k*3);A.cS.array.set(a.r[3],k*3)};
     if(ben)koy(this.ben,otur);const kx=this.bak?this.bak[0]:0,kz=this.bak?this.bak[1]:0;for(const a of this.l.concat(this.ek||[],this.ol||[])){const dx=a.x-km.x,dz=a.z-km.z,d=dx*dx+dz*dz;if(d<150*150&&(d<400||!this.bak||dx*kx+dz*kz>Math.sqrt(d)*.2))koy(a,a.otur)}
     this.dt.needsUpdate=i>0;for(const q of this.b)for(const o of q.lod){const g=o.geometry;o.visible=g.instanceCount>0;if(o.visible)for(const k of['kim','cT','cU','cA','cS'])g.attributes[k].needsUpdate=true}}
 }

@@ -1,29 +1,37 @@
 // Ana döngü: girdi, kamera, oyuncu, arayüz
 import * as THREE from 'three';
-import {dokular,kis,ara,aciFark,rng} from './temel.js';
-import {Isler,enYakin} from './is.js';
-import {yukle,Dunya,araziKur,yolKur,agacKur,gokKur,fotoDokular} from './dunya.js';
-import {IsikHarita,G} from './isik.js';
-import {binaKur,esyaKur} from './bina.js';
-import {ozelHazirla,ozelKur} from './ozel.js';
-import {Mac,Kivilcim,Cubbe} from './sehir.js';
-import {Araclar} from './arac.js';
-import {Insanlar} from './insan.js';
-import {Ses} from './ses.js';
-import {Harita} from './harita.js';
+import {dokular,kis,ara,aciFark,rng} from './temel.js?v=1f5babd6';
+import {Isler,enYakin} from './is.js?v=1f5babd6';
+import {yukle,Dunya,araziKur,yolKur,agacKur,gokKur,fotoDokular} from './dunya.js?v=1f5babd6';
+import {IsikHarita,G} from './isik.js?v=1f5babd6';
+import {binaKur,esyaKur} from './bina.js?v=1f5babd6';
+import {ozelHazirla,ozelKur} from './ozel.js?v=1f5babd6';
+import {Mac,Kivilcim,Cubbe} from './sehir.js?v=1f5babd6';
+import {Araclar} from './arac.js?v=1f5babd6';
+import {Insanlar} from './insan.js?v=1f5babd6';
+import {Ses} from './ses.js?v=1f5babd6';
+import {Harita} from './harita.js?v=1f5babd6';
 
 const $=i=>document.getElementById(i),dokunmatik=matchMedia('(pointer:coarse)').matches&&!matchMedia('(pointer:fine)').matches;
 const depo={al(k,v){try{return JSON.parse(localStorage.getItem('can3d.'+k))??v}catch{return v}},koy(k,v){try{localStorage.setItem('can3d.'+k,JSON.stringify(v))}catch{}}};
 const ayar=Object.assign({kalite:dokunmatik?0:1,ses:.7,saat:'gercek',hassas:1},depo.al('ayar',{}));
 const bekle=()=>new Promise(r=>setTimeout(r,0)),durum=(t,k)=>{$('yuk-y').textContent=t;$('yuk-c').style.width=k*100+'%'};
-let kare;try{kare=new THREE.WebGLRenderer({canvas:$('sahne'),antialias:!!ayar.kalite,powerPreference:'high-performance'})}catch(e){$('gir').textContent='Oyun açılamadı';$('yuk-y').textContent='Tarayıcında 3D görüntü (WebGL) kapalı. Tarayıcı ayarlarından donanım hızlandırmayı aç, sonra sayfayı yenile.';throw e}
+let kare;try{kare=new THREE.WebGLRenderer({canvas:$('sahne'),antialias:true,powerPreference:'high-performance'})}catch(e){$('gir').textContent='Oyun açılamadı';$('yuk-y').textContent='Tarayıcında 3D görüntü (WebGL) kapalı. Tarayıcı ayarlarından donanım hızlandırmayı aç, sonra sayfayı yenile.';throw e}
 kare.shadowMap.enabled=true;kare.shadowMap.type=THREE.PCFShadowMap;kare.toneMapping=THREE.ACESFilmicToneMapping;kare.toneMappingExposure=.80;
 const sahne=new THREE.Scene(),cam=new THREE.PerspectiveCamera(62,1,.3,6000);
 let D,T,F,gok,isikH,su,agac,bina,esya,arac,insan,harita,ses=new Ses();ses.duzey=ayar.ses;
 let kip='menu',binek=null,hedef=null,bakis={y:0,p:.18},uzaklik=1,zaman=0,sonYon=0,hiz={y:0},mola=false,sarsinti=0,yakin=null;
 const tus={},ks={x:0,y:0,gaz:0,fren:0,el:0,kos:0};
 
-let olcek=1,olS=0;function boyut(){const w=innerWidth,h=innerHeight;kare.setPixelRatio(Math.max(.55,Math.min(devicePixelRatio||1,ayar.kalite?1.75:1.1)*olcek));kare.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();for(const[c,q]of[[$('kharita'),180],[$('bh'),0]]){const r=devicePixelRatio||1;c.width=(q||w)*r;c.height=(q||h)*r}if($('harita').open)haritaCiz()}
+// telefonda yan ekran ve tam ekran
+const dikMq=matchMedia('(orientation:portrait) and (max-width:700px)'),dikey=()=>dokunmatik&&dikMq.matches;document.body.classList.toggle('tel',dokunmatik);
+async function tamEkran(){const e=document.documentElement,f=e.requestFullscreen||e.webkitRequestFullscreen;try{if(f&&!document.fullscreenElement)await f.call(e,{navigationUI:'hide'})}catch{}try{await screen.orientation.lock('landscape');return true}catch{return false}}
+if(document.documentElement.requestFullscreen)$('b-tam').classList.add('var');$('b-tam').onclick=tamEkran;addEventListener('fullscreenchange',()=>document.body.classList.toggle('tamda',!!document.fullscreenElement));
+$('cevir-t').onclick=async()=>{if(!await tamEkran()&&dikey())$('cevir-n').textContent='Dönmediyse telefonun otomatik döndürmesini aç ve telefonu yan tut.'};
+// çözünürlük: kare hızı düşerse azalır; azaltmak işe yaramıyorsa (ör. pil tasarrufu 30 karede tutuyorsa) geri alınır
+const ALT=()=>dokunmatik?1:.7,oran=()=>{const d=devicePixelRatio||1;return Math.max(Math.min(d,ALT()),Math.min(d,ayar.kalite?1.75:1.5)*olcek)};let olSon=null,olBek=0;
+function olcekle(){const h=dokunmatik?27:40;if(olSon){if(fps<olSon.fps*1.1){olcek=olSon.o;olBek=12}olSon=null;kare.setPixelRatio(oran());return}if(olBek>0){olBek--;return}let o=olcek;if(fps<h&&oran()>ALT()+.01){olSon={fps,o:olcek};o=Math.max(.5,olcek*.84)}else if(fps>56)o=Math.min(1,olcek*1.08);if(Math.abs(o-olcek)>.005){olcek=o;kare.setPixelRatio(oran())}}
+let olcek=1,olS=0;function boyut(){const w=innerWidth,h=innerHeight;kare.setPixelRatio(oran());kare.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();for(const[c,q]of[[$('kharita'),180],[$('bh'),0]]){const r=devicePixelRatio||1;c.width=(q||w)*r;c.height=(q||h)*r}if($('harita').open)haritaCiz()}
 function kaliteUygula(){gok.golge.castShadow=!!ayar.kalite;kare.shadowMap.enabled=!!ayar.kalite;sahne.traverse(o=>{if(o.material)o.material.needsUpdate=true});boyut()}
 
 async function baslat(){
@@ -42,7 +50,7 @@ async function baslat(){
   $('yuk').hidden=true;$('gir').disabled=false;$('gir').textContent='Çan’a gir';addEventListener('resize',boyut);son=performance.now();requestAnimationFrame(dongu);isler=new Isler(D,sahne,{ses,depo,ipucu,insan,dokunmatik,hedef:h=>hedef=h,oyuncu:()=>({x:(binek||insan.ben).x,z:(binek||insan.ben).z,v:Math.abs((binek||insan.ben).v),binek})});window.oyun={isler,mac,D,sahne,cam,insan,arac,ayar,bakis,isinla,bin,in_:inis,gir,kare,isikH,harita,tus,get binek(){return binek},adim,gok};document.documentElement.dataset.hazir=1}
 
 function isinla(x,z,yon){if(binek)inis(true);const c=D.it(x,z,.6);if(c){x=c[0];z=c[1]}const b=insan.ben;Object.assign(b,{x,z,y:D.yer(x,z),v:0,hava:false});hiz.y=0;if(yon!=null){b.yon=yon;bakis.y=yon;bakis.p=.16}kamYer=null;arac.trafik=arac.trafik.filter(a=>Math.hypot(a.x-x,a.z-z)>12)}
-function gir(){kip='oyun';ses.ac();$('menu').hidden=true;$('hud').hidden=false;document.body.classList.toggle('dok',dokunmatik);kamYer=null;if(!depo.al('gordu',0)){depo.koy('gordu',1);ipucu(dokunmatik?'Sol çubukla yürü, sağ tarafı sürükleyip etrafa bak. İş düğmesiyle para kazan.':'WASD ile yürü, fareyle bak. F ile arabaya bin, G ile iş al ve para kazan.',9)}}
+function gir(){if(dokunmatik)tamEkran();kip='oyun';ses.ac();$('menu').hidden=true;$('hud').hidden=false;document.body.classList.toggle('dok',dokunmatik);kamYer=null;if(!depo.al('gordu',0)){depo.koy('gordu',1);ipucu(dokunmatik?'Sol çubukla yürü, sağ tarafı sürükleyip etrafa bak. İş düğmesiyle para kazan.':'WASD ile yürü, fareyle bak. F ile arabaya bin, G ile iş al ve para kazan.',9)}}
 let ipT;function ipucu(t,s=3){$('ipucu').textContent=t;$('ipucu').hidden=false;clearTimeout(ipT);ipT=setTimeout(()=>$('ipucu').hidden=true,s*1000)}
 function bin(a){const i=arac.trafik.indexOf(a);if(i>=0)arac.trafik.splice(i,1);const j=arac.duran.indexOf(a);if(j>=0){arac.duran.splice(j,1);arac.park=(arac.park||[]).filter(q=>q!==a)}if(a.ai){const y=insan.yap();Object.assign(y,{x:a.x+Math.cos(a.yon)*(a.T.w/2+.8),z:a.z-Math.sin(a.yon)*(a.T.w/2+.8),y:a.y,yon:a.yon+Math.PI/2,kac:4,y_:a.yol,s:kis(a.s,0,a.yol.boy),yn:a.yn,yan:-1,kay:0});insan.l.push(y)}Object.assign(a,{ai:0,ix:0,iz:0,sersem:0,dir:0,yan:0});binek=a;ses.kapi();bakis.p=.16;ipucu(a.T.ad+(dokunmatik?'':'  ·  WASD sür, Boşluk el freni, H korna, F in'),3.5)}
 function inis(sessiz){const a=binek;if(!a)return;if(Math.abs(a.v)>6&&!sessiz){ipucu('Önce yavaşla');return}const b=insan.ben;let x=a.x+Math.cos(a.yon)*(a.T.w/2+.55),z=a.z-Math.sin(a.yon)*(a.T.w/2+.55);const c=D.it(x,z,.36);if(c){x=c[0];z=c[1]}Object.assign(b,{x,z,y:D.yer(x,z),yon:a.yon,v:0});a.v=a.yan=0;a.kay=false;a.fren=false;arac.duran.push(a);arac.say=0;binek=null;if(!sessiz)ses.kapi()}
@@ -68,7 +76,7 @@ const far=new THREE.SpotLight('#fff0d0',0,70,.55,.6,1.2);sahne.add(far,far.targe
 function saat(){if(ayar.saat!='gercek')return+ayar.saat;const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Istanbul',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date()).split(':');return+p[0]+p[1]/60}
 
 let isler=null,gk=0,mac=null,kiv=null,cubbe=null,sonT=0,sonK=0;let son=0,hudT=0,sny=0,fps=60;
-function dongu(t){requestAnimationFrame(dongu);const dt=Math.min(.05,(t-son)/1000||.016);fps=ara(fps,1000/Math.max(1,t-son),.05);son=t;if(!mola){adim(dt);if((olS+=dt)>2.5&&kip=='oyun'&&!document.hidden){olS=0;const o=fps<40?Math.max(.5,olcek*.86):fps>56?Math.min(1,olcek*1.08):olcek;if(Math.abs(o-olcek)>.01){olcek=o;kare.setPixelRatio(Math.max(.55,Math.min(devicePixelRatio||1,ayar.kalite?1.75:1.1)*olcek))}}}}
+function dongu(t){requestAnimationFrame(dongu);const dt=Math.min(.05,(t-son)/1000||.016);fps=ara(fps,1000/Math.max(1,t-son),.05);son=t;if(!mola&&!dikey()){adim(dt);if((olS+=dt)>2.5&&kip=='oyun'&&!document.hidden){olS=0;olcekle()}}}
 function adim(dt,cizme){zaman+=dt;
   const O=binek||insan.ben;
   if(kip=='oyun'){if(binek){const a=binek,g={gaz:(tus.KeyW||tus.ArrowUp?1:0)-(tus.KeyS||tus.ArrowDown?1:0)+ks.gaz-ks.fren,don:kis((tus.KeyD||tus.ArrowRight?1:0)-(tus.KeyA||tus.ArrowLeft?1:0)+ks.x*1.2,-1,1),el:!!(tus.Space||ks.el)};arac.sur(a,g,dt,h=>{ses.carp(h);sarsinti=Math.min(1,h*.05);if(h>4)navigator.vibrate?.(40)});insan.ben.x=a.x;insan.ben.z=a.z;ses.kare(a,g.gaz>0,suUzak,gok.gece);yakin=null}else{yuru(dt);ses.kare(null,0,suUzak,gok.gece)}}
@@ -134,7 +142,7 @@ $('a-menu').onclick=()=>{$('ayar').close();if(binek)inis(true);kip='menu';$('men
 let notlar=depo.al('notlar',[]);function notCiz(){$('n-liste').replaceChildren(...notlar.map((n,i)=>{const l=document.createElement('li'),s=document.createElement('span'),b=document.createElement('button');s.textContent=n.t+(n.y?' ('+n.y+')':'');b.textContent='Sil';b.onclick=()=>{notlar.splice(i,1);depo.koy('notlar',notlar);notCiz()};l.append(s,b);return l}));$('n-kopya').hidden=!notlar.length}
 // geri bildirim: web3forms üzerinden oyunu yapanın e-postasına düşer; anahtar herkese açık türdendir
 const GERI={adres:'https://api.web3forms.com/submit',anahtar:'8911a967-89e9-4e40-889b-909d3f3dca3c',surum:6};
-const geriAc=()=>{$('g-durum').textContent='';$('g-kopya').hidden=true;ac($('geri'));$('g-yazi').focus()};
+const geriAc=()=>{$('g-durum').textContent='';$('g-kopya').hidden=true;ac($('geri'));dokunmatik||$('g-yazi').focus()};
 const geriMetin=()=>{const b=binek||insan.ben;return[$('g-yazi').value.trim(),'',`Gönderen: ${$('g-ad').value.trim()||'adsız'}`,`Yer: x ${Math.round(b.x)}, z ${Math.round(b.z)}${$('sokak').textContent?' · '+$('sokak').textContent:''}`,`Durum: ${binek?binek.T.ad+' sürüyor':'yaya'}, oyun saati ${$('saat').textContent}`,`Sürüm ${GERI.surum} · ${dokunmatik?'telefon ya da tablet':'bilgisayar'} · ${innerWidth}x${innerHeight} · ${/Edg|Firefox|Chrome|Safari/.exec(navigator.userAgent)?.[0]||'başka tarayıcı'}`].join('\n')};
 $('g-form').onsubmit=async e=>{e.preventDefault();const y=$('g-yazi').value.trim(),d=$('g-durum');if(y.length<3){d.textContent='Önce bir şeyler yaz.';return}if(Date.now()-depo.al('geriT',0)<20000){d.textContent='Az önce gönderdin, birkaç saniye bekle.';return}$('g-yolla').disabled=true;d.textContent='Gönderiliyor…';
   try{const r=await fetch(GERI.adres,{method:'POST',headers:{'content-type':'application/json',accept:'application/json'},body:JSON.stringify({access_key:GERI.anahtar,subject:'[Çan oyunu] '+y.replace(/\s+/g,' ').slice(0,60),from_name:'Çan oyunu',message:geriMetin(),botcheck:$('g-bot').value})}),j=await r.json().catch(()=>({}));if(!r.ok||j.success===false)throw 0;depo.koy('geriT',Date.now());$('g-yazi').value='';d.textContent='Gönderildi, eyvallah! Okuyup düzelteceğiz.'}
