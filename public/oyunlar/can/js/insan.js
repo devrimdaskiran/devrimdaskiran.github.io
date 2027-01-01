@@ -1,6 +1,6 @@
 // İnsanlar: MakeHuman tabanlı (CC0) kemikli gövdeler, tek dokudan okunan kemik matrisleriyle toplu çizilir
 import * as THREE from 'three';
-import {kis,ara,renk,aciFark,tuval,doku} from './temel.js?v=d7f62ea5';
+import {kis,ara,renk,aciFark,tuval,doku} from './temel.js?v=d9a60b40';
 const KS=17,UST=[-1,0,1,2,3,2,5,6,2,8,9,0,11,12,0,14,15];
 const TEN=['#d9a07c','#c98e69','#e2ae8b','#b97f5c','#dda687'],SAC=['#17110e','#231811','#3a261a','#0f0d0c','#4d3423'],BEYAZ=['#8d8a86','#b9b6b0','#6f6b67'],
  KOYU=['#23282f','#2d3b2f','#5a2420','#20304a','#3a3530','#171819','#6b5638','#4b5a66','#6d2a35','#2e4a52'],ACIK=['#8fa5b8','#d9d3c5','#b4552f','#7a8f6d','#c9a64f','#a33b3b','#4d6f94','#e6e2da','#93708f'],KOT=['#2b3a52','#1e2a3d','#4b5f7c','#22252b','#3a3d40','#5b5344','#77694f'],ORTU=['#7d2b3a','#d8cdb8','#2f4a6d','#58674a','#8a5a78','#33383d','#c9a27a','#a34a3a','#cfd6da'];
@@ -92,7 +92,7 @@ export class Insanlar{
         const p=this.konum(a),dx=p[0]-a.x,dz=p[1]-a.z,d=Math.hypot(dx,dz);if(d>.02){const k=Math.min(d,a.v*1.35*dt);a.x+=dx/d*k;a.z+=dz/d*k;a.yon+=aciFark(d>.5?Math.atan2(dx,dz):Math.atan2(p[2],p[3]),a.yon)*Math.min(1,dt*5)}const c=a.y_.ust?null:this.D.it(a.x,a.z,.28);if(c){a.x=c[0];a.z=c[1]}if(Math.random()<dt*.012){a.dur=3+Math.random()*12;a.is=Math.random()<.6?0:2}}
       a.y=a.y_?.ust&&!(a.kac>0)?a.y_.yuk(a.yn>0?a.s:a.y_.boy-a.s):this.D.yer(a.x,a.z,a.y);a.f+=a.v*dt*(a.v>3?2.7:4.35);const q=Math.abs(a.x-O.x)<40?this.D.yol(a.x,a.z):null;a.yolda=!!q&&q.d<-.2;
       for(const b of araclar){const h=Math.abs(b.v);if(h<2)continue;const dx=a.x-b.x,dz=a.z-b.z;if(Math.abs(dx)>14||Math.abs(dz)>14)continue;const fx=Math.sin(b.yon)*Math.sign(b.v),fz=Math.cos(b.yon)*Math.sign(b.v),i=dx*fx+dz*fz,s=dx*-fz+dz*fx;
-        if(Math.abs(i)<b.T.l/2+.25&&Math.abs(s)<b.T.w/2+.25){if(b.ai&&h<4)continue;a.dus=3.2;a.ux=fx*h*.7-fz*s;a.uz=fz*h*.7+fx*s;a.uy=2+h*.18;a.hav=0;if(!b.ai){b.v*=.86;this.ses.carp(Math.min(h,6))}}
+        if(Math.abs(i)<b.T.l/2+.25&&Math.abs(s)<b.T.w/2+.25){if(b.ai&&h<4)continue;a.dus=3.2;a.ux=fx*h*.7-fz*s;a.uz=fz*h*.7+fx*s;a.uy=2+h*.18;a.hav=0;if(!b.ai){b.v*=.86;b.carpti=(b.carpti||0)+1;this.ses.carp(Math.min(h,6))}}
         else if(!b.ai&&!(a.kac>0)&&i>0&&i<h*1.1+3&&Math.abs(s)<b.T.w/2+1.3){a.kac=1.6+Math.random();a.yon=Math.atan2(-fz*(s>=0?1:-1)+fx*.25,fx*(s>=0?1:-1)+fz*.25)}}}}
   // eklem açıları: A[b*3]=x (eğilme, ileri salınım eksi), +1=y (burulma), +2=z
   poz(a,ot){const A=this.A.fill(0),t=performance.now()/1000,S=Math.sin,f=a.f,v=a.v,h=kis(v/1.1,0,1),ko=kis((v-2.2)/2.2,0,1),yr=1-ko;let y=0,yat=0,R=null;

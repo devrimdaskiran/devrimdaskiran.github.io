@@ -1,6 +1,6 @@
 // Yakup'un işleri: yaya ya da motorla kurye, arabayla taksi. Yol tarifi haritadaki yol ağından bulunur.
 import * as THREE from 'three';
-import {kis} from './temel.js?v=d7f62ea5';
+import {kis} from './temel.js?v=d9a60b40';
 const GIT=new Set(['steps','track']);
 export function enYakin(D,x,z){let e=null,d=1e9;for(const y of D.yollar){if(y.ic||GIT.has(y.sinif))continue;const p=y.p;for(let k=0;k<p.length/2-1;k++){const x0=p[k*2],z0=p[k*2+1],dx=p[k*2+2]-x0,dz=p[k*2+3]-z0;if(Math.abs(x0-x)>d+Math.abs(dx)||Math.abs(z0-z)>d+Math.abs(dz))continue;const t=kis(((x-x0)*dx+(z-z0)*dz)/(dx*dx+dz*dz||1),0,1),m=Math.hypot(x0+dx*t-x,z0+dz*t-z);if(m<d){d=m;e={y,s:y.s[k]+(y.s[k+1]-y.s[k])*t}}}}return e}
 const parca=(y,a,b)=>{const l=[],n=y.s.length,g=a<=b,K=[...Array(n).keys()].filter(k=>y.s[k]>Math.min(a,b)&&y.s[k]<Math.max(a,b));if(!g)K.reverse();return K.map(k=>[y.p[k*2],y.p[k*2+1]])};
@@ -17,7 +17,7 @@ export function rota(D,ox,oz,hx,hz){const A=enYakin(D,ox,oz),B=enYakin(D,hx,hz);
 const TAKSI=new Set(['sedan','hatch','dolmus']),lira=v=>v.toLocaleString('tr')+' ₺';
 const SOZ=['Eline sağlık.','Allah razı olsun.','Hızlısın Yakup!','Teşekkürler abi.','Hayırlı işler.'];
 export class Isler{
-  constructor(D,sahne,o){Object.assign(this,o);this.D=D;this.para=this.depo.al('para',0);this.i=null;this.rt=0;this.r=null;
+  constructor(D,sahne,o){Object.assign(this,o);this.D=D;{const p=this.depo.al('para',0);this.para=Number.isFinite(p)?Math.max(0,Math.min(1e9,Math.floor(p))):0}this.i=null;this.rt=0;this.r=null;
     const g=new THREE.CylinderGeometry(1,1,1,40,1,true);g.translate(0,.5,0);this.h=new THREE.Mesh(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{z:{value:0}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 u;uniform float z;void main(){float a=pow(1.-u.y,2.2)*(.62+.25*sin(z*4.-u.y*9.));gl_FragColor=vec4(vec3(1.,.62,.12)*a,a);\n#include <colorspace_fragment>\n}'}));this.h.visible=false;this.h.renderOrder=7;sahne.add(this.h)}
   kapi(x,z){const y=this.D.yol(x,z);if(!y||y.d>26||GIT.has(y.y.sinif)||y.y.sinif=='trunk')return null;const e=y.s,L=(e.x1-e.x0)**2+(e.z1-e.z0)**2||1,t=kis(((x-e.x0)*(e.x1-e.x0)+(z-e.z0)*(e.z1-e.z0))/L,0,1),px=e.x0+(e.x1-e.x0)*t,pz=e.z0+(e.z1-e.z0)*t,m=Math.hypot(x-px,z-pz)||1,o=Math.max(0,y.y.gen/2-1);const h={x:px+(x-px)/m*o,z:pz+(z-pz)/m*o,ad:y.y.ad||'',kx:px+(x-px)/m*(o+1.9),kz:pz+(z-pz)/m*(o+1.9)};return this.bos(h.x,h.z,1)&&this.bos(h.kx,h.kz,.6)?h:null}
   bos(x,z,r){const c=this.D.it(x,z,r);return!c||Math.hypot(c[0]-x,c[1]-z)<.6}

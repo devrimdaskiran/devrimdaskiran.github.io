@@ -1,5 +1,5 @@
 // Çarşı: işten kazanılan oyun parasıyla araç, modifiye, ev, işletme, kıyafet ve yiyecek. Gerçek para yoktur.
-import {enYakin} from './is.js?v=d7f62ea5';
+import {enYakin} from './is.js?v=d9a60b40';
 const lira=v=>v.toLocaleString('tr')+' ₺';
 export const ARAC={motor:['Motosiklet','Kuryelikte yaya gitmekten çok daha hızlı',600],sedan:['Eski sedan','Taksiye çıkılacak en ucuz araba',900],traktor:['Traktör','Yavaş ama tarlada rakipsiz',1000],hatch:['Hatchback','Çevik, çarşıda rahat',1400],dolmus:['Dolmuş','Kalabalık taksi işi için',2200],spor:['Spor araba','Yetiş görevlerinin kralı',6000]};
 const BOYA=['#f2f2ef','#15171a','#a5281e','#1f4fa0','#e0a21a','#1f6b45','#6d3a86','#c9632a'],MOD={m:['Motor gücü',[400,900,1800],'Daha hızlı kalkar, son hızı artar'],t:['Lastik ve fren',[350,800],'Virajda tutunur, çabuk durur'],n:['Nitro',[1500],'']};
@@ -7,8 +7,10 @@ export const KIYAFET={lacivert:['Lacivert cübbe',0,'#191e2d','#1b46a8','#d3d7da
 const EV={karsi:['Karşıyaka’da ev','Yurdun yakınında, sakin',3500,[372,372]],carsi:['Çarşıda daire','Her yere yürüme mesafesi',5000,[-240,8]],ida:['İda Parkı manzaralı daire','Çan’ın en güzel manzarası',9000,null]};
 const ISL={cay:['Çay ocağı ortaklığı',2500,10],bufe:['Büfe ortaklığı',4500,20],lastik:['Sanayide lastikçi dükkânı',8000,40]};
 const YEM={cay:['Çay',10,45],simit:['Simit',20,120],doner:['Döner',70,420]};
+// kayıt bozuk ya da elle değiştirilmişse yalnız bilinen değerler alınır
+function temiz(k){const o=q=>q&&typeof q=='object'&&!Array.isArray(q)?q:{},l=(q,T)=>Array.isArray(q)?[...new Set(q)].filter(i=>Object.hasOwn(T,i)):[],s=(v,n)=>Math.max(0,Math.min(n,v|0));k=o(k);const a={};for(const i in o(k.arac))if(Object.hasOwn(ARAC,i)){const q=o(k.arac[i]);a[i]={m:s(q.m,3),t:s(q.t,2),n:s(q.n,1)};if(BOYA.includes(q.renk))a[i].renk=q.renk}const y=l(k.kiy,KIYAFET);if(!y.includes('lacivert'))y.unshift('lacivert');return{arac:a,ev:l(k.ev,EV),isl:l(k.isl,ISL),kiy:y,giy:y.includes(k.giy)?k.giy:'lacivert'}}
 export class Carsi{
-  constructor(D,o){Object.assign(this,o);this.D=D;this.m=Object.assign({arac:{},ev:[],isl:[],kiy:['lacivert'],giy:'lacivert'},this.depo.al('mal',{}));this.sek='arac';this.enerji=0;this.bir=0;this.nit=1;const p=D.yerler.find(q=>/^İda Parkı$/.test(q[0]))||D.yerler.find(q=>/İda Parkı/.test(q[0]));EV.ida[3]=p?[p[1],p[2]]:[60,40];this.giyin();
+  constructor(D,o){Object.assign(this,o);this.D=D;this.m=temiz(this.depo.al('mal',{}));this.sek='arac';this.enerji=0;this.bir=0;this.nit=1;const p=D.yerler.find(q=>/^İda Parkı$/.test(q[0]))||D.yerler.find(q=>/İda Parkı/.test(q[0]));EV.ida[3]=p?[p[1],p[2]]:[60,40];this.giyin();
     const k=this.$('c-sek');k.onclick=e=>{const b=e.target.closest('button');if(b){this.sek=b.dataset.s;this.ciz()}};this.$('c-liste').onclick=e=>{const b=e.target.closest('button[data-i]');if(b&&!b.disabled)this.yap(...b.dataset.i.split(':'))}}
   get para(){return this.isler.para}
   kaydet(){this.depo.koy('mal',this.m);this.depo.koy('para',this.isler.para)}
@@ -21,7 +23,7 @@ export class Carsi{
     // yol uzaktaysa (meydanın ortası gibi) yanındaki boşluğa
     if(!en||Math.hypot(en[0]-O.x,en[1]-O.z)>24)for(let k=0;k<48;k++){const r=4.5+(k>>4)*3.5,w=k*Math.PI/8,x=O.x+Math.sin(w)*r,z=O.z+Math.cos(w)*r;if([-1.6,0,1.6].some(t=>D.it(x+Math.sin(w)*t,z+Math.cos(w)*t,1.15)||D.yakinBina(x,z).some(b=>D.icinde(b,x+Math.sin(w)*t,z+Math.cos(w)*t)))||Math.abs(D.yer(x,z)-D.yer(O.x,O.z))>.7||D.suYuk(x,z)!=null||A.hepsi.some(b=>b!==a&&Math.hypot(b.x-x,b.z-z)<4.5))continue;en=[x,z,w];break}
     if(!en){this.soyle('Burada boş yer yok, biraz yürüyüp yine dene.');return}
-    if(!a){a=A.yap(tur,en[0],en[1],en[2]);(this.benim||(this.benim={}))[tur]=a}Object.assign(a,{x:en[0],z:en[1],yon:en[2],y:D.yer(en[0],en[1]),v:0,yan:0,dir:0,ix:0,iz:0});this.isle(a);A.trafik=A.trafik.filter(b=>b!==a);if(!A.duran.includes(a))A.duran.push(a);A.otur(a);A.say=0;this.hedef({x:en[0],z:en[1],ad:ARAC[tur][0]});this.kapat();this.ipucu(ARAC[tur][0]+' yakınına bırakıldı, haritada işaretli',4)}
+    if(!a){a=A.yap(tur,en[0],en[1],en[2]);(this.benim||(this.benim={}))[tur]=a}Object.assign(a,{x:en[0],z:en[1],yon:en[2],y:D.yer(en[0],en[1]),v:0,yan:0,dir:0,ix:0,iz:0});this.isle(a);A.trafik=A.trafik.filter(b=>b!==a);if(!A.duran.includes(a))A.duran.push(a);A.otur(a);A.say=0;const u=Math.hypot(en[0]-O.x,en[1]-O.z)>15;if(u)this.hedef({x:en[0],z:en[1],ad:ARAC[tur][0]});this.kapat();this.ipucu(ARAC[tur][0]+(u?' yakınına bırakıldı, haritada işaretli':' yanında'),4)}
   giyin(){const k=KIYAFET[this.m.giy]||KIYAFET.lacivert;this.insan.cubRenk(k[2],k[3],k[4]);this.cubbe.boya(k[2],k[3],k[4])}
   yap(ne,i,x){const m=this.m;if(ne=='al'){if(this.ode(ARAC[i][2])){m.arac[i]={};this.kaydet();this.getir(i);return}}
     else if(ne=='getir'){this.getir(i);return}
