@@ -514,11 +514,12 @@ export const projects = [
     github: "https://github.com/devrimdaskiran/is-radar",
     demo: "",
     details: [
-      "Bot, özel sektör ve kamu ilan kaynaklarını gün boyu her 30 dakikada bir tarıyor. GitHub Actions üzerinde çalıştığı için bilgisayarın açık olması gerekmiyor.",
+      "Bot yarım saatte bir uyanıyor; özel sektör ilanlarına saatte bir, kamu ilanlarına iki saatte bir bakıyor. GitHub Actions üzerinde çalıştığı için bilgisayarın açık olması gerekmiyor.",
       "Her ilandan eğitim, bölüm, deneyim, askerlik ve ehliyet şartları çıkarılıyor. Zorunlu şartlar puandan ayrı değerlendiriliyor: karşılanmayan bir zorunlu şart varsa ilan, puanı ne olursa olsun bildirilmiyor. Kalanlar altı ağırlıklı ölçütle puanlanıyor.",
+      "Telegram sohbetinin üstünde sabit duran kontrol paneli, sistemin durumunu ve son 7 günün özetini gösteriyor. İlan listeleri, acil durdurma, elle tarama ve sistem kontrolü butonlarla yapılıyor.",
       "Depo herkese açık olduğu için kişisel profil ve kayıtlar şifreli saklanıyor, anahtar yalnızca GitHub Secrets'ta duruyor.",
     ],
-    highlights: ["Bulutta kendi kendine çalışır", "Zorunlu şart kontrolü", "Şifreli kayıt", "Otomatik testler"],
+    highlights: ["Bulutta kendi kendine çalışır", "Zorunlu şart kontrolü", "Sabit Telegram paneli", "Şifreli kayıt"],
   },
   {
     slug: "akilli-gunes-takip-paneli",
