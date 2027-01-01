@@ -58,6 +58,7 @@ const FACADE: Draw[] = [
   (r, _R, S, n) => { r(0, 0, S, S, '#fff'); n(4); },
   (r, R, S, n) => { for (let i = 0; i < 8; i++) { const v = 200 + R() * 40; r(i * 32, 0, 30, S, `rgb(${v},${v},${v})`); r(i * 32 + 30, 0, 2, S, '#666'); } n(16); },
   or(4, (r, R, S, n) => { stone(6, 3, 220)(r, R, S, n); for (let i = 0; i < 30; i++) r(R() * S, R() * S, 3 + R() * 9, 2 + R() * 7, R() < 0.6 ? '#a39a8a' : '#cfc7b8'); n(30, 2); }),
+  (r, R, S, n) => { r(0, 0, S, S, '#3c3c3c'); for (let i = 0; i < 2600; i++) { const x = R() * S, y = R() * S, w = 4 + R() * 7, h = 3 + R() * 5, v = 70 + (i / 2600) * 95 + R() * 75; for (const a of [0, -S]) for (const b of [0, -S]) if (x + w + a > 0 && y + h + b > 0) { r(x + a, y + b, w, h, `rgb(${v},${v},${v * 0.86})`); r(x + a + 1, y + b + h, w - 1, 1, '#4a4a4a'); } } n(26, 1); },
 ];
 
 /** Zemin katmanları shared/types.ts içindeki G sırasında; yanında dokunun metre cinsinden boyu. */

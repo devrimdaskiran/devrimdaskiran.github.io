@@ -46,3 +46,11 @@ Biga (ShortsAlpha/biga-web) yalnız fikir olarak incelendi; lisans dosyası olma
 - Parklar (`client/src/world/park.ts`): yeşil alan gerçek, içindeki oyun alanı, çardak, havuz ve çiçek tahmin.
 - Hayvanat bahçesi: 325 tür, 7.100 hayvan, 82 tür balık, 30 m kuş kafesi bilgileri kureansiklopedi.com'dan; oyunda 17 tür ve kuşlar ve yaklaşık 170 hayvan var, yerleri tahmin.
 - Millet Kütüphanesi: yaklaşık 40.000 m², titanyum çatı ve güneş panelleri haberlerden (trthaber.com, haberler.com); cephe ve iç düzen tahmin.
+
+## Onuncu sürüm
+
+- Stadyum elle kuruldu (`world/stadyum.ts`): yeri ve tabanı haritadan; tribün, çatı, tünel, saha ve tabelalar tahmin. Top, kaleci ve gol oyunu `game/futbol.ts`.
+- Otogar peronları, havalimanı apronu, uçaklar ve kontrol kulesi (`world/ulasim.ts`, `landmarks.ts`) tahmin. Terminal ve otogar binalarının izi ile adı haritadan. Uçaklar gerçek bir şirketin boyasını taşımaz.
+- Apartman bahçeleri, açık otoparklar ve yeşil adalar (`world/bahce.ts`) üretilir: yalnız haritada boş görünen şehir zeminine, yol ve kapı önü açık kalacak biçimde konur.
+- Yolcu taşıma işi (`game/kurye.ts`): alınan ve bırakılan yerlerin adı haritadan, yolcu ve ücret oyun içindir.
+- Başlangıç noktalarının bir bölümü elle, kapıyı görecek yere alındı (`tools/regions/sehir.json`).

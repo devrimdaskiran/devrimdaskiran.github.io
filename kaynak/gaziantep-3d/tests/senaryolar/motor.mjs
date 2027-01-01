@@ -1,0 +1,6 @@
+/** Motosikletin yakından görünüşü: yandan, önden, sürücülü. */
+export default async function ({ p, ok, shot, run }) {
+  await p.click('#basla'); await run(0.3); await p.evaluate(() => { __g.auto = false; __g.world.setQuality('orta'); __ui.go({ name: 'x', x: -494, z: 72 }); }); await p.waitForTimeout(400); await p.waitForFunction(() => document.querySelector('#gecis').hidden, null, { timeout: 60000 });
+  const r = await p.evaluate(() => { const g = __g; g.renderer.setAnimationLoop(null); const a = g.call('motosiklet'), v = g.vehicles.at(-1); g.man.group.visible = false; window.__c = (yan, geri, yuk, sur) => { const s = v.s, S = Math.sin(s.yaw), C = Math.cos(s.yaw), c = g.camera; c.position.set(s.x + C * yan + S * geri, s.y + yuk, s.z - S * yan + C * geri); c.lookAt(s.x, s.y + (sur ? 0.9 : 0.6), s.z); c.fov = 45; c.updateProjectionMatrix(); c.updateMatrixWorld(); if (v.rider) v.rider.visible = sur; g.paint(); }; return a; }); ok(r, 'motosiklet geldi');
+  for (const [n, ...a] of [['yan', 2.5, 0.1, 0.8, false], ['on', 1.5, -2, 1.1, false], ['arka', -1.6, 2, 1.2, false], ['surucu', 2.4, -1.6, 1.3, true], ['bos', 2.4, -1.6, 1.3, false], ['surucu2', 1.2, -2.4, 1.3, true], ['yakin', 1.1, -0.9, 1.1, false]]) { await p.evaluate((a) => window.__c(...a), a); await shot(n); }
+}
