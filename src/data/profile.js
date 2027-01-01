@@ -655,6 +655,13 @@ export const apps = [
 /* Oyunlar: dosyaları public/oyunlar/<slug>/ altında durur, olduğu gibi yayınlanır. */
 export const games = [
   {
+    slug: "gaziantep-3d",
+    name: "Gaziantep 3D",
+    text: "Gaziantep, gerçek haritasından kurulmuş 3D bir şehir olarak. Kaleyi ve çarşıyı gez, kafeye girip kahve iç, kuryelik yap, otobüse ve tramvaya bin, hayvanat bahçesini dolaş.",
+    note: "Geliştirmesi sürüyor. Yanlış gördüğün yeri oyunun içindeki Hata bildir düğmesinden yaz. En rahatı bilgisayarda oynamak, telefonda da açılır.",
+    alt: "Oyundan bir görüntü: sırtında kurye çantası olan karakter, karşısında Gaziantep Kalesi, kale eteğinde dükkânlar ve yürüyen insanlar",
+  },
+  {
     slug: "can",
     name: "Çan açık dünya",
     text: "Çanakkale’nin Çan ilçesi, gerçek haritasından kurulmuş 3D bir oyun olarak. Yakup Power ile çarşıyı gez, araba ya da motor sür, kuryelik ve taksicilik yap, stadyumda maç izle.",

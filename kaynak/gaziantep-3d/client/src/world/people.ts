@@ -1,0 +1,45 @@
+import * as THREE from 'three';
+import { hash } from './geo';
+import type { Figures } from './figur';
+/** İnsanlar tek çizimde çizilir: iskelet köşe gölgelendiricide döner, giysi rengi her kişi için ayrıdır. Modeller tools/figurler.py ile yontulur. */
+export type Kind = 'adam' | 'gomlekli' | 'kasketli' | 'genc' | 'sakalli' | 'kadin' | 'etekli' | 'kisa' | 'ortulu' | 'salli';
+export const KINDS: Kind[] = ['adam', 'gomlekli', 'kasketli', 'genc', 'sakalli', 'kadin', 'etekli', 'kisa', 'ortulu', 'salli'];
+/** Sokakta görülme sıklığı; örtülü ve örtüsüz kadın aşağı yukarı eşit. */
+const SHARE = [13, 13, 9, 13, 9, 9, 6, 8, 10, 10], SUM = SHARE.reduce((a, b) => a + b, 0);
+export const kindOf = (r: number) => { let t = r * SUM; for (let i = 0; i < SHARE.length; i++) { t -= SHARE[i]!; if (t < 0) return i; } return 0; };
+export const woman = (k: number) => k >= 5; export const longDress = (k: number) => k === 6 || k === 8;
+/** Duruşlar: 0 yürüyor, 1 elleri önde, 2 telefonda, 3 oturuyor, 4 yerde. */
+const BONES = `attribute vec3 part; attribute vec2 wgt; attribute vec4 aAnim; attribute vec3 cSkin, cTop, cLow, cHair; uniform vec2 piv[4]; varying vec3 vCloth; varying vec2 vKind; varying vec3 vP;
+vec3 rx(vec3 p, float a) { float c = cos(a), s = sin(a); return vec3(p.x, p.y * c - p.z * s, p.y * s + p.z * c); }
+void turn(inout vec3 p, inout vec3 n, vec2 o, float a) { vec3 q = vec3(0.0, o); p = rx(p - q, a) + q; n = rx(n, a); }
+void bend(inout vec3 p, inout vec3 n) { float b = part.x, pose = aAnim.z; bool arm = b > 4.5; float side = p.x > 0.0 ? 1.0 : -1.0, ph = aAnim.x + (side > 0.0 ? 0.0 : 3.14159), am = aAnim.y, sw = sin(ph) * am;
+  if (b < 0.5) { if (part.y > 0.5 && part.y < 2.5 && p.y < 0.82 && pose < 2.5) p.z += sin(aAnim.x) * am * 0.16 * (0.82 - p.y) * clamp(p.x * 9.0, -1.0, 1.0); return; }
+  if (b > 1.5 && b < 2.5) { float u = clamp(p.x * 13.0, -1.0, 1.0), h = pose > 3.5 ? 0.3 : pose > 2.5 ? 1.48 : sin(aAnim.x) * am * 0.95 * u, k = pose > 3.5 ? -0.5 : pose > 2.5 ? -1.45 : -(0.35 - 0.5 * h) * am; turn(p, n, piv[1], k * wgt.y); turn(p, n, piv[0], h * wgt.x); return; }
+  if (!arm) { float kn = -max(0.0, cos(ph) * 1.2 * am) - 0.05 * am, hip = sw; if (pose > 2.5 && pose < 3.5) { hip = 1.48; kn = -1.45; } else if (pose > 3.5) { hip = side > 0.0 ? 0.55 : 0.12; kn = side > 0.0 ? -0.95 : -0.2; } float foot = kn < -0.3 && pose < 0.5 ? -kn * 0.25 - 0.1 : 0.0;
+    if (part.y > 3.5 && foot > 0.0) turn(p, n, vec2(0.09, 0.02), -foot * 0.6); turn(p, n, piv[1], kn * wgt.y); turn(p, n, piv[0], hip * wgt.x); }
+  else { float el = am > 0.75 ? 1.35 : 0.2 + 0.25 * am, up = -sw * 0.8; if (pose > 3.5) { el = side > 0.0 ? 1.1 : 0.3; up = side > 0.0 ? 0.7 : -0.25; } else if (pose > 2.5) { el = 1.15; up = 0.42 + 0.12 * aAnim.w * side; } else if (pose > 0.5) { bool on = side > 0.0 || pose < 1.5; el = on ? (pose > 1.5 ? 2.15 : 1.25) : 0.15; up = on ? (pose > 1.5 ? 0.6 : 0.12) : 0.03; }
+    turn(p, n, piv[3], el * wgt.y); turn(p, n, piv[2], up * wgt.x); } }`;
+/** Renk yuvası: 0 ten, 1 üst, 2 alt, 3 saç, 4 ayakkabı, 5 beyaz, 6 kahve, 7 dudak, 8 tıraşlı ten, 9 kaş, 10 göz, 11 taban. vKind = (parlaklık, kumaş). */
+const DYE = `vec3 dye(float k) { return k < 0.5 ? cSkin : k < 1.5 ? cTop : k < 2.5 ? cLow : k < 3.5 ? cHair : k < 4.5 ? vec3(0.045, 0.04, 0.038) : k < 5.5 ? vec3(0.78, 0.76, 0.72) : k < 6.5 ? vec3(0.2, 0.13, 0.08) : k < 7.5 ? cSkin * vec3(0.86, 0.6, 0.58) : k < 8.5 ? mix(cSkin, vec3(0.2, 0.19, 0.19), 0.2) : k < 9.5 ? vec3(0.05, 0.036, 0.028) : k < 10.5 ? vec3(0.075, 0.036, 0.016) : vec3(0.72, 0.71, 0.68); }
+vec2 stuff(float k) { return k < 0.5 || (k > 6.5 && k < 8.5) ? vec2(0.58, 0.0) : k < 2.5 ? vec2(0.92, 1.0) : k < 3.5 ? vec2(0.62, 0.0) : k < 4.5 ? vec2(0.45, 0.0) : k > 9.5 && k < 10.5 ? vec2(0.16, 0.0) : vec2(0.6, 0.0); }`;
+export function peopleMaterial(piv: number[]) {
+  const m = new THREE.MeshStandardMaterial({ roughness: 0.86 }), P = { value: [0, 1, 2, 3].map((i) => new THREE.Vector2(piv[i * 2], piv[i * 2 + 1])) }, inject = (s: { vertexShader: string; uniforms: Record<string, THREE.IUniform> }) => { s.uniforms.piv = P; s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${BONES}\n${DYE}`).replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nvec3 bp = position; bend(bp, objectNormal);').replace('#include <begin_vertex>', `#ifdef DEPTH_PASS\nvec3 bp = position, bn = vec3(0.0, 1.0, 0.0); bend(bp, bn);\n#endif\nvec3 transformed = bp; vKind = stuff(part.y); vP = position; vCloth = dye(part.y) * part.z;`); };
+  m.onBeforeCompile = (s) => { inject(s); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vCloth; varying vec2 vKind; varying vec3 vP;').replace('#include <map_fragment>', 'diffuseColor.rgb = vCloth * (1.0 - vKind.y * 0.06 * (0.5 + 0.5 * sin(vP.y * 47.0 + sin(vP.x * 31.0) * 2.0) * sin(vP.x * 23.0 + vP.z * 19.0)));').replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vKind.x;'); }; m.customProgramCacheKey = () => 'insan';
+  const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); (depth as unknown as { defines: object }).defines = { DEPTH_PASS: 1 }; depth.onBeforeCompile = inject; depth.customProgramCacheKey = () => 'insan-g'; return { m, depth };
+}
+const TOPS = [0x2c3e57, 0x7b2d2d, 0xd9d4c8, 0x3d5a45, 0x4b4b50, 0x8c6d46, 0x1f2226, 0x5b7fa3, 0xb99a6b, 0x9aa0a4, 0xcfd3d6, 0x2f5d73], SHIRTS = [0xd8dde2, 0x9db4cc, 0xb8c4b0, 0xd9cdb6, 0x6f8199, 0x8a4a42, 0x4f5c68], JACKETS = [0x23262b, 0x2f3b4d, 0x4a3b2e, 0x3b4036, 0x55504a, 0x1b1c1f, 0x6b5a45], HOODS = [0x2a2c31, 0x3a4654, 0x4e5b46, 0x5a2a2e, 0x77787a, 0x1d2430], LADY = [0x8e4456, 0xc7a98f, 0x3f5f6e, 0xb8b0c4, 0x8a9a7a, 0xd9c7bd, 0x5a3e55, 0xa85f3f, 0x2f3340, 0xcdbfa2];
+const LOWS = [0x1f2a3a, 0x2b2b2e, 0x3f4a5a, 0x5a4a38, 0x17181b, 0x6d675c, 0x2e3f5c], SKIRTS = [0x2a2c33, 0x5a3340, 0x39465a, 0x6b5a48, 0x23382f], HAIRS = [0x15100c, 0x241a14, 0x33241a, 0x120e0c, 0x3b2a1c], GREYS = [0x4a4643, 0x77726c, 0x2a2623], LIGHT = [0x15100c, 0x3b2616, 0x5a3a20, 0x241a14, 0x7a5532], SCARF = [0x8b3f4a, 0x2f4a6d, 0xd8cdb8, 0x1c1c1f, 0x6d7f5a, 0xb08a5a, 0x7a5a80, 0xc9b6b0, 0x4a6b72], SKINS = [0xc79c82, 0xb98d72, 0xa67c61, 0xd0a68e, 0xc09478], COATS = [0x2a2c33, 0x5b4a3c, 0x39465a, 0x6b6358, 0x4a3440, 0x837a6a, 0x2f4038];
+const WEAR: Record<Kind, [number[], number[], number[]]> = { adam: [JACKETS, LOWS, HAIRS], gomlekli: [SHIRTS, LOWS, GREYS], kasketli: [JACKETS, LOWS, GREYS], genc: [TOPS, LOWS, HAIRS], sakalli: [HOODS, LOWS, HAIRS], kadin: [LADY, LOWS, LIGHT], etekli: [LADY, SKIRTS, LIGHT], kisa: [LADY, LOWS, LIGHT], ortulu: [COATS, LOWS, SCARF], salli: [LADY, LOWS, SCARF] };
+/** 0 uzak, 1 orta, 2 yakın. */
+export type Level = 0 | 1 | 2;
+export class PeopleMesh {
+  readonly mesh: THREE.InstancedMesh; private readonly a: Record<'aAnim' | 'cSkin' | 'cTop' | 'cLow' | 'cHair', THREE.InstancedBufferAttribute>;
+  constructor(readonly kind: Kind, n: number, figs: Figures, mat: ReturnType<typeof peopleMaterial>, level: Level) { const f = figs[kind]!, src = level === 2 ? f.yakin ?? f.near : level ? f.near : f.far, g = new THREE.BufferGeometry(), at = (k = 3) => { const b = new THREE.InstancedBufferAttribute(new Float32Array(n * k), k); b.setUsage(THREE.DynamicDrawUsage); return b; }; for (const [k, v] of Object.entries(src.attributes)) g.setAttribute(k, v); g.setIndex(src.index); this.a = { aAnim: at(4), cSkin: at(), cTop: at(), cLow: at(), cHair: at() }; for (const [k, v] of Object.entries(this.a)) g.setAttribute(k, v); this.mesh = new THREE.InstancedMesh(g, mat.m, n); this.mesh.customDepthMaterial = mat.depth; this.mesh.castShadow = this.mesh.receiveShadow = true; this.mesh.frustumCulled = false; this.mesh.count = 0; }
+  anim(i: number, phase: number, amp: number, pose: number, sway = 0) { this.a.aAnim.setXYZW(i, phase, amp, pose, sway); }
+  private static readonly C = new THREE.Color();
+  /** Kişinin rengi tohumundan çıkar: aynı kişi hep aynı giyinir. */
+  wear(i: number, r: number) { const c = PeopleMesh.C, w = WEAR[this.kind], p = (l: number[], k: number) => l[Math.floor(hash(r * 977.7, k) * l.length)]!, set = (b: THREE.InstancedBufferAttribute, h: number) => { c.set(h); b.setXYZ(i, c.r, c.g, c.b); }; set(this.a.cSkin, p(SKINS, 37.3)); set(this.a.cTop, p(w[0], 91.7)); set(this.a.cLow, p(w[1], 53.9)); set(this.a.cHair, p(w[2], 71.1)); }
+  flush() { const n = this.mesh.count, up = (b: THREE.InstancedBufferAttribute) => { b.clearUpdateRanges(); b.addUpdateRange(0, n * b.itemSize); b.needsUpdate = true; }; up(this.mesh.instanceMatrix); for (const b of Object.values(this.a)) up(b); }
+}
+/** Bütün insan modelleri ve gölgelendiricileri. */
+export class Cast { private readonly mats = new Map<string, ReturnType<typeof peopleMaterial>>(); constructor(readonly figs: Figures) {} mat(k: Kind) { const p = this.figs[k]!.piv, q = p.join(); let m = this.mats.get(q); if (!m) this.mats.set(q, (m = peopleMaterial(p))); return m; } mesh(k: Kind, n: number, level: Level) { return new PeopleMesh(k, n, this.figs, this.mat(k), level); } }

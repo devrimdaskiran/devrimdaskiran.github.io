@@ -1,0 +1,26 @@
+{
+  "name": "gaziantep-3d",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Şahinbey ve Şehitkamil'i gerçek coğrafi veriyle tarayıcıda gezdiren 3D şehir",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "node tests/tarayici.mjs yuru"
+  },
+  "dependencies": {
+    "n8ao": "^2.1.2",
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "@fontsource/barlow": "^6.0.1",
+    "@fontsource/barlow-condensed": "^6.0.1",
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.180.0",
+    "playwright-core": "^1.66.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}

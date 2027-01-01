@@ -1,0 +1,20 @@
+GAZİANTEP 3D, SİTEYE KURULUM
+
+1. Bu klasördeki her şeyi sitende bir klasöre yükle (örnek: gaziantep). index.html ile diğer dosya ve klasörler yan yana kalmalı.
+2. Adresi aç: https://siten.com/gaziantep/
+   Dosyaya çift tıklayarak açılmaz, bir web sunucusu ister.
+
+HATA BİLDİR TUŞU
+3. bildirim.php dosyasını aç, BUNU-DEGISTIR yazan yere (en üstte) kendi uzun şifreni yaz.
+4. Mesajları okumak için: https://siten.com/gaziantep/bildirim.php?anahtar=SIFREN
+   "Hepsini indir" ile aldığın dosyayı bana atarsan güncellemeyi ona göre yaparım.
+   PHP'si olmayan bir yere (Netlify, GitHub Pages, Vercel) koyarsan tuş çalışır ama mesajlar yalnız oyuncunun
+   cihazında kalır. O zaman ayar.json içine JSON kabul eden bir form servisinin adresini yaz.
+   Mesajda ad ya da e-posta sorulmaz; yer, mesaj ve saat saklanır.
+
+BİLMEN GEREKENLER
+- Yaklaşık 180 MB yer ister. Oyuncu hepsini indirmez, gezdikçe parça parça iner.
+- .bin ve .json dosyaları için sunucuda gzip/brotli açıksa daha hızlı açılır (.htaccess Apache'de bunu açar).
+- Bina yükseklikleri ticari olmayan lisansla geliyor (CC BY-NC 4.0). Siteye reklam koyacak ya da para kazanacaksan
+  world/sehir/yukseklik-gba.json dosyasını sil; oyun onsuz da açılır, yükseklikler tahmine döner.
+- Oyundaki Hakkında sayfasını kaldırma: harita, hayvan modelleri ve otobüs verisinin lisansları kaynak göstermeyi şart koşuyor.

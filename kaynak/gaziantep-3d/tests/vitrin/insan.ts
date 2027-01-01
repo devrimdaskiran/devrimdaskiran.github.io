@@ -1,0 +1,10 @@
+/** Modelleri oyunun kendi gölgelendiricisiyle yan yana gösterir. window.goster(...) ile çekilir. */
+import * as THREE from 'three';
+import { figures } from '../../client/src/world/figur';
+import { Cast, KINDS, longDress, type Kind } from '../../client/src/world/people';
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(1500, 800); document.body.append(r.domElement); r.toneMapping = THREE.ACESFilmicToneMapping; r.shadowMap.enabled = true; r.toneMappingExposure = 1.05;
+(window as any).goster = async (o: { kim?: string[]; level?: 0 | 1 | 2; yaw?: number; kafa?: boolean; ayak?: boolean; faz?: number; am?: number; poz?: number; seed?: number }) => {
+  const figs = await figures('insan'), cast = new Cast(figs), s = new THREE.Scene(); s.background = new THREE.Color(0xb9c6d2); const h = new THREE.HemisphereLight(0xcfe0ff, 0x8a7a66, 1.3), d = new THREE.DirectionalLight(0xffe2b8, 3.2); d.position.set(-3, 4, -5); d.castShadow = true; d.shadow.mapSize.set(2048, 2048); d.shadow.camera.left = d.shadow.camera.bottom = -4; d.shadow.camera.right = d.shadow.camera.top = 4; d.shadow.normalBias = 0.02; s.add(h, d); const f = new THREE.Mesh(new THREE.PlaneGeometry(20, 20).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x9a9388 })); f.receiveShadow = true; s.add(f);
+  const l = (o.kim ?? KINDS).filter((k) => figs[k]) as Kind[], gap = o.kafa || o.ayak ? 0.34 : 0.78; l.forEach((k, i) => { const m = cast.mesh(k, 1, o.level ?? 2); m.mesh.count = 1; m.mesh.setMatrixAt(0, new THREE.Matrix4().makeRotationY(o.yaw ?? 0).setPosition(-(i - (l.length - 1) / 2) * gap, 0, 0)); m.wear(0, o.seed ?? 0.13 + i * 0.07); m.anim(0, o.faz ?? 0, (o.am ?? 0) * (longDress(KINDS.indexOf(k)) ? 0.62 : 1), o.poz ?? 0); m.flush(); m.mesh.material.shadowSide = THREE.FrontSide; s.add(m.mesh); });
+  const W = l.length * gap, c = new THREE.PerspectiveCamera(20, 1500 / 800, 0.1, 50), D = Math.max(W / 2 / Math.tan((10 * Math.PI) / 180) / (1500 / 800), o.kafa || o.ayak ? 1.1 : 5.4); c.position.set(0, o.kafa ? 1.64 : o.ayak ? 0.6 : 1.05, -D); c.lookAt(0, o.kafa ? 1.62 : o.ayak ? 0.12 : 0.88, 0); r.render(s, c); r.render(s, c);
+};

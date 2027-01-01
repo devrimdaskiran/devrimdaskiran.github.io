@@ -1,0 +1,8 @@
+export default async ({ p, ok, shot, run, pose }) => {
+  await shot('menu'); await p.click('#basla'); await run(0.5); const a = await pose(); ok(a.on, 'oyun başladı'); await p.waitForTimeout(600); await shot('basla');
+  await p.keyboard.down('KeyW'); await run(2); const b = await pose(); const d = Math.hypot(b.x - a.x, b.z - a.z); ok(d > 2, `2 saniyede ${d.toFixed(1)} m yürüdü`); await p.keyboard.down('ShiftLeft'); await run(1); const c = await pose(); ok(c.speed > 4, `koşu hızı ${c.speed.toFixed(1)} m/s`); await p.waitForTimeout(500); await shot('kos'); await p.keyboard.up('KeyW'); await p.keyboard.up('ShiftLeft'); await run(1);
+  await p.keyboard.press('Space'); await run(0.25); const j = await pose(); await run(1.5); const l = await pose(); ok(j.y - l.y > 0.4, `zıplama ${(j.y - l.y).toFixed(2)} m`);
+  // Rastgele yürüyüş: hiçbir an duvarın içinde olmasın
+  const r = await p.evaluate(() => { const g = __g; let inside = 0, dist = 0, t = g.last, maxStep = 0; const R = g.renderer.render; g.renderer.render = () => {}; g.auto = false; g.input.keys.add('KeyW'); g.input.keys.add('ShiftLeft'); for (let i = 0; i < 12000; i++) { if (i % 170 === 0) g.yaw = (i * 7.31) % 6.28; const x = g.x, z = g.z, y = g.y; t += 1000 / 60; g.frame(t); dist += Math.hypot(g.x - x, g.z - z); maxStep = Math.max(maxStep, Math.abs(g.y - y)); if (g.world.solidAt(g.x, g.y + 1, g.z)) inside++; } g.input.keys.clear(); g.renderer.render = R; return { inside, dist, maxStep }; });
+  ok(r.inside === 0, `200 sn rastgele koşu, ${r.dist.toFixed(0)} m, duvar içinde ${r.inside} kare, en büyük dikey adım ${r.maxStep.toFixed(2)} m`); await p.waitForTimeout(500); await shot('son');
+};

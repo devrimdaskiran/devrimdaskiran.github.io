@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Gaziantep 3D</title>
+<meta name="claude:search" content="Gaziantep'in tarayıcıda gezilen 3D sürümü: Şahinbey, Şehitkamil ve çevre köyler tek dünya. Gerçek yol, bina ve arazi verisinden kurulur. Yürünür, otomobil, otobüs ve motosiklet sürülür, kuş bakışı gezilir, mahalle ve yer aranır.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="./src/ui/style.css">
+</head>
+<body>
+<script>
+/* Oyundan bağımsız açılış betiği: hiçbir dosya yüklenmese bile ne olduğunu yazar. */
+(function () {
+  var K = 'gaziantep3d-acilis', now = 'dosyaları indirme', over = false, kept = {}, shown = null;
+  function save(v) { try { localStorage.setItem(K, JSON.stringify(v)); } catch (e) {} }
+  try { kept = JSON.parse(localStorage.getItem(K) || '{}') || {}; } catch (e) {}
+  var half = !!kept.adim, lite = !!kept.hafif || half;
+  function box(text, detail, buttons) {
+    if (!shown) { shown = document.createElement('div'); shown.id = 'hata'; shown.setAttribute('role', 'alert'); document.body.appendChild(shown); }
+    shown.textContent = ''; var p = document.createElement('p'); p.textContent = text; shown.appendChild(p);
+    if (detail) { var s = document.createElement('small'); s.textContent = detail; shown.appendChild(s); }
+    buttons.forEach(function (b) { var q = document.createElement('button'); q.textContent = b[0]; q.onclick = b[1]; shown.appendChild(q); });
+  }
+  function hide() { if (shown) { shown.remove(); shown = null; } }
+  function again(l) { save({ hafif: l }); location.reload(); }
+  function fail(text) { over = true; save({ hafif: lite }); box(text, 'Adım: ' + now + '. Bu yazıyı sohbete gönder, nedenini bulalım.', [['Hafif sürümle aç', function () { again(true); }], ['Yeniden dene', function () { again(false); }]]); }
+  window.__acilis = { lite: lite, step: function (s) { now = s; if (s !== 'şehir yükleme') save({ hafif: lite, adim: s }); else save({ hafif: lite }); }, fail: fail, done: function () { over = true; now = 'oyun'; save({ hafif: lite }); hide(); if (half) box('Önceki açılış "' + kept.adim + '" adımında yarım kalmış. Bu yüzden hafif sürüm açıldı.', '', [['Tamam', hide], ['Tam sürümü dene', function () { again(false); }]]); } };
+  addEventListener('error', function (e) { if (over) return; var t = e.target; if (t && t !== window && (t.src || t.href)) { if (t.tagName === 'SCRIPT') fail('Oyun dosyası yüklenemedi.'); return; } fail('Oyun açılamadı: ' + (e.message || 'bilinmeyen hata')); }, true);
+  addEventListener('unhandledrejection', function (e) { if (!over) fail('Oyun açılamadı: ' + ((e.reason && e.reason.message) || e.reason)); });
+  setTimeout(function () { if (!over) box('Açılış uzun sürdü.', 'Adım: ' + now + '. Biraz daha bekleyebilir ya da hafif sürümü deneyebilirsin.', [['Hafif sürümle aç', function () { again(true); }], ['Bekle', hide]]); }, 40000);
+})();
+</script>
+<canvas id="sahne" aria-label="Gaziantep 3D dünyası"></canvas>
+<main id="menu">
+  <h1>GAZİANTEP 3D</h1>
+  <p class="alt">Şehrini keşfet.</p>
+  <nav>
+    <button id="basla" disabled>Şehri keşfet</button>
+    <button data-ac="harita">Harita</button>
+    <button data-ac="ayarlar">Ayarlar</button>
+    <button data-ac="hakkinda">Hakkında</button>
+  </nav>
+  <p id="durum" role="status">Harita verisi indiriliyor</p>
+  <div id="cubuk"><i></i></div>
+</main>
+<div id="oyun" hidden>
+  <div id="yer"><b id="mahalle"></b><span id="cadde"></span><em id="para"></em></div>
+  <div id="gorev" hidden><b></b><p></p><div><span id="g-sure"></span><span id="g-yol"></span></div><button id="g-birak">Bırak</button></div>
+  <div id="ust">
+    <button data-is="gorev" title="Görev başlat (T)">Görev</button>
+    <button data-is="is" title="Kuryelik (J)">İş</button>
+    <button data-is="magaza" title="Satın al (P)">Satın al</button>
+    <button data-is="ara" title="Ara (F)">Ara</button>
+    <button data-is="harita" title="Harita (M)">Harita</button>
+    <button data-is="arac" title="Araç getir (C)">Araç</button>
+    <button data-is="kamera" title="Kamera (V)">Kamera</button>
+    <button data-is="ayarlar" title="Ayarlar (O)">Ayarlar</button>
+    <button data-is="gece" title="Gece, gündüz (N)">Gece</button>
+    <button data-is="bildir" title="Hata bildir (B)">Hata bildir</button>
+    <button data-is="yardim" title="Yardım (H)">Yardım</button>
+  </div>
+  <button id="mini" title="Haritayı aç"><canvas width="320" height="320"></canvas><span>K</span></button>
+  <div id="hiz" hidden><b>0</b> km/sa</div>
+  <div id="ipucu"></div>
+  <div id="nokta" hidden></div>
+  <div id="kunye" hidden></div>
+  <div id="uyari" role="status" hidden></div>
+  <div id="dokun" hidden>
+    <div id="kol"><i></i></div>
+    <div id="dugmeler">
+      <button data-tus="KeyE" id="d-bin">Bin</button>
+      <button data-bas="run" id="d-kos">Koş</button>
+      <button data-tus="Space" id="d-zipla">Zıpla</button>
+      <button data-bas="brake" id="d-fren">Fren</button>
+      <button data-bas="gas" id="d-gaz">Gaz</button>
+      <button data-bas="horn" id="d-korna">Korna</button>
+      <button data-tus="KeyR" id="d-yol">Yola dön</button>
+      <button data-bas="in" id="d-yakin">Yaklaş</button>
+      <button data-bas="out" id="d-uzak">Uzaklaş</button>
+    </div>
+  </div>
+</div>
+<div id="perde" hidden><section id="panel" role="dialog" aria-modal="true" aria-labelledby="baslik"><header><h2 id="baslik"></h2><button id="kapat">Kapat</button></header><div id="govde"></div></section></div>
+<div id="gecis" hidden><p></p></div>
+<script type="module" src="./src/main.ts"></script>
+</body>
+</html>

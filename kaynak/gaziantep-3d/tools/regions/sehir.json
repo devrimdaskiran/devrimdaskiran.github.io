@@ -1,0 +1,192 @@
+{
+  "id": "sehir",
+  "name": "Gaziantep",
+  "origin": [
+    37.38334,
+    37.0663
+  ],
+  "chunks": {
+    "minX": -55,
+    "maxX": 45,
+    "minZ": -55,
+    "maxZ": 55
+  },
+  "overture": "2026-12-16.0",
+  "sentinel": [
+    "37/S/CB/2026/7/S2C_37SCB_20260713_0_L2A",
+    "37/S/CC/2026/7/S2C_37SCC_20260713_0_L2A"
+  ],
+  "castle": {
+    "ring": "Kale Surları",
+    "top": 26,
+    "foot": 62
+  },
+  "spawns": [
+    {
+      "name": "Gaziantep Kalesi",
+      "lon": 37.38215,
+      "lat": 37.0653,
+      "face": [
+        37.38334,
+        37.0663
+      ]
+    },
+    {
+      "name": "15 Temmuz Demokrasi Meydanı",
+      "lon": 37.37733,
+      "lat": 37.06539,
+      "face": [
+        37.38334,
+        37.0663
+      ]
+    },
+    {
+      "name": "Zeugma Mozaik Müzesi",
+      "lon": 37.38585,
+      "lat": 37.0748,
+      "face": [
+        37.38584,
+        37.07562
+      ]
+    },
+    {
+      "name": "Bakırcılar Çarşısı",
+      "lon": 37.3856,
+      "lat": 37.0625,
+      "face": [
+        37.38543,
+        37.06291
+      ]
+    },
+    {
+      "name": "Gaziantep Garı",
+      "lon": 37.38086,
+      "lat": 37.0726,
+      "face": [
+        37.38086,
+        37.07321
+      ]
+    },
+    {
+      "name": "Kalenin içi",
+      "x": 2,
+      "z": 30,
+      "yaw": 0.0
+    },
+    {
+      "name": "Maarif Meydanı, Atatürk Anıtı",
+      "x": -344.5,
+      "z": 386.5,
+      "yaw": -2.21
+    },
+    {
+      "name": "Gaziler Caddesi",
+      "x": 60,
+      "z": 582,
+      "yaw": 1.57
+    },
+    {
+      "name": "Karataş",
+      "x": -3024,
+      "z": 5382,
+      "yaw": 2.0
+    },
+    {
+      "name": "Akkent",
+      "x": -1536,
+      "z": 5692,
+      "yaw": 0
+    },
+    {
+      "name": "Adliye Sarayı",
+      "x": -2696,
+      "z": -2540,
+      "yaw": 0
+    },
+    {
+      "name": "Küsget Sanayi",
+      "x": 4391,
+      "z": -1100,
+      "yaw": 0
+    },
+    {
+      "name": "Hayvanat Bahçesi",
+      "x": -8113,
+      "z": 2982,
+      "yaw": -1.0
+    },
+    {
+      "name": "Gaziantep Stadyumu",
+      "x": 40,
+      "z": -6150,
+      "yaw": 0
+    },
+    {
+      "name": "Otogar",
+      "x": 1631,
+      "z": -3870,
+      "yaw": 0
+    },
+    {
+      "name": "Gaziantep Üniversitesi",
+      "x": -5800,
+      "z": 3330,
+      "yaw": 2.6
+    },
+    {
+      "name": "Forum Gaziantep",
+      "x": -207,
+      "z": -330,
+      "yaw": 0
+    },
+    {
+      "name": "Sankopark",
+      "x": -1815,
+      "z": 380,
+      "yaw": 0
+    },
+    {
+      "name": "Gaziantep Havalimanı",
+      "x": 7700,
+      "z": 13500,
+      "yaw": -2.0
+    },
+    {
+      "name": "Şahinbey Millet Camii",
+      "x": -1556,
+      "z": 5452,
+      "yaw": 3.28
+    },
+    {
+      "name": "Şahinbey Millet Kütüphanesi",
+      "x": -2262,
+      "z": 5650,
+      "yaw": 3.14
+    },
+    {
+      "name": "Gaziantep Şehir Hastanesi",
+      "x": 353,
+      "z": 5400,
+      "yaw": 3.14
+    }
+  ],
+  "overrides": {},
+  "tile": 10,
+  "kiremit": 0.2421,
+  "yb": 604,
+  "carsi": [
+    "Gaziler Caddesi"
+  ],
+  "ozel": [
+    [
+      "Şahinbey Millet Camii",
+      -1539,
+      5550
+    ],
+    [
+      "Şahinbey Millet Kütüphanesi",
+      -2263,
+      5741
+    ]
+  ]
+}

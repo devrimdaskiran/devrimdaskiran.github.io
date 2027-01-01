@@ -1,0 +1,17 @@
+{
+  "id": "merkez",
+  "name": "Kale ve çarşı çevresi",
+  "origin": [37.38334, 37.0663],
+  "chunks": { "minX": -8, "maxX": 7, "minZ": -8, "maxZ": 7 },
+  "overture": "2026-12-16.0",
+  "sentinel": "37/S/CB/2026/7/S2C_37SCB_20260713_0_L2A",
+  "castle": { "ring": "Kale Surları", "top": 26, "foot": 62 },
+  "spawns": [
+    { "name": "Gaziantep Kalesi", "lon": 37.38215, "lat": 37.0653, "face": [37.38334, 37.0663] },
+    { "name": "15 Temmuz Demokrasi Meydanı", "lon": 37.37733, "lat": 37.06539, "face": [37.38334, 37.0663] },
+    { "name": "Zeugma Mozaik Müzesi", "lon": 37.38585, "lat": 37.0748, "face": [37.38584, 37.07562] },
+    { "name": "Bakırcılar Çarşısı", "lon": 37.38560, "lat": 37.0625, "face": [37.38543, 37.06291] },
+    { "name": "Gaziantep Garı", "lon": 37.38086, "lat": 37.0726, "face": [37.38086, 37.07321] }
+  ],
+  "overrides": {}
+}

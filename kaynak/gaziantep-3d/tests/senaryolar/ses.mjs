@@ -1,0 +1,10 @@
+/** Ses: açılış, adım, motor devri, korna, kayma, kapatma; çıkışta gerçekten sinyal var mı ölçülür. */
+export default async ({ p, say, run }) => {
+  const bad = []; const ok = (n, c, v) => { console.log(c ? 'tamam' : 'HATA', n, JSON.stringify(v)); if (!c) bad.push(n); };
+  await p.click('#basla'); await p.waitForFunction(() => __g.crowd && __g.traffic && __g.world.marks.ready && __g.sound.buf.size > 25, null, { timeout: 60000 }); ok('ses acik', await p.evaluate(() => __g.sound.state === 'running'), await p.evaluate(() => [__g.sound.state, __g.sound.buf.size]));
+  await p.evaluate(() => { const s = __g.sound, a = s.ctx.createAnalyser(); a.fftSize = 32768; s.out.connect(a); window.__rms = () => { const d = new Float32Array(a.fftSize); a.getFloatTimeDomainData(d); return Math.sqrt(d.reduce((q, v) => q + v * v, 0) / d.length); }; __g.auto = false; });
+  await p.keyboard.down('KeyW'); await run(4); await p.keyboard.up('KeyW'); ok('adim', await p.evaluate(() => Object.keys(__g.sound.played).some((k) => /adim|cim/.test(k))), await p.evaluate(() => __g.sound.played)); ok('ortam', (await p.evaluate(() => __rms())) > 0.001, await p.evaluate(() => [__rms(), __g.sound.level]));
+  await p.evaluate(() => __g.call('otomobil')); await run(0.5); await p.evaluate(() => { const v = __g.vehicles.at(-1); __g.driving = v; __g.yaw = v.s.yaw; }); await run(2); const idle = await p.evaluate(() => __g.sound.level.devir); await p.keyboard.down('KeyW'); await run(1.5); const gas = await p.evaluate(() => [__g.sound.level, __rms()]); await p.keyboard.up('KeyW'); ok('devir artar', idle > 500 && gas[0].devir > idle * 1.3, [idle, gas]);
+  await p.keyboard.down('KeyG'); await run(0.6); const h = await p.evaluate(() => __g.sound.level.korna); await p.keyboard.up('KeyG'); await run(0.8); ok('korna', h > 0.1 && (await p.evaluate(() => __g.sound.level.korna)) < 0.05, h);
+  await p.evaluate(() => { __g.sound.volume = 0; }); await p.waitForTimeout(900); ok('kapatinca susar', await p.evaluate(() => __g.sound.state === 'suspended'), null); if (bad.length) throw new Error(bad.join(', '));
+};

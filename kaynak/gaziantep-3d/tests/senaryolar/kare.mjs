@@ -1,0 +1,6 @@
+/** Bir karenin yükü: gölge ve ekran geçişlerindeki toplam üçgen, çizim sayısı ve yazılımsal çizim süresi. */
+export default async ({ p, run }) => {
+  await p.click('#basla'); await run(0.3); await p.waitForFunction(() => __g.crowd && __g.traffic && __g.world.marks.ready, null, { timeout: 60000 });
+  await p.evaluate(() => { __g.auto = false; window.__ok = 0; __ui.go({ name: 'x', x: -24, z: 328, yaw: -1.9 }).then(() => { window.__ok = 1; }); }); await p.waitForFunction(() => window.__ok, null, { timeout: 60000 }); await p.waitForFunction(() => !__g.world.busy.size && !__g.world.inbox.length, null, { timeout: 30000 }).catch(() => {}); await run(5);
+  for (const q of ['dusuk', 'orta', 'yuksek']) console.log(q, JSON.stringify(await p.evaluate((q) => { const g = __g, i = g.renderer.info; g.renderer.setAnimationLoop(null); g.world.setQuality(q); g.paint(); g.crowd.draw(g.camera.position, 1); g.traffic.draw(g.camera.position); i.autoReset = false; i.reset(); const t = performance.now(); for (let k = 0; k < 2; k++) g.paint(); g.renderer.getContext().finish(); const r = { ucgen: Math.round(i.render.triangles / 2), cizim: Math.round(i.render.calls / 2), ms: Math.round((performance.now() - t) / 2) }; i.autoReset = true; return r; }, q)));
+};

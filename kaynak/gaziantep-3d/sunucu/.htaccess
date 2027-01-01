@@ -1,0 +1,15 @@
+<IfModule mod_deflate.c>
+AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript application/json application/octet-stream
+</IfModule>
+<IfModule mod_mime.c>
+AddType application/json .json
+AddType text/javascript .js
+AddType image/webp .webp
+AddType font/woff2 .woff2
+AddType application/octet-stream .bin
+</IfModule>
+<IfModule mod_headers.c>
+<FilesMatch "^(index\.html|ayar\.json)$">
+Header set Cache-Control "no-cache"
+</FilesMatch>
+</IfModule>

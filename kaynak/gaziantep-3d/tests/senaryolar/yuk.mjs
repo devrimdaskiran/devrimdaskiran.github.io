@@ -1,0 +1,5 @@
+/** Düşük ayarda üçgenleri hangi nesnelerin harcadığını yazar. */
+export default async function ({ p, run }) {
+  await p.click('#basla'); await run(0.3); await p.evaluate(() => { __g.auto = false; __g.world.setQuality('dusuk'); __ui.go({ name: 'x', x: 188.9, z: 431.1, yaw: 0.181 }); }); await p.waitForTimeout(400); await p.waitForFunction(() => document.querySelector('#gecis').hidden, null, { timeout: 60000 }); await run(2); await p.waitForTimeout(1500);
+  console.log(await p.evaluate(() => { const g = __g, r = g.renderer; r.render(g.scene, g.camera); const l = []; g.scene.traverseVisible((o) => { if (!o.isMesh) return; const q = o.geometry, n = (q.index ? q.index.count : q.attributes.position.count) / 3, k = o.isInstancedMesh ? o.count : 1; l.push([Math.round(n * k), Math.round(n), k, o.userData.far ? 'far' : '', q.attributes.lay ? 'sehir' : '']); }); l.sort((a, b) => b[0] - a[0]); return `toplam ${r.info.render.triangles}\n` + l.slice(0, 22).map((v) => v.join(' ')).join('\n'); }));
+}

@@ -1,0 +1,10 @@
+/** Hayvanlar yan yana, oyunun gölgelendiricisiyle. */
+import * as THREE from 'three';
+import { Animals } from '../../client/src/world/animals';
+import { figures } from '../../client/src/world/figur';
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(1500, 800); document.body.append(r.domElement); r.toneMapping = THREE.ACESFilmicToneMapping; r.shadowMap.enabled = true;
+(window as any).goster = async (o: { kim: string[]; yaw?: number; gap?: number; D?: number; y?: number; el?: number; go?: number; x?: number }) => {
+  const s = new THREE.Scene(); s.background = new THREE.Color(0xb9c6d2); const h = new THREE.HemisphereLight(0xcfe0ff, 0x8a7a66, 1.2), d = new THREE.DirectionalLight(0xffe2b8, 3.2); d.position.set(-5, 6, -6); d.castShadow = true; d.shadow.mapSize.set(2048, 2048); for (const k of ['left', 'bottom'] as const) d.shadow.camera[k] = -9; for (const k of ['right', 'top'] as const) d.shadow.camera[k] = 9; d.shadow.normalBias = 0.03; s.add(h, d); const f = new THREE.Mesh(new THREE.PlaneGeometry(60, 60).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x8b8668, roughness: 0.95 })); f.receiveShadow = true; s.add(f);
+  const A = new Animals(await figures('hayvan'), { height: () => 0, ground: () => 0 } as any, s), gap = o.gap ?? 2.6; o.kim.forEach((k, i) => { const b = (A as any).make(k, -(i - (o.kim.length - 1) / 2) * gap, 0, 0, 0, 5, 0.3 + i * 0.07); b.yaw = o.yaw ?? 0.9; b.v = o.go ?? 0; b.phase = 1; A.list.push(b); });
+  const c = new THREE.PerspectiveCamera(24, 1500 / 800, 0.1, 200), D = o.D ?? (o.kim.length * gap) / 2 / Math.tan((12 * Math.PI) / 180) / (1500 / 800) + 2, y = o.y ?? 0.8; c.position.set(o.x ?? 0, y + D * Math.sin(o.el ?? 0.1), -D * Math.cos(o.el ?? 0.1)); c.lookAt(o.x ?? 0, y, 0); A.draw(c.position); while (!A.hazir) await new Promise((r) => setTimeout(r, 30)); await new Promise((r) => setTimeout(r, 300)); A.draw(c.position); r.render(s, c); r.render(s, c); console.log('ucgen', r.info.render.triangles);
+};

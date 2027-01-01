@@ -50,6 +50,7 @@ scripts/
   cv-pdf.mjs           ← CV PDF'ini üretir
   serve.mjs            ← yerel önizleme sunucusu
   gorseller.py         ← (isteğe bağlı) favicon, paylaşım görseli, fotoğraf kırpma
+kaynak/gaziantep-3d/   ← Gaziantep 3D oyununun kaynak kodu (oyunun kendisi public/oyunlar/ altında)
 arsiv/                 ← eski sitenin dosyaları (eski-index.html ve ilk yüklenen zip)
 .github/workflows/deploy.yml ← otomatik yayın
 ```

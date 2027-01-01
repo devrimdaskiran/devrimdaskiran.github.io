@@ -1,0 +1,11 @@
+/** Yayalar: sayı, duvar, yürüyüş, yol verme, araca çarpmama. */
+export default async function ({ p, ok, shot, run }) {
+  await p.click('#basla'); await run(0.3); await p.evaluate((q) => { __g.auto = false; __g.world.setQuality(q); }, process.env.KALITE ?? 'orta');
+  const spots = [['kale', -111, 104], ['carsi', 189, 431], ['meydan', -494, 72]];
+  for (const [n, x, z] of spots) {
+    await p.evaluate(([x, z]) => { __ui.go({ name: 'x', x, z }); }, [x, z]); await p.waitForTimeout(400); await p.waitForFunction(() => document.querySelector('#gecis').hidden, null, { timeout: 60000 }); await p.evaluate(() => __g.renderer.setAnimationLoop(null)); await run(2); await p.evaluate(() => __g.frame(__g.last + 16)); await shot(n);
+    const r = await p.evaluate(() => { const g = __g, c = g.crowd, w = g.world; let t = g.last, wall = 0, hit = 0, n = 0, jump = 0, still = 0; const render = g.renderer.render; g.renderer.render = () => {}; const before = new Map(c.people.map((q) => [q, [q.x, q.z]])); for (let i = 0; i < 1800; i++) { const old = i % 10 ? null : c.people.map((q) => [q, q.x, q.z]); t += 1000 / 60; g.frame(t); if (old) for (const [q, x, z] of old) if (Math.hypot(q.x - x, q.z - z) > 0.25) jump++; if (i % 30 === 0) for (const q of c.people) { n++; const [a, b] = w.push(q.x, q.z, 0.1, q.y); if (Math.hypot(a, b) > 0.05) wall++; for (const v of g.traffic.cars) { const dx = q.x - v.x, dz = q.z - v.z, s = Math.sin(v.yaw), k = Math.cos(v.yaw); if (Math.abs(dx * k - dz * s) < 0.9 && Math.abs(-dx * s - dz * k) < 2.2) hit++; } } } g.renderer.render = render; for (const q of c.people) { const b = before.get(q); if (b && Math.hypot(q.x - b[0], q.z - b[1]) < 0.5 && q.wait <= 0) still++; } return { people: c.people.length, n, wall, hit, jump, still, cars: g.traffic.cars.length }; });
+    console.log(n, JSON.stringify(r)); ok(r.people > 20, `${n}: çevrede ${r.people} yaya`); ok(r.wall / r.n < 0.02, `${n}: duvar içinde %${(100 * r.wall / r.n).toFixed(2)}`); ok(r.hit / r.n < 0.002, `${n}: araç altında %${(100 * r.hit / r.n).toFixed(2)}`); ok(r.jump < 5, `${n}: ışınlanma ${r.jump}`);
+    await p.evaluate(() => { __g.frame(__g.last + 16); }); await shot(n + '-sonra'); await p.evaluate(() => { __g.renderer.setAnimationLoop((t) => __g.frame(t)); });
+  }
+}

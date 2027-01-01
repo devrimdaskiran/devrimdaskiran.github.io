@@ -1,0 +1,2 @@
+/** Açılıştan sonra gelenlerin süresi ve ana iş parçacığını ne kadar tuttuğu. */
+export default async ({ p, ok }) => { const t = Date.now(); for (const [n, f] of [['trafik', () => !!__g.traffic], ['yaya', () => !!__g.crowd], ['özel', () => __g.world.marks.ready]]) { await p.waitForFunction(f, null, { timeout: 80000 }).catch(() => ok(false, `${n} gelmedi`)); console.log(n, Date.now() - t, 'ms'); } };
