@@ -104,7 +104,7 @@ export class Insanlar{
     if(a.sabit&&a.is>=4){const w=S(t*3.1+f*7),w2=S(t*1.7+f*3);let L=[];if(a.is==4){A[3]=.50;A[6]=.34;A[12]=.10;L=[-.95,-.62];A[33]=-.12;A[42]=.10}else if(a.is==5){A[3]=.22;A[6]=.22;A[12]=.12;L=[-1.05,-.45];for(const o of[11,14]){A[o*3]=o==11?-1.75:-1.25;A[(o+1)*3]=o==11?2.05:2.25;A[(o+2)*3]=o==11?-.35:.25;A[o*3+2]=o==11?.15:-.15}}else if(a.is==6){A[3]=.10;A[6]=.10;A[12]=.32;L=[-.78+.10*w2,-.70]}else if(a.is==7){const k=Math.max(0,S(t*1.3+f));A[12]=-.35;L=[-2.3-.35*k,-.95+.75*k]}else{A[3]=-.10;A[12]=-.45;L=[-2.65,-.35]}
       A[15]=L[0]+.10*w;A[24]=L[0]-.10*w;A[18]=L[1]-.12*w2;A[27]=L[1]+.14*w;A[16]=-.15;A[25]=.15+.12*w2;A[17]=.06;A[26]=-.06;A[13]=.10*w2;return{y:0,yat:0}}
     if(ot){const mo=ot=='motor';A[3]=mo?.35:.02;A[6]=mo?.25:.05;A[12]=mo?-.45:-.05;for(const[o,s]of[[11,1],[14,-1]]){A[o*3]=mo?-1.2:-1.45;A[o*3+2]=s*(mo?.28:.16);A[(o+1)*3]=mo?1.5:1.3;A[(o+2)*3]=.1}for(const[o,s]of[[5,1],[8,-1]]){A[o*3]=mo?-1.15:-.85;A[o*3+2]=s*.12;A[(o+1)*3]=mo?-.25:-.55}return{y:0,yat:0,ot:1}}
-    if(a.hava){A[3]=.12;A[33]=-.9;A[36]=1.2;A[42]=.15;A[45]=.7;A[39]=A[48]=.5;A[15]=-.8;A[24]=.5;A[17]=.45;A[26]=-.45;A[18]=A[27]=-.7;return{y:0,yat:0}}
+    if(a.hava){A[3]=.12;A[33]=-.68;A[36]=1.0;A[42]=.15;A[45]=.7;A[39]=A[48]=.5;A[15]=-.8;A[24]=.5;A[17]=.45;A[26]=-.45;A[18]=A[27]=-.7;return{y:0,yat:0}}
     const s=S(f),c=Math.cos(f),gl=(.40*yr+.62*ko)*h;yat=.02*h+.20*ko;
     A[1]=.10*s*h;A[2]=.035*c*h;A[3]=.03;A[4]=-.09*s*h;A[7]=-.11*s*h;A[6]=.03+.05*ko;A[8]=-.03*c*h;A[12]=-.03-.17*ko;A[13]=.08*s*h;
     for(const[o,q]of[[11,0],[14,Math.PI]]){const p=f+q,sw=S(p),sa=S(p+.35);A[o*3]=-gl*sw-(.10*yr+.30*ko)*h;const g=Math.max(0,Math.cos(p+.15));A[(o+1)*3]=h*((.16+.95*g*g)*yr+(.45+1.35*g*g)*ko);A[(o+2)*3]=h*(-.20*Math.max(0,sw)*yr+.38*Math.max(0,-S(p+.55))*yr+.5*Math.max(0,-sa)*ko);A[o*3+2]=(o==11?.02:-.02)}
@@ -129,6 +129,6 @@ export class Insanlar{
     for(let b=0;b<KS;b++){const m=M[b];for(let r=0;r<3;r++){const e0=e[r],e1=e[r+4],e2=e[r+8];d[w++]=e0*m[0]+e1*m[4]+e2*m[8];d[w++]=e0*m[1]+e1*m[5]+e2*m[9];d[w++]=e0*m[2]+e1*m[6]+e2*m[10];d[w++]=e0*m[3]+e1*(m[7]+dy)+e2*m[11]+e[r+12]}}}
   ciz(km,ben,otur){let i=0;for(const q of this.b)for(const o of q.lod)o.geometry.instanceCount=0;
     const koy=(a,ot)=>{if(i>=this.N)return;const u=Math.hypot(a.x-km.x,a.z-km.z,a.y-km.y),q=this.v[a.tip],g=q.lod[u<15||a.ben?0:1].geometry,k=g.instanceCount++,A=g.attributes;this.kemik(a,i,ot);A.kim.array[k]=i++;A.cT.array.set(a.r[0],k*3);A.cU.array.set(a.r[1],k*3);A.cA.array.set(a.r[2],k*3);A.cS.array.set(a.r[3],k*3)};
-    if(ben){koy(this.ben,otur);this.benA=[this.A[33],this.A[42]]}const kx=this.bak?this.bak[0]:0,kz=this.bak?this.bak[1]:0;for(const a of this.l.concat(this.ek||[],this.ol||[])){const dx=a.x-km.x,dz=a.z-km.z,d=dx*dx+dz*dz;if(d<150*150&&(d<400||!this.bak||dx*kx+dz*kz>Math.sqrt(d)*.2))koy(a,a.otur)}
+    if(ben)koy(this.ben,otur);const kx=this.bak?this.bak[0]:0,kz=this.bak?this.bak[1]:0;for(const a of this.l.concat(this.ek||[],this.ol||[])){const dx=a.x-km.x,dz=a.z-km.z,d=dx*dx+dz*dz;if(d<150*150&&(d<400||!this.bak||dx*kx+dz*kz>Math.sqrt(d)*.2))koy(a,a.otur)}
     this.dt.needsUpdate=i>0;for(const q of this.b)for(const o of q.lod){const g=o.geometry;o.visible=g.instanceCount>0;if(o.visible)for(const k of['kim','cT','cU','cA','cS'])g.attributes[k].needsUpdate=true}}
 }
