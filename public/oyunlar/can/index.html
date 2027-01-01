@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Çan açık dünya</title>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<meta name="description" content="Çanakkale’nin Çan ilçesinde geçen, tarayıcıda açılan 3D açık dünya oyunu. Gez, araba sür, kuryelik ve taksicilik yap.">
+<link rel="canonical" href="https://devrimdaskiran.github.io/oyunlar/can/">
+<meta property="og:title" content="Çan açık dünya"><meta property="og:description" content="Çanakkale’nin Çan ilçesinde geçen, tarayıcıda açılan 3D açık dünya oyunu. Gez, araba sür, kuryelik ve taksicilik yap."><meta property="og:type" content="website"><meta property="og:url" content="https://devrimdaskiran.github.io/oyunlar/can/"><meta property="og:image" content="https://devrimdaskiran.github.io/oyunlar/can/kapak.jpg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@500;600&display=swap">
+<style>
+:root{--ak:#fbf8f1;--derz:#d8d0c2;--mur:#2a1c17;--kir:#a5281e;--kir2:#7f1c14;--sol:#6f5f55}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;background:#b9cbd6;color:var(--mur);font:500 16px/1.45 Barlow,system-ui,sans-serif;color-scheme:light;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid #e9a92f;outline-offset:2px}
+#sahne{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+h1,h2{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1;margin:0}
+.tus{min-height:46px;border:0;border-radius:4px;background:var(--kir);color:#fff;font-weight:600;padding:10px 18px}.tus:hover{background:var(--kir2)}.tus:disabled{background:#8d7f76;cursor:default}
+.ikinci{background:#fff;color:var(--mur);box-shadow:inset 0 0 0 1.5px var(--derz)}.ikinci:hover{background:#f1eadd}
+#menu{position:fixed;inset:0 auto 0 0;width:min(440px,100%);background:var(--ak);padding:max(28px,env(safe-area-inset-top)) 28px max(20px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:16px;overflow-y:auto;box-shadow:0 0 50px rgba(30,15,8,.4)}
+#menu h1{font-size:120px;letter-spacing:-.02em;color:#fff;background:var(--kir);margin:calc(-1*max(28px,env(safe-area-inset-top))) -28px 6px;padding:36px 28px 30px;background-image:linear-gradient(rgba(255,255,255,.16) 2px,transparent 2px),linear-gradient(90deg,rgba(255,255,255,.16) 2px,transparent 2px);background-size:55px 55px;flex:none}
+#menu p{margin:0;font-size:18px;max-width:34ch}
+#gir{font-size:20px;min-height:58px}
+input[type=search],textarea,select{width:100%;min-height:48px;border:1.5px solid #b9ab9a;border-radius:4px;background:#fff;padding:10px 14px;font-size:16px;-webkit-user-select:text;user-select:text}
+label{font-weight:600;display:grid;gap:6px}
+#duraklar{display:flex;flex-wrap:wrap;gap:8px}#duraklar button{min-height:44px;border:1.5px solid #b9ab9a;background:#fff;border-radius:4px;padding:8px 14px;font-weight:600}#duraklar button:hover{border-color:var(--kir);color:var(--kir)}
+.liste{display:grid;gap:2px;background:#fff;border:1.5px solid #b9ab9a;border-radius:4px;max-height:300px;overflow-y:auto}.liste button{display:flex;justify-content:space-between;gap:12px;align-items:baseline;border:0;background:none;text-align:left;padding:11px 14px;min-height:44px}.liste button:hover{background:#f6eadf}.liste small{color:var(--sol);font-size:13px;flex:none}
+#menu footer{margin-top:auto;font-size:13px;color:var(--sol);background:var(--ak);padding-top:6px}#menu footer a{color:inherit}
+#yuk{background:var(--ak)}#yuk div{height:8px;background:var(--derz);border-radius:4px;overflow:hidden;margin-top:6px}#yuk i{display:block;height:100%;width:0;background:var(--kir)}
+#hud>*{position:fixed}
+#ust{top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));display:flex;gap:6px}
+#ust>button,#ust>span{min-height:44px;border:0;border-radius:4px;background:rgba(251,248,241,.93);padding:6px 13px;font-weight:600;display:flex;align-items:center;gap:7px}#ust button:hover{background:#fff}kbd{font:600 13px Barlow,sans-serif;background:var(--mur);color:#fff;border-radius:3px;padding:1px 6px}
+#kharita{left:max(14px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));width:180px;height:180px;border-radius:50%;border:5px solid var(--ak);box-shadow:0 2px 12px rgba(0,0,0,.4);cursor:pointer}
+#levha{left:calc(max(14px,env(safe-area-inset-left)) + 196px);bottom:max(20px,env(safe-area-inset-bottom));display:grid;gap:6px;justify-items:start;max-width:calc(100vw - 230px)}
+#sokak{background:var(--kir);color:#fff;border:2px solid #fff;border-radius:4px;box-shadow:0 0 0 3px var(--kir);font:600 24px/1.1 "Barlow Condensed",sans-serif;padding:5px 14px 6px;margin:3px}
+#hedef{background:rgba(251,248,241,.93);border-radius:4px;padding:4px 10px;font-weight:600;font-size:15px}
+#para,#is{background:var(--mur);color:#fff;border-radius:4px;padding:4px 10px;font:700 21px/1.2 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}#is{background:#e9a92f;color:var(--mur)}#is.az{background:var(--kir);color:#fff}
+#hiz{right:max(20px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.7);font:700 68px/1 "Barlow Condensed",sans-serif}#hiz small{font-size:22px;margin-left:6px}
+#ipucu,#bin{left:50%;transform:translateX(-50%);border-radius:4px;padding:11px 18px;font-weight:600;max-width:calc(100vw - 32px);text-align:center}#ipucu{top:78px;background:rgba(42,28,23,.88);color:#fff}#bin{bottom:120px;border:0;background:var(--ak);min-height:46px;box-shadow:0 2px 12px rgba(0,0,0,.35)}
+#dok{display:none}.dok #dok{display:block}#dok>*{position:fixed;touch-action:none}
+#cubuk{left:max(18px,env(safe-area-inset-left));bottom:max(22px,env(safe-area-inset-bottom));width:132px;height:132px;border-radius:50%;background:rgba(251,248,241,.3);border:2px solid rgba(255,255,255,.7)}#topuz{position:absolute;left:38px;top:38px;width:52px;height:52px;border-radius:50%;background:rgba(251,248,241,.92)}
+#dok button{border:0;border-radius:50%;width:70px;height:70px;background:rgba(251,248,241,.86);font-weight:600;font-size:15px;padding:0}#d-gaz{right:18px;bottom:104px;width:84px!important;height:84px!important}#d-fren{right:112px;bottom:92px}#d-el{right:26px;bottom:22px}#d-korna{right:112px;bottom:14px}#d-in{right:26px;bottom:200px}#d-yol{left:98px;bottom:172px;width:58px!important;height:58px!important;font-size:13px!important;line-height:1.1}#d-is{left:26px;bottom:172px;width:58px!important;height:58px!important}
+.dok:not(.aracta) :is(#d-yol,#d-gaz,#d-fren,#d-korna,#d-in){display:none}.dok kbd,.dok #b-kam,.dok #b-harita,.dok #b-is{display:none!important}
+.dok #kharita{top:max(12px,env(safe-area-inset-top));bottom:auto;width:112px;height:112px}.dok #levha{left:max(14px,env(safe-area-inset-left));top:138px;bottom:auto;max-width:60vw}.dok #sokak{font-size:18px}.dok #hiz{bottom:auto;top:70px;font-size:44px}.dok #bin{bottom:190px}.dok #ipucu{top:200px}
+dialog{border:0;border-radius:6px;background:var(--ak);color:var(--mur);padding:22px;width:min(440px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overflow-y:auto}dialog::backdrop{background:rgba(30,18,12,.45)}dialog h2{font-size:34px;margin-bottom:14px}dialog .ic{display:grid;gap:14px}dialog p{margin:0}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:15px}dt{font-weight:600}dd{margin:0}
+input[type=range]{width:100%;accent-color:var(--kir);min-height:32px}.sira{display:flex;flex-wrap:wrap;gap:8px}
+#harita{width:100vw;height:100dvh;max-width:none;max-height:none;padding:0;border-radius:0;overflow:hidden}#bh{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#harita>div{position:absolute}#h-ust{left:14px;right:74px;top:max(14px,env(safe-area-inset-top));max-width:400px;display:grid;gap:4px}#h-kapat{position:absolute;right:14px;top:max(14px,env(safe-area-inset-top))}#h-yak{right:14px;bottom:20px;display:grid;gap:6px}#h-yak button{width:48px;font-size:24px;padding:0}
+#h-sec{left:50%;transform:translateX(-50%);bottom:20px;background:var(--ak);padding:14px;border-radius:6px;box-shadow:0 4px 24px rgba(0,0,0,.35);width:min(400px,calc(100vw - 140px));display:grid;gap:10px}#h-ad{font-weight:600;font-size:18px}
+#n-liste{list-style:none;margin:0;padding:0;display:grid;gap:4px}#n-liste li{display:flex;gap:10px;justify-content:space-between;align-items:center;background:#fff;padding:4px 4px 4px 12px;border-radius:4px}#n-liste button{border:0;background:none;color:var(--kir);font-weight:600;min-height:40px}
+#n-durum{white-space:pre-wrap;font-size:14px;-webkit-user-select:text;user-select:text}
+@media(max-width:640px){#menu h1{font-size:96px}#b-kam{display:none!important}#ust>button,#ust>span{padding:8px 11px}#hiz{bottom:210px;font-size:48px}#levha{max-width:calc(100vw - 226px)}#sokak{font-size:18px}#h-sec{width:calc(100vw - 100px);left:14px;transform:none}}
+#geri textarea,#geri input{width:100%;box-sizing:border-box;margin:0 0 .6rem}#geri input{font:inherit;padding:.6rem .7rem;border:1px solid #0003;border-radius:4px;background:#fff;color:#2a201c}#geri .kucuk{font-size:.85em;opacity:.75;margin-bottom:0}
+</style>
+<script type="importmap">{"imports":{"three":"./lib/three.js"}}</script>
+</head>
+<body>
+<canvas id="sahne" aria-label="Çan’ın üç boyutlu görünümü"></canvas>
+<main id="menu">
+  <h1>Çan</h1>
+  <p>Yakup Power Çan’da. Gerçek sokaklarda yürü, bir arabaya atla, kuryelik ve taksicilik yapıp para kazan.</p>
+  <button id="gir" class="tus" disabled>Şehir kuruluyor</button>
+  <div id="yuk"><span id="yuk-y">Başlıyor</span><div><i id="yuk-c"></i></div></div>
+  <label for="ara">Sokak, dükkân ya da yer ara<input id="ara" type="search" autocomplete="off" placeholder="Örneğin: Kurtuluş"></label>
+  <div id="bulunan" class="liste" hidden></div><p id="yok" hidden>Haritada böyle bir yer yok. Daha kısa yazmayı dene.</p>
+  <div id="duraklar"></div>
+  <footer>Harita © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> katkıda bulunanlar, TomTom, Microsoft, <a href="https://overturemaps.org">Overture Maps</a>. Yükseklik: Mapzen Terrain Tiles (SRTM). Dokular: <a href="https://polyhaven.com">Poly Haven</a> ve <a href="https://ambientcg.com">ambientCG</a> (CC0). İnsan bedenleri: <a href="https://github.com/makehumancommunity/makehuman">MakeHuman</a> (CC0). Hayran yapımıdır, resmî değildir; cepheler tahminidir.</footer>
+</main>
+<div id="hud" hidden>
+  <div id="ust"><span id="saat">00:00</span><button id="b-is"><span class="y">İş al</span><kbd>G</kbd></button><button id="b-harita"><span class="y">Harita</span><kbd>M</kbd></button><button id="b-kam"><span class="y">Kamera</span><kbd>V</kbd></button><button id="b-geri"><span class="y">Geri bildirim</span><kbd>B</kbd></button><button id="b-ayar"><span class="y">Ayarlar</span><kbd>P</kbd></button></div>
+  <canvas id="kharita" aria-label="Küçük harita"></canvas>
+  <div id="levha"><div id="para">0 ₺</div><div id="is" role="status" hidden></div><div id="hedef" hidden></div><div id="sokak" hidden></div></div>
+  <div id="hiz" hidden><span id="hiz-s">0</span><small>km/sa</small></div>
+  <div id="ipucu" role="status" hidden></div>
+  <button id="bin" hidden><kbd>F</kbd> <span id="bin-y"></span></button>
+  <div id="dok"><div id="cubuk"><div id="topuz"></div></div><button id="d-gaz">Gaz</button><button id="d-fren">Fren</button><button id="d-el">Zıpla</button><button id="d-korna">Korna</button><button id="d-yol">Yola dön</button><button id="d-is">İş</button><button id="d-in">İn</button></div>
+</div>
+<dialog id="harita"><canvas id="bh"></canvas><div id="h-ust"><input id="h-ara" type="search" autocomplete="off" aria-label="Haritada ara" placeholder="Sokak, dükkân ya da yer ara"><div id="h-bulunan" class="liste" hidden></div></div><button id="h-kapat" class="tus" data-kapat aria-label="Haritayı kapat">✕</button><div id="h-yak"><button id="h-arti" class="tus ikinci" aria-label="Yakınlaş">+</button><button id="h-eksi" class="tus ikinci" aria-label="Uzaklaş">−</button></div><div id="h-sec" hidden><span id="h-ad"></span><div class="sira"><button id="h-git" class="tus">Oraya ışınlan</button><button id="h-isaret" class="tus ikinci">Hedef yap</button><button id="h-sil" class="tus ikinci">Kaldır</button></div></div></dialog>
+<dialog id="ayar"><h2>Ayarlar</h2><div class="ic">
+  <label for="a-saat">Günün saati<select id="a-saat"><option value="gercek">Çan’ın gerçek saati</option><option value="7.2">Sabah</option><option value="12.5">Öğle</option><option value="18.4">Akşamüstü</option><option value="22">Gece</option></select></label>
+  <label for="a-kalite">Görüntü<select id="a-kalite"><option value="1">Güzel (gölgeli)</option><option value="0">Hızlı (eski bilgisayar, telefon)</option></select></label>
+  <label for="a-ses">Ses<input id="a-ses" type="range" min="0" max="1" step=".05"></label><label for="a-has">Fare hassasiyeti<input id="a-has" type="range" min=".3" max="2.5" step=".1"></label>
+  <dl><dt>W A S D</dt><dd>Yürü, araçta sür</dd><dt>Shift</dt><dd>Koş</dd><dt>Boşluk</dt><dd>Zıpla, araçta el freni</dd><dt>F</dt><dd>Araca bin, in</dd><dt>G</dt><dd>İş al ya da bırak: yaya ve motorla kurye, arabayla taksi, spor arabayla yetişme görevi</dd><dt>R</dt><dd>En yakın yola dön</dd><dt>C</dt><dd>Kamera</dd><dt>H</dt><dd>Korna</dd><dt>T</dt><dd>Günün saatini değiştir</dd><dt>Tekerlek</dt><dd>Kamera uzaklığı</dd></dl>
+  <div class="sira"><button class="tus" data-kapat>Oyuna dön</button><button id="a-menu" class="tus ikinci">Başlangıç ekranı</button></div></div></dialog>
+<dialog id="geri"><h2>Geri bildirim</h2><form id="g-form" class="ic"><p>Hata mı gördün, eksik bir yer mi var, ne eklensin istersin? Yaz, oyunu ona göre düzeltelim.</p><textarea id="g-yazi" rows="4" maxlength="2000" required aria-label="Mesajın" placeholder="Örneğin: Köprünün yanında araba takılıyor"></textarea><input id="g-ad" maxlength="60" autocomplete="off" aria-label="Adın, istersen" placeholder="Adın (istersen)"><input id="g-bot" tabindex="-1" autocomplete="off" aria-hidden="true" hidden><div class="sira"><button class="tus" id="g-yolla">Gönder</button><button type="button" class="tus ikinci" id="g-kopya" hidden>Metni kopyala</button><button type="button" class="tus ikinci" data-kapat>Kapat</button></div><p id="g-durum" role="status"></p><p class="kucuk">Mesajın oyunu yapana e-postayla gider. Oyunda durduğun yer ve cihazının türü de eklenir.</p></form></dialog>
+<dialog id="not"><h2>Burada ne yanlış?</h2><form id="n-form" class="ic"><p>Durduğun yer ve baktığın yön notla birlikte kaydedilir.</p><textarea id="n-yazi" rows="3" aria-label="Not" placeholder="Örneğin: bu köşedeki bina 5 katlı ve sarı"></textarea><div class="sira"><button class="tus">Notu ekle</button><button type="button" class="tus ikinci" id="n-kopya">Hepsini kopyala</button><button type="button" class="tus ikinci" data-kapat>Kapat</button></div><p id="n-durum" role="status"></p><ul id="n-liste"></ul></form></dialog>
+<script type="module" src="js/oyun.js"></script>
+</body>
+</html>

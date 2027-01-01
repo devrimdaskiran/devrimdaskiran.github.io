@@ -1,0 +1,45 @@
+// Yakup'un işleri: yaya ya da motorla kurye, arabayla taksi. Yol tarifi haritadaki yol ağından bulunur.
+import * as THREE from 'three';
+import {kis} from './temel.js';
+const GIT=new Set(['steps','track']);
+export function enYakin(D,x,z){let e=null,d=1e9;for(const y of D.yollar){if(y.ic||GIT.has(y.sinif))continue;const p=y.p;for(let k=0;k<p.length/2-1;k++){const x0=p[k*2],z0=p[k*2+1],dx=p[k*2+2]-x0,dz=p[k*2+3]-z0;if(Math.abs(x0-x)>d+Math.abs(dx)||Math.abs(z0-z)>d+Math.abs(dz))continue;const t=kis(((x-x0)*dx+(z-z0)*dz)/(dx*dx+dz*dz||1),0,1),m=Math.hypot(x0+dx*t-x,z0+dz*t-z);if(m<d){d=m;e={y,s:y.s[k]+(y.s[k+1]-y.s[k])*t}}}}return e}
+const parca=(y,a,b)=>{const l=[],n=y.s.length,g=a<=b,K=[...Array(n).keys()].filter(k=>y.s[k]>Math.min(a,b)&&y.s[k]<Math.max(a,b));if(!g)K.reverse();return K.map(k=>[y.p[k*2],y.p[k*2+1]])};
+// iki nokta arası en kısa yol: [[x,z],...], uzunluk
+export function rota(D,ox,oz,hx,hz){const A=enYakin(D,ox,oz),B=enYakin(D,hx,hz);if(!A||!B)return null;const nk=(e)=>{const q=D.yolda(e.y,e.s);return[q[0],q[1]]};
+  if(A.y===B.y)return{l:[nk(A),...parca(A.y,A.s,B.s),nk(B)],u:Math.abs(A.s-B.s)};
+  const U=new Map(),on=new Map(),h=[],koy=(k,u,o)=>{if(u>=(U.get(k)??1e9))return;U.set(k,u);on.set(k,o);h.push([u,k]);let i=h.length-1;while(i){const p=i-1>>1;if(h[p][0]<=h[i][0])break;[h[p],h[i]]=[h[i],h[p]];i=p}},al=()=>{const t=h[0],s=h.pop();if(h.length){h[0]=s;let i=0;for(;;){let c=2*i+1;if(c>=h.length)break;if(c+1<h.length&&h[c+1][0]<h[c][0])c++;if(h[i][0]<=h[c][0])break;[h[c],h[i]]=[h[i],h[c]];i=c}}return t};
+  if(A.y.tek!=1)koy(A.y.a,A.s,null);if(A.y.tek!=-1)koy(A.y.b,A.y.boy-A.s,null);const son=k=>k===B.y.a&&B.y.tek!=-1?B.s:k===B.y.b&&B.y.tek!=1?B.y.boy-B.s:null;let en=1e9,enk=null;
+  while(h.length){const[u,k]=al();if(u>U.get(k))continue;if(u>=en)break;const s=son(k);if(s!=null&&u+s<en){en=u+s;enk=k}
+    for(const[y,uc]of D.dugum.get(k)||[]){if(GIT.has(y.sinif)||y.tek==1&&uc==1||y.tek==-1&&uc==0)continue;koy(uc?y.a:y.b,u+y.boy,[k,y,uc])}}
+  if(enk==null)return null;const l=[];let k=enk;while(on.get(k)){const[q,y,uc]=on.get(k);l.unshift(...(uc?[...Array(y.s.length).keys()].reverse():[...Array(y.s.length).keys()]).map(i=>[y.p[i*2],y.p[i*2+1]]));k=q}
+  return{l:[nk(A),...parca(A.y,A.s,k===A.y.a?0:A.y.boy),...l,...parca(B.y,enk===B.y.a?0:B.y.boy,B.s),nk(B)],u:en}}
+
+const TAKSI=new Set(['sedan','hatch','dolmus']),lira=v=>v.toLocaleString('tr')+' ₺';
+const SOZ=['Eline sağlık.','Allah razı olsun.','Hızlısın Yakup!','Teşekkürler abi.','Hayırlı işler.'];
+export class Isler{
+  constructor(D,sahne,o){Object.assign(this,o);this.D=D;this.para=this.depo.al('para',0);this.i=null;this.rt=0;this.r=null;
+    const g=new THREE.CylinderGeometry(1,1,1,40,1,true);g.translate(0,.5,0);this.h=new THREE.Mesh(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{z:{value:0}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 u;uniform float z;void main(){float a=pow(1.-u.y,2.2)*(.62+.25*sin(z*4.-u.y*9.));gl_FragColor=vec4(vec3(1.,.62,.12)*a,a);\n#include <colorspace_fragment>\n}'}));this.h.visible=false;this.h.renderOrder=7;sahne.add(this.h)}
+  kapi(x,z){const y=this.D.yol(x,z);if(!y||y.d>26||GIT.has(y.y.sinif)||y.y.sinif=='trunk')return null;const e=y.s,L=(e.x1-e.x0)**2+(e.z1-e.z0)**2||1,t=kis(((x-e.x0)*(e.x1-e.x0)+(z-e.z0)*(e.z1-e.z0))/L,0,1),px=e.x0+(e.x1-e.x0)*t,pz=e.z0+(e.z1-e.z0)*t,m=Math.hypot(x-px,z-pz)||1,o=Math.max(0,y.y.gen/2-1);const h={x:px+(x-px)/m*o,z:pz+(z-pz)/m*o,ad:y.y.ad||'',kx:px+(x-px)/m*(o+1.9),kz:pz+(z-pz)/m*(o+1.9)};return this.bos(h.x,h.z,1)&&this.bos(h.kx,h.kz,.6)?h:null}
+  bos(x,z,r){const c=this.D.it(x,z,r);return!c||Math.hypot(c[0]-x,c[1]-z)<.6}
+  ev(x,z,a,b){for(let k=0;k<400;k++){const q=this.D.binalar[Math.random()*this.D.binalar.length|0],m=Math.hypot(q.cx-x,q.cz-z);if(m<a||m>b||!'KDO'.includes(q.tur))continue;const h=this.kapi(q.cx,q.cz);if(h)return h}return null}
+  tus(){const O=this.oyuncu();if(this.i){const t=performance.now();if(t-(this.birak||0)<3500){this.bitir();this.ipucu('İşi bıraktın')}else{this.birak=t;this.ipucu('İşi bırakmak için bir daha bas')}return}O.binek&&TAKSI.has(O.binek.tur)?this.taksi(O):O.binek&&O.binek.tur!='motor'?this.yetis(O):this.kurye(O)}
+  yetis(O,once){const L=this.D.yerler.filter(q=>/okul|lise|cami|hastane|belediye|kaymakam|stadyum|parkı|otogar|terminal|yüksekokul|müftül|adliye|adalet|öğretmenevi|pazar|kültür|fabrika|kapısı|meydan|emniyet|ptt/i.test(q[0].toLocaleLowerCase('tr'))&&q[0]!=once).sort(()=>Math.random()-.5);
+    for(const[ad,x,z]of L){const m=Math.hypot(x-O.x,z-O.z);if(m<350||m>2300)continue;const e=enYakin(this.D,x,z);if(!e||e.y.ic)continue;const q=this.D.yolda(e.y,e.s);if(Math.hypot(q[0]-x,q[1]-z)>110||!rota(this.D,O.x,O.z,q[0],q[1]))continue;this.i={tur:'yetis',yer:ad};this.koy('ver',{x:q[0],z:q[1],ad});this.ipucu(`Yetiş: ${ad}. ${Math.ceil(this.i.t)} saniyen var`,5);return}this.ipucu('Yakında gidilecek yer yok. Çarşıya doğru sür.')}
+  kurye(O){const L=this.D.dukkanlar.filter(d=>['yemek','kafe','market','firin','eczane','kasap','giyim','tel'].includes(d.kat)&&d.px!=null&&this.bos(d.px,d.pz,.6)).map(d=>[d,Math.hypot(d.px-O.x,d.pz-O.z)]).filter(q=>q[1]>12).sort((a,b)=>a[1]-b[1]).slice(0,14);if(!L.length)return;const d=L[Math.random()*L.length|0][0],mo=!!O.binek;const v=this.ev(d.px,d.pz,mo?250:90,mo?1100:320);if(!v)return;
+    this.i={tur:'kurye',mal:{yemek:'Yemek',kafe:'Kahve',market:'Poşet',firin:'Ekmek',eczane:'İlaç',kasap:'Et',giyim:'Paket',tel:'Telefon'}[d.kat],mo};this.koy('al',{x:d.px,z:d.pz,ad:d.ad});this.i.v=v;this.ipucu(`Kurye işi: ${d.ad} dükkânından ${this.i.mal.toLocaleLowerCase('tr')} al`,5)}
+  taksi(O){const y=this.ev(O.x,O.z,60,420);if(!y)return this.ipucu('Yakında yolcu yok. Çarşıya doğru sür.');const v=this.ev(y.x,y.z,450,2200);if(!v)return;const a=this.insan.yap();Object.assign(a,{x:y.kx,z:y.kz,y:this.D.yer(y.kx,y.kz),yon:Math.atan2(y.x-y.kx,y.z-y.kz),dur:1e9,sabit:1,is:1,y_:this.D.yollar[0],s:0,yn:1,yan:1,kay:0});this.i={tur:'taksi',yolcu:a,v};this.koy('al',{x:y.x,z:y.z,ad:'Yolcu'+(y.ad?', '+y.ad:'')});this.ipucu('Taksi işi: yolcuyu al, yanında dur',5)}
+  koy(e,h){const i=this.i;i.e=e;i.h={...h,is:1};this.hedef(i.h);this.r=null;this.rt=0;const y=this.D.yer(h.x,h.z);this.h.position.set(h.x,y-.2,h.z);{const u=i.tur=='kurye'&&!i.mo?[1.8,9]:i.tur=='yetis'?[4.5,48]:[3.4,26];this.h.scale.set(u[0],u[1],u[0])};this.h.visible=true;
+    if(e=='ver'){const O=this.oyuncu(),q=rota(this.D,O.x,O.z,h.x,h.z),u=q?q.u:Math.hypot(O.x-h.x,O.z-h.z)*1.4;i.u=u;i.sure=i.t=Math.round((i.tur=='taksi'||i.mo?u/8.5:u/4)+22);if(i.tur=='yetis')i.sure=i.t=Math.round(u/12+14);i.ucret=i.tur=='yetis'?Math.round(40+u*.09):Math.round((i.tur=='taksi'?60:45)+u*(i.tur=='taksi'?.11:i.mo?.10:.22))}}
+  bitir(){const y=this.i?.yolcu;if(y){y.sabit=0;y.dur=0;y.kac=0;this.insan.l=this.insan.l.filter(q=>q!==y)}this.i=null;this.h.visible=false;this.r=null;this.hedef(null)}
+  guncelle(dt,z){const i=this.i;if(!i)return;const O=this.oyuncu(),m=Math.hypot(O.x-i.h.x,O.z-i.h.z);this.h.material.uniforms.z.value=z;
+    if(i.yolcu&&i.e=='al'&&m<150&&!this.insan.l.includes(i.yolcu))this.insan.l.push(i.yolcu);
+    if((this.rt-=dt)<=0){this.rt=m<30?.8:1.6;this.r=m<9?null:rota(this.D,O.x,O.z,i.h.x,i.h.z)}
+    if(i.e=='ver'&&(i.t-=dt)<=0){this.ses.bip(330,160,.5,.10,'triangle');this.ipucu(i.tur=='yetis'?'Süre bitti, yetişemedin. Yeni görev için '+(this.dokunmatik?'İş':'G'):i.tur=='taksi'?'Yolcu beklemekten sıkıldı ve indi':'Geç kaldın, sipariş iptal',5);this.bitir();return}
+    const dur=O.v<1.3,ya=i.tur=='yetis'?9:i.tur=='taksi'?6.5:O.binek?5:3;if(m>ya||!dur&&i.tur=='taksi'||O.binek&&!dur&&i.tur!='yetis')return;
+    if(i.tur=='taksi'&&!(O.binek&&TAKSI.has(O.binek.tur))){if(!i.uy){i.uy=1;this.ipucu('Yolcu araba bekliyor')}return}
+    if(i.e=='al'){if(i.yolcu){this.insan.l=this.insan.l.filter(q=>q!==i.yolcu);i.yolcu=null;this.ses.kapi()}this.ses.bip(520,780,.16,.09);this.koy('ver',{x:i.tur=='taksi'||O.binek?i.v.x:i.v.kx,z:i.tur=='taksi'||O.binek?i.v.z:i.v.kz,ad:i.tur=='taksi'?(i.v.ad||'Yolcunun evi'):'Teslimat'+(i.v.ad?', '+i.v.ad:'')});this.ipucu((i.tur=='taksi'?'Yolcu bindi, ':i.mal+' sende, ')+Math.ceil(i.t)+' saniyen var',4);return}
+    const hiz=i.t/i.sure,ek=hiz>.35?Math.round(i.ucret*.3):0,k=i.ucret+ek;this.para+=k;this.depo.koy('para',this.para);for(const[j,f]of[660,880,1320].entries())this.ses.bip(f,f,.16,.08,'sine',j*.1);if(i.tur=='taksi')this.ses.kapi();
+    if(i.tur=='yetis'){this.bitir();if(O.binek)this.yetis(O,i.yer);this.ipucu(`+${lira(k)}, yetiştin!${this.i?' Sıradaki: '+this.i.yer:''}`,5);return}
+    this.ipucu(`+${lira(k)}${ek?' (hız bahşişiyle)':''}. ${SOZ[Math.random()*SOZ.length|0]} Yeni iş için ${this.dokunmatik?'İş':'G'}`,6);this.bitir()}
+  yazi(){const i=this.i;return{para:lira(this.para),is:!i?'':i.e=='al'?(i.tur=='taksi'?'Yolcuyu al':i.mal+' al'):`${i.tur=='yetis'?'Yetiş':i.tur=='taksi'?'Yolcuyu bırak':i.mal+' götür'}  ${Math.floor(i.t/60)}:${String(Math.floor(i.t%60)).padStart(2,'0')}`,az:!!i&&i.e=='ver'&&i.t<15}}
+}

@@ -1,0 +1,3 @@
+Bu klasördeki fotoğraf dokularının hepsi CC0'dır (Poly Haven ve ambientCG).
+Küçültülmüş dosyalar Biga oyununun reposundan alındı: github.com/ShortsAlpha/biga-web, client/public/tex/KAYNAK.md
+Kabartma (-n) dosyaları, kaynak yükseklik dokularından tools/normal.py ile üretildi.

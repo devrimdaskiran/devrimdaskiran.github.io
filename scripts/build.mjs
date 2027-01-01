@@ -10,7 +10,7 @@ import { icons, categoryIcon } from "./icons.mjs";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DIST = path.join(ROOT, "dist");
 const data = await import(pathToFileURL(path.join(ROOT, "src/data/profile.js")).href + `?t=${Date.now()}`);
-const { site, profile, contact, education, skills, projects, projectCategories } = data;
+const { site, profile, contact, education, skills, projects, projectCategories, games = [] } = data;
 const experience = data.experience || [];
 const certificates = data.certificates || [];
 
@@ -177,6 +177,7 @@ ${footer(base)}
 
 const NAV = [
   ["#projeler", "Projeler"],
+  ["#oyunlar", "Oyunlar"],
   ["#hakkimda", "Hakkımda"],
   ["belgeler/", "Belgeler"],
   ["cv/", "CV"],
@@ -328,6 +329,18 @@ function projectsSection() {
   <ul class="rows">${rows
     .map((p) => `<li><a href="projeler/${esc(p.slug)}/"><strong>${esc(p.world?.name || p.title)}</strong><span>${esc(p.world?.line || p.summary)}</span><small>${esc(p.technologies.slice(0, 3).join(", "))}</small></a></li>`)
     .join("")}</ul>
+</section>`;
+}
+
+function gamesSection() {
+  return `<section class="games" id="oyunlar" aria-labelledby="oyunlar-title">
+  <div class="container"><h2 id="oyunlar-title">Oyunlar</h2>
+  ${games.map((g) => {
+    const u = `oyunlar/${esc(g.slug)}/`;
+    return `<article class="game"><a class="game-pic" href="${u}" tabindex="-1" aria-hidden="true"><img src="${u}kapak.webp" srcset="${u}kapak-800.webp 800w, ${u}kapak.webp 1600w" sizes="(max-width: 860px) 100vw, 720px" alt="${esc(g.alt)}" width="1600" height="900" loading="lazy" decoding="async"></a>
+    <div><h3>${esc(g.name)}</h3><p>${esc(g.text)}</p><p>${esc(g.note)}</p><p class="band-links">${btn(u, "Oyunu aç", "", "btn")}</p></div></article>`;
+  }).join("")}
+  </div>
 </section>`;
 }
 
@@ -502,7 +515,7 @@ function contactSection() {
 
 // ---------- sayfalar ----------
 function homePage() {
-  const body = [heroSection(), projectsSection(), meSection(), contactSection()].join("\n");
+  const body = [heroSection(), projectsSection(), gamesSection(), meSection(), contactSection()].join("\n");
   return layout({
     pagePath: "",
     base: "",
@@ -698,6 +711,7 @@ function sitemap() {
     { loc: SITE_URL, pr: "1.0" },
     { loc: abs("cv/"), pr: "0.8" },
     { loc: abs("belgeler/"), pr: "0.7" },
+    ...games.map((g) => ({ loc: abs(`oyunlar/${g.slug}/`), pr: "0.7" })),
     ...projects.map((p) => ({ loc: abs(`projeler/${p.slug}/`), pr: "0.6" })),
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>

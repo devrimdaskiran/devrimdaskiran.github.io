@@ -107,6 +107,10 @@ Fotoğrafı kare kırpar, `public/images/profil-640/320` (WebP + JPG) dosyaları
 
 İpucu: Sade arka planlı, iyi ışıklı bir portre fotoğrafı profesyonel görünümü belirgin şekilde artırır.
 
+## Oyunlar
+
+Oyunların dosyaları `public/oyunlar/<slug>/` altındadır ve olduğu gibi yayınlanır. Ana sayfadaki **Oyunlar** bölümü `src/data/profile.js` içindeki `games` listesinden üretilir. Çan oyunundaki geri bildirimler, iletişim formuyla aynı Web3Forms anahtarından `[Çan oyunu]` konusuyla e-postaya düşer.
+
 ## Yeni proje ekleme
 
 1. `src/data/profile.js` içinde `projects` listesindeki bir bloğu kopyala, altına yapıştır ve düzenle:

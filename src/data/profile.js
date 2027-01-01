@@ -605,3 +605,14 @@ export const projects = [
     highlights: ["Uçtan uca otomasyon", "Kodla söz denetimi", "İnsan onayı", "Açık kaynak model"],
   },
 ];
+
+/* Oyunlar: dosyaları public/oyunlar/<slug>/ altında durur, olduğu gibi yayınlanır. */
+export const games = [
+  {
+    slug: "can",
+    name: "Çan açık dünya",
+    text: "Çanakkale’nin Çan ilçesi, gerçek haritasından kurulmuş 3D bir oyun olarak. Yakup Power ile çarşıyı gez, araba ya da motor sür, kuryelik ve taksicilik yap, stadyumda maç izle.",
+    note: "Geliştirmesi sürüyor. Oyunun içindeki Geri bildirim düğmesinden yaz, ona göre düzeltelim. En rahatı bilgisayarda oynamak, telefonda da açılır.",
+    alt: "Oyundan bir görüntü: cübbeli karakter Çan meydanında, karşıda renkli apartmanlar ve dükkânlar",
+  },
+];
