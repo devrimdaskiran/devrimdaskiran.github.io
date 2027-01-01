@@ -1,7 +1,7 @@
 // Sokak yarışı: hazır parkurlar, üç rakip, kontrol noktaları, derece ve ödül
 import * as THREE from 'three';
-import {kis,aciFark} from './temel.js?v=1fe4ac05';
-import {rota} from './is.js?v=1fe4ac05';
+import {kis,aciFark} from './temel.js?v=c9475ca2';
+import {rota} from './is.js?v=c9475ca2';
 const lira=v=>v.toLocaleString('tr')+' ₺',sn=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 // yerler, giriş parası, ilk üçün ödülü, rakiplerin araçları
 export const PARKUR=[
@@ -23,7 +23,7 @@ export class Yaris{
     for(let k=n-2;k>=0;k--)P[k].v=Math.min(P[k].v,Math.sqrt(P[k+1].v**2+2*6.5*ADIM));
     return this.hat[i]=P}
   sec(i){this.birak();const P=this.yol(i);if(!P){this.ipucu('Bu parkur şu an kapalı.');return}this.i=i;this.P=P;this.d='git';this.t=0;this.rt=0;this.h={x:P[2].x,z:P[2].z,ad:'Yarış başlangıcı',is:1};this.hedef(this.h);this.ipucu(`${PARKUR[i].ad}: arabayla başlangıca git ve dur`,5)}
-  birak(){for(const a of this.l.splice(0))this.devriye(a);if(this.h&&this.hedefi()===this.h)this.hedef(null);this.h=this.r=null;this.m.visible=false;if(this.n0){this.arac.n=this.n0;this.n0=0}this.d=''}
+  birak(){if(this.b)this.b.yarista=0;for(const a of this.l.splice(0))this.devriye(a);if(this.h&&this.hedefi()===this.h)this.hedef(null);this.h=this.r=null;this.m.visible=false;if(this.n0){this.arac.n=this.n0;this.n0=0}this.d=''}
   bitti(t,s=6){this.birak();this.ipucu(t,s)}
   // parkur üstünde p'ye en yakın sıra; geriye az, ileriye çok bakılır
   izle(x,z,k,ge=3,il=14){let e=1e9,q=k;for(let i=Math.max(0,k-ge);i<Math.min(this.P.length,k+il);i++){const d=Math.hypot(this.P[i].x-x,this.P[i].z-z);if(d<e){e=d;q=i}}return[q,e]}
@@ -31,7 +31,7 @@ export class Yaris{
   koy(a,k,o){const p=this.P[k],[x,z]=this.yan(p,o);Object.assign(a,{x,z,yon:p.yon,v:0,yan:0,dir:0,ix:0,iz:0,sersem:0,suda:0,burun:0,y:this.D.yer(x,z)});this.arac.otur(a)}
   diz(b){const K=PARKUR[this.i],P=this.P,A=this.arac;if(this.isler.para<K.g){this.bitti(`Giriş ${lira(K.g)}, o kadar paran yok. Biraz çalış da gel.`);return}
     this.isler.para-=K.g;this.depo.koy('para',this.isler.para);const ic=a=>P.slice(0,14).some(p=>Math.hypot(p.x-a.x,p.z-a.z)<7);A.trafik=A.trafik.filter(a=>!ic(a));this.n0=A.n;A.n=Math.round(A.n*.45);A.trafik.length=Math.min(A.trafik.length,A.n);
-    this.koy(b,1,1.5);this.b=b;this.don(b.yon);K.r.forEach((t,k)=>{const a=A.yap(t,0,0,0);a.renk=RENK[k];a.rakip=AD[k];this.koy(a,[1,3,3][k],[-1.5,1.5,-1.5][k]);Object.assign(a,{k:[1,3,3][k],o:[-1.2,1.2,0][k],us:[.84,.97,.91][k],bit:0,sk:null,taki:0,geri:0});this.l.push(a)});
+    this.koy(b,1,1.5);this.b=b;b.yarista=1;this.don(b.yon);K.r.forEach((t,k)=>{const a=A.yap(t,0,0,0);a.renk=RENK[k];a.rakip=AD[k];this.koy(a,[1,3,3][k],[-1.5,1.5,-1.5][k]);Object.assign(a,{k:[1,3,3][k],o:[-1.2,1.2,0][k],us:[.84,.97,.91][k],bit:0,sk:null,taki:0,geri:0});this.l.push(a)});
     const n=P.length,ar=Math.max(3,Math.round(n*ADIM/230));this.kn=Array.from({length:ar},(_,i)=>Math.round((n-2)*(i+1)/ar));this.ki=0;this.k=1;this.t=0;this.say=3.2;this.son=4;this.biten=0;this.dis=0;this.in=0;this.d='say';this.sonra=0;this.hedefK()}
   hedefK(){const p=this.P[this.kn[this.ki]];this.h={x:p.x,z:p.z,ad:this.ki==this.kn.length-1?'Bitiş':'Kontrol noktası',is:1};this.hedef(this.h)}
   sira(){let n=1;for(const a of this.l)if(a.bit||a.k>this.k)n++;return n}

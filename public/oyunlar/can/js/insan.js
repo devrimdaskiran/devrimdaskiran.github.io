@@ -1,6 +1,6 @@
 // İnsanlar: MakeHuman tabanlı (CC0) kemikli gövdeler, tek dokudan okunan kemik matrisleriyle toplu çizilir
 import * as THREE from 'three';
-import {kis,ara,renk,aciFark,tuval,doku} from './temel.js?v=1fe4ac05';
+import {kis,ara,renk,aciFark,tuval,doku} from './temel.js?v=c9475ca2';
 const KS=17,UST=[-1,0,1,2,3,2,5,6,2,8,9,0,11,12,0,14,15];
 const TEN=['#d9a07c','#c98e69','#e2ae8b','#b97f5c','#dda687'],SAC=['#17110e','#231811','#3a261a','#0f0d0c','#4d3423'],BEYAZ=['#8d8a86','#b9b6b0','#6f6b67'],
  KOYU=['#23282f','#2d3b2f','#5a2420','#20304a','#3a3530','#171819','#6b5638','#4b5a66','#6d2a35','#2e4a52'],ACIK=['#8fa5b8','#d9d3c5','#b4552f','#7a8f6d','#c9a64f','#a33b3b','#4d6f94','#e6e2da','#93708f'],KOT=['#2b3a52','#1e2a3d','#4b5f7c','#22252b','#3a3d40','#5b5344','#77694f'],ORTU=['#7d2b3a','#d8cdb8','#2f4a6d','#58674a','#8a5a78','#33383d','#c9a27a','#a34a3a','#cfd6da'];
@@ -93,7 +93,7 @@ export class Insanlar{
       a.y=a.y_?.ust&&!(a.kac>0)?a.y_.yuk(a.yn>0?a.s:a.y_.boy-a.s):this.D.yer(a.x,a.z,a.y);a.f+=a.v*dt*(a.v>3?2.7:4.35);const q=Math.abs(a.x-O.x)<40?this.D.yol(a.x,a.z):null;a.yolda=!!q&&q.d<-.2;
       for(const b of araclar){const h=Math.abs(b.v);if(h<2)continue;const dx=a.x-b.x,dz=a.z-b.z;if(Math.abs(dx)>14||Math.abs(dz)>14)continue;const fx=Math.sin(b.yon)*Math.sign(b.v),fz=Math.cos(b.yon)*Math.sign(b.v),i=dx*fx+dz*fz,s=dx*-fz+dz*fx;
         if(Math.abs(i)<b.T.l/2+.25&&Math.abs(s)<b.T.w/2+.25){if(b.ai&&h<4)continue;a.dus=3.2;a.ux=fx*h*.7-fz*s;a.uz=fz*h*.7+fx*s;a.uy=2+h*.18;a.hav=0;if(!b.ai){b.v*=.86;b.carpti=(b.carpti||0)+1;this.ses.carp(Math.min(h,6))}}
-        else if(!b.ai&&!(a.kac>0)&&i>0&&i<h*1.1+3&&Math.abs(s)<b.T.w/2+1.3){a.kac=1.6+Math.random();a.yon=Math.atan2(-fz*(s>=0?1:-1)+fx*.25,fx*(s>=0?1:-1)+fz*.25)}}}}
+        else if(!b.ai&&!(a.kac>0)&&i>0&&i<h*(b.yarista?1.9:1.1)+3&&Math.abs(s)<b.T.w/2+(b.yarista?2:1.3)){a.kac=1.6+Math.random();a.yon=Math.atan2(-fz*(s>=0?1:-1)+fx*.25,fx*(s>=0?1:-1)+fz*.25)}}}}
   // eklem açıları: A[b*3]=x (eğilme, ileri salınım eksi), +1=y (burulma), +2=z
   poz(a,ot){const A=this.A.fill(0),t=performance.now()/1000,S=Math.sin,f=a.f,v=a.v,h=kis(v/1.1,0,1),ko=kis((v-2.2)/2.2,0,1),yr=1-ko;let y=0,yat=0,R=null;
     if(a.yuz){const k=t*2.6+f*.2;yat=1.25;A[2*3]=-.12;A[4*3]=-.75;for(const[o,s]of[[5,1],[8,-1]]){const c=k+(s>0?0:Math.PI);A[o*3]=-1.5+1.5*Math.cos(c)-.9;A[o*3+2]=s*(.35+.25*S(c));A[(o+1)*3]=-.5-.5*Math.max(0,S(c))}for(const[o,s]of[[11,1],[14,-1]]){A[o*3]=.28*S(k*2.2+(s>0?0:Math.PI));A[(o+1)*3]=.25;A[(o+2)*3]=.9}y=-.15+.05*S(k*2);return{y,yat}}

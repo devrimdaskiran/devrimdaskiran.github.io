@@ -1,7 +1,7 @@
 // Aranma ve polis: yayaya çarpma, sert kaza ve kırmızı ışık; polis aracı yol ağından kovalar, yakalarsa ceza keser
 import * as THREE from 'three';
-import {kis,aciFark} from './temel.js?v=1fe4ac05';
-import {enYakin,rota} from './is.js?v=1fe4ac05';
+import {kis,aciFark} from './temel.js?v=c9475ca2';
+import {enYakin,rota} from './is.js?v=c9475ca2';
 const lira=v=>v.toLocaleString('tr')+' ₺';
 export class Polis{
   constructor(D,sahne,o){Object.assign(this,o);this.D=D;this.l=[];(this.arac.ekler||(this.arac.ekler=[])).push(this.l);this.puan=0;this.yak=0;this.kac=0;this.sn=0;this.ceza=0;

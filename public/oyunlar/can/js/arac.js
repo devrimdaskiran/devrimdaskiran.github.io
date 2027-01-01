@@ -1,6 +1,6 @@
 // Araç modelleri, sürüş ve trafik
 import * as THREE from 'three';
-import {Yigin,rng,kis,ara,renk,aciFark} from './temel.js?v=1fe4ac05';
+import {Yigin,rng,kis,ara,renk,aciFark} from './temel.js?v=c9475ca2';
 const M4=()=>new THREE.Matrix4(),TR=(x,y,z)=>M4().makeTranslation(x,y,z);
 function profil(nokta,en,bev=.05,f){const s=new THREE.Shape();nokta.forEach((p,i)=>i?s.lineTo(...p):s.moveTo(...p));const g=new THREE.ExtrudeGeometry(s,{depth:en-bev*2,bevelEnabled:true,bevelSize:bev,bevelThickness:bev,bevelSegments:2,curveSegments:8});g.translate(0,0,-(en-bev*2)/2);g.rotateY(-Math.PI/2);if(f){const p=g.attributes.position,n=g.attributes.normal;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),e=(f(y+.02,z)-f(y-.02,z))/.04;if(Math.abs(n.getX(i))>.3){const a=n.getX(i),b=n.getY(i)-kis(x*a*e*.5,-.5,.5),c=n.getZ(i),l=Math.hypot(a,b,c)||1;n.setXYZ(i,a/l,b/l,c/l)}p.setX(i,x*f(y,z))}}return g}
 const SOF=(x,y,z,o)=>({x,y,z,...o});

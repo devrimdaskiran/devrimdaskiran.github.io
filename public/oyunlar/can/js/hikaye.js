@@ -1,6 +1,6 @@
 // Yakup'un hikâyesi: sırayla açılan on bölüm. Adım türleri: is, bin, git, kac, can
 import * as THREE from 'three';
-import {enYakin,rota} from './is.js?v=1fe4ac05';
+import {enYakin,rota} from './is.js?v=c9475ca2';
 const lira=v=>v.toLocaleString('tr')+' ₺';
 export const BOLUM=[
  {ad:'Diploma tamam, iş lazım',soz:'Cübbe üstünde, diploma cebinde ama cüzdan boş. Çarşı esnafı kurye arıyor. Bir teslimat yap, adın duyulsun.',o:150,a:[{t:'is',n:1,y:'Bir iş bitir: yaya kurye, motorla kurye ya da taksi'}]},

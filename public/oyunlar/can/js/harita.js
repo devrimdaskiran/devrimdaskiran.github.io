@@ -1,5 +1,5 @@
 // Küçük harita, büyük harita ve arama
-import {tuval,sade} from './temel.js?v=1fe4ac05';
+import {tuval,sade} from './temel.js?v=c9475ca2';
 const RK={trunk:'#e59a3c',primary:'#efc05c',secondary:'#efc05c',tertiary:'#f7dd8f'};
 export class Harita{
   constructor(D){this.D=D;const S=this.S=.6,w=(D.maxX-D.minX)*S|0,h=(D.maxZ-D.minZ)*S|0,X=x=>(x-D.minX)*S,Z=z=>(z-D.minZ)*S;

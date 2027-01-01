@@ -1,23 +1,23 @@
 // Ana döngü: girdi, kamera, oyuncu, arayüz
 import * as THREE from 'three';
-import {dokular,kis,ara,aciFark,rng} from './temel.js?v=1fe4ac05';
-import {Isler,enYakin} from './is.js?v=1fe4ac05';
-import {yukle,Dunya,araziKur,yolKur,agacKur,gokKur,fotoDokular} from './dunya.js?v=1fe4ac05';
-import {IsikHarita,G} from './isik.js?v=1fe4ac05';
-import {binaKur,esyaKur} from './bina.js?v=1fe4ac05';
-import {ozelHazirla,ozelKur} from './ozel.js?v=1fe4ac05';
-import {Mac,Kivilcim,Cubbe} from './sehir.js?v=1fe4ac05';
-import {Araclar} from './arac.js?v=1fe4ac05';
-import {Insanlar} from './insan.js?v=1fe4ac05';
-import {Ses} from './ses.js?v=1fe4ac05';
-import {Carsi} from './carsi.js?v=1fe4ac05';
-import {Harita} from './harita.js?v=1fe4ac05';
-import {Polis} from './polis.js?v=1fe4ac05';
-import {Canlar} from './can.js?v=1fe4ac05';
-import {Hava} from './hava.js?v=1fe4ac05';
-import {Hikaye} from './hikaye.js?v=1fe4ac05';
-import {Yaris} from './yaris.js?v=1fe4ac05';
-import {Konus} from './konus.js?v=1fe4ac05';
+import {dokular,kis,ara,aciFark,rng} from './temel.js?v=c9475ca2';
+import {Isler,enYakin} from './is.js?v=c9475ca2';
+import {yukle,Dunya,araziKur,yolKur,agacKur,gokKur,fotoDokular} from './dunya.js?v=c9475ca2';
+import {IsikHarita,G} from './isik.js?v=c9475ca2';
+import {binaKur,esyaKur} from './bina.js?v=c9475ca2';
+import {ozelHazirla,ozelKur} from './ozel.js?v=c9475ca2';
+import {Mac,Kivilcim,Cubbe} from './sehir.js?v=c9475ca2';
+import {Araclar} from './arac.js?v=c9475ca2';
+import {Insanlar} from './insan.js?v=c9475ca2';
+import {Ses} from './ses.js?v=c9475ca2';
+import {Carsi} from './carsi.js?v=c9475ca2';
+import {Harita} from './harita.js?v=c9475ca2';
+import {Polis} from './polis.js?v=c9475ca2';
+import {Canlar} from './can.js?v=c9475ca2';
+import {Hava} from './hava.js?v=c9475ca2';
+import {Hikaye} from './hikaye.js?v=c9475ca2';
+import {Yaris} from './yaris.js?v=c9475ca2';
+import {Konus} from './konus.js?v=c9475ca2';
 
 const $=i=>document.getElementById(i),dokunmatik=matchMedia('(pointer:coarse)').matches&&!matchMedia('(pointer:fine)').matches;
 const depo={al(k,v){try{return JSON.parse(localStorage.getItem('can3d.'+k))??v}catch{return v}},koy(k,v){try{localStorage.setItem('can3d.'+k,JSON.stringify(v))}catch{}}};
@@ -127,6 +127,8 @@ function hud(s){const O=binek||insan.ben;if(isler){if(!hedef&&isler.i)hedef=isle
   document.body.classList.toggle('aracta',!!binek);$('d-el').textContent=binek?'El freni':'Zıpla'}
 
 // ---- girdi
+// uzun basınca menü, iki parmakla sayfa büyütme olmasın
+for(const n of['contextmenu','gesturestart'])document.addEventListener(n,e=>{if(kip=='oyun'&&!e.target.closest?.('input,textarea'))e.preventDefault()});
 let sonBak=0;const kapali=()=>!document.querySelector('dialog[open]');
 addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select')||kip!='oyun')return;const k=e.code;if(!kapali()){if(k=='KeyM'&&$('harita').open)$('harita').close();return}
   if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(k))e.preventDefault();if(e.repeat)return;tus[k]=1;

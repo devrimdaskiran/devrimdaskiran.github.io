@@ -1,7 +1,7 @@
 // Bütün sesler tarayıcıda üretilir; ses dosyası yoktur
 export class Ses{
   constructor(){this.a=null;this.duzey=.7}
-  ac(){if(this.a){this.a.resume?.();return}const A=window.AudioContext||window.webkitAudioContext;if(!A)return;try{const a=this.a=new A(),m=this.m=a.createGain();m.gain.value=this.duzey;m.connect(a.destination);
+  ac(){if(this.a){this.a.resume?.()?.catch?.(()=>{});return}const A=window.AudioContext||window.webkitAudioContext;if(!A)return;try{const a=this.a=new A(),m=this.m=a.createGain();m.gain.value=this.duzey;m.connect(a.destination);
     const b=this.g=a.createBuffer(1,a.sampleRate*2,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
     const gr=(tip,f,q)=>{const s=a.createBufferSource();s.buffer=b;s.loop=true;const k=a.createBiquadFilter();k.type=tip;k.frequency.value=f;k.Q.value=q;const g=a.createGain();g.gain.value=0;s.connect(k).connect(g).connect(m);s.start();return{k,g}};
     this.ruz=gr('lowpass',420,.4);this.las=gr('bandpass',900,.8);this.kay=gr('bandpass',2100,6);this.su=gr('highpass',1400,.3);this.yg=gr('highpass',2600,.2);
@@ -10,7 +10,7 @@ export class Ses{
   yagmur(k){if(this.a)this._(this.yg.g.gain,k*.055,.4)}
   // oyun durunca motor, lastik ve rüzgâr susar; sekme arkadaysa ses tamamen durur
   sus(){if(this.a)for(const p of[this.mg.gain,this.las.g.gain,this.kay.g.gain,this.ruz.g.gain,this.su.g.gain,this.yg.g.gain])this._(p,0,.06)}
-  arka(k){if(this.a)k?this.a.suspend?.():this.a.resume?.()}
+  arka(k){if(this.a)(k?this.a.suspend?.():this.a.resume?.())?.catch?.(()=>{})}
   _(p,v,t=.08){p.setTargetAtTime(v,this.a.currentTime,t)}
   kare(a,gaz,suya,gece){if(!this.a)return;const h=a?Math.abs(a.v):0;if(a){/* sakin sürüşte erken vites, kısık ve tok ses; devir yalnız gaza uzun basıp hızlanınca yükselir */
       const E=a.tur=='motor'?1.55:a.tur=='kamyon'||a.tur=='otobus'||a.tur=='traktor'?.62:a.tur=='spor'?1.12:1,V=[0,4.5,9,14,20,28,99];let vi=0;while(vi<5&&h>V[vi+1])vi++;const k=Math.min(1,(h-V[vi])/(V[vi+1]-V[vi])),hz=Math.min(1,Math.max(0,(h-11)/20));this.yuk=(this.yuk||0)+((gaz?.25+.75*hz:0)-(this.yuk||0))*.05;const y=this.yuk,rp=E*(13.5+(h<.4?0:3+k*(6+hz*7)+hz*9+y*5));

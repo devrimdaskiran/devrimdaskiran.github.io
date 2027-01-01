@@ -1,8 +1,8 @@
 // Binalar, çatılar, dükkânlar, camiler ve şehrin eşyaları
 import * as THREE from 'three';
-import {Yigin,rng,renk,kis,tuval,doku,Tampon,KutuYigin} from './temel.js?v=1fe4ac05';
-import {yama,G} from './isik.js?v=1fe4ac05';
-import {cepheMalzeme,vitrinMalzeme,TURLER} from './cephe.js?v=1fe4ac05';
+import {Yigin,rng,renk,kis,tuval,doku,Tampon,KutuYigin} from './temel.js?v=c9475ca2';
+import {yama,G} from './isik.js?v=c9475ca2';
+import {cepheMalzeme,vitrinMalzeme,TURLER} from './cephe.js?v=c9475ca2';
 const BOYA=['#e9e0cd','#dfcba6','#ead8b0','#d2b58c','#e2c5b2','#d3d8cf','#c2d0cd','#e0b98d','#cfa583','#eee9de','#bccad6','#d8a184','#cdc4a8','#c0a88c','#e0d38f','#b9c7ae','#d9d5cc','#e6cfc4','#c98f6d','#a9bccb'].map(renk);
 const VIT={yemek:'#a3281a',kafe:'#5a3a26',market:'#17693f',giyim:'#2b2b33',eczane:'#c1121f',banka:'#174a8c',oto:'#30363c',tel:'#146a9e',ev:'#8a5312',berber:'#23272e',tur:'#0f7c8a',emlak:'#a5611a',firin:'#9a5a1e',kasap:'#b01c1c',ofis:'#5b2320',diger:'#4c5560'};
 class CY extends Yigin{constructor(){super();this.cp=new Tampon(Float32Array);this.ck=new Tampon(Float32Array)}
