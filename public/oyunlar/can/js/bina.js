@@ -1,16 +1,16 @@
 // Binalar, çatılar, dükkânlar, camiler ve şehrin eşyaları
 import * as THREE from 'three';
-import {Yigin,rng,renk,kis,tuval,doku} from './temel.js?v=d670ca54';
-import {yama,G} from './isik.js?v=d670ca54';
-import {cepheMalzeme,vitrinMalzeme,TURLER} from './cephe.js?v=d670ca54';
+import {Yigin,rng,renk,kis,tuval,doku,Tampon,KutuYigin} from './temel.js?v=20d59b30';
+import {yama,G} from './isik.js?v=20d59b30';
+import {cepheMalzeme,vitrinMalzeme,TURLER} from './cephe.js?v=20d59b30';
 const BOYA=['#e9e0cd','#dfcba6','#ead8b0','#d2b58c','#e2c5b2','#d3d8cf','#c2d0cd','#e0b98d','#cfa583','#eee9de','#bccad6','#d8a184','#cdc4a8','#c0a88c','#e0d38f','#b9c7ae','#d9d5cc','#e6cfc4','#c98f6d','#a9bccb'].map(renk);
 const VIT={yemek:'#a3281a',kafe:'#5a3a26',market:'#17693f',giyim:'#2b2b33',eczane:'#c1121f',banka:'#174a8c',oto:'#30363c',tel:'#146a9e',ev:'#8a5312',berber:'#23272e',tur:'#0f7c8a',emlak:'#a5611a',firin:'#9a5a1e',kasap:'#b01c1c',ofis:'#5b2320',diger:'#4c5560'};
-class CY extends Yigin{constructor(){super();this.cp=[];this.ck=[]}
+class CY extends Yigin{constructor(){super();this.cp=new Tampon(Float32Array);this.ck=new Tampon(Float32Array)}
   duvar(x,z,X,Z,a,c,N,u0,v0,u1,v1,col,cp,k){this.dort([x,a,z],[X,a,Z],[X,c,Z],[x,c,z],N,[[u0,v0],[u1,v0],[u1,v1],[u0,v1]],col);for(let i=0;i<4;i++){this.cp.push(...cp);this.ck.push(k)}}
-  geo(){const g=super.geo();g.setAttribute('cp',new THREE.Float32BufferAttribute(this.cp,4));g.setAttribute('ck',new THREE.Float32BufferAttribute(this.ck,1));return g}}
+  geo(){const g=super.geo();g.setAttribute('cp',this.sabit(this.cp,4));g.setAttribute('ck',this.sabit(this.ck,1));this.cp=this.ck=null;return g}}
 const say=a=>[a,a,a];
 export function binaKur(D,sahne,T,F,kalite,isiklar){
-  const C=280,par=new Map(),kat=(t,b)=>{const C2=t=='ufak'?70:t=='detay'?84:C,k=t+'|'+Math.floor(b.cx/C2)+'|'+Math.floor(b.cz/C2);let y=par.get(k);y||par.set(k,y=t=='cephe'||t=='vitrin'?new CY():new Yigin());return y};
+  const C=280,par=new Map(),kat=(t,b)=>{const C2=t=='ufak'?70:t=='detay'?84:t=='esya'?140:C,k=t+'|'+Math.floor(b.cx/C2)+'|'+Math.floor(b.cz/C2);let y=par.get(k);y||par.set(k,y=t=='cephe'||t=='vitrin'?new CY():t=='detay'||t=='ufak'||t=='esya'?new KutuYigin():new Yigin());return y};
   const kaplama=(h,a,b,c,d,n,u,col)=>h.yon(a,b,c,d,n,u,col);
   D.binalar.forEach((b,i)=>{
     const r=rng(i*7+3),p=b.p,n=p.length/2,y0=b.y,ust=y0+b.h,dip=b.lo-1.2,sd=r();
@@ -87,8 +87,9 @@ export function binaKur(D,sahne,T,F,kalite,isiklar){
     sahne.add(new THREE.Mesh(y.geo(),m))});
   const S=o=>new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85,...o});
   const mat={cephe:cepheMalzeme(F,kalite),vitrin:vitrinMalzeme(F,kalite),cerceve:S({map:F.siva,roughness:.8}),cami:S({map:T.cami}),kiremit:S({map:F.kiremit,normalMap:F.kiremitN,normalScale:new THREE.Vector2(1.2,1.2),color:'#d8c4b8'}),cati_sac:S({map:F.oluklu,normalMap:F.olukluN,roughness:.5,metalness:.2,side:THREE.DoubleSide}),dam:S({map:F.beton,color:'#b5b0a8'}),esya:S({}),detay:S({roughness:.6}),ufak:S({roughness:.6}),tente:S({roughness:.9,side:THREE.DoubleSide}),cam:S({roughness:.05,transparent:true,opacity:.42}),kursun:S({roughness:.45,metalness:.35})},uz=[];
-  const UZ={esya:650,detay:kalite?105:60,ufak:75,vitrin:700,cerceve:500,tente:500,cam:300};
-  for(const[k,y]of par){const t=k.split('|')[0],o=new THREE.Mesh(y.geo(),mat[t]);o.castShadow=!['vitrin','cam','ufak'].includes(t);o.receiveShadow=true;if(UZ[t]){o.userData.uz=UZ[t];uz.push(o)}sahne.add(o)}
+  const UZ={esya:kalite?650:420,detay:kalite?105:60,ufak:75,vitrin:700,cerceve:500,tente:500,cam:300};
+  for(const k in mat)mat[k].name=k;
+  for(const[k,y]of par){const t=k.split('|')[0];for(const o of y.aglar?y.aglar(mat[t]):[new THREE.Mesh(y.geo(),mat[t])]){o.castShadow=!['vitrin','cam','ufak'].includes(t);o.receiveShadow=true;if(UZ[t]){o.userData.uz=UZ[t];uz.push(o)}sahne.add(o)}}
   return{isikli,uz}}
 const t2=i=>[[.60,.07,.06],[.80,.80,.78],[.10,.26,.18],[.42,.26,.14]][i%4];
 function sacak(E,e,o,y,w){const X=e.x+e.dx*o+e.N[0]*.5,Z=e.z+e.dz*o+e.N[2]*.5;E.kutu(X,y,Z,e.dx,e.dz,w,.13,1,[.70,.68,.64])}

@@ -1,7 +1,7 @@
 // Arazi, yollar, çay, ağaçlar, gökyüzü ve "şurada zemin kaç metre" gibi sorular
 import * as THREE from 'three';
-import {Yigin,rng,kis,ara,renk,tuval,doku} from './temel.js?v=d670ca54';
-import {G,yama} from './isik.js?v=d670ca54';
+import {Yigin,rng,kis,ara,renk,tuval,doku} from './temel.js?v=20d59b30';
+import {G,yama} from './isik.js?v=20d59b30';
 
 // haritadaki dükkân adlarını düzeltir, dükkân olmayanları eler, resmi daireleri mağazadan ayırır
 const isim=a=>{a=a.normalize('NFC').replace(/i\u0307/g,'i').replace(/\s+/g,' ').trim().replace(/[a-zçğıöşü][A-ZÇĞİÖŞÜ]{2,}|[A-ZÇĞİÖŞÜ]{2,}[a-zçğıöşü]/.test(a)?/[^\s-]+/g:/(?!)/,w=>w[0]+w.slice(1).toLocaleLowerCase('tr'));for(const[x,y]of[[/\bCan(?= )/g,'Çan'],['Muftulugu','Müftülüğü'],['Askerlik Subesi Baskanlıgı','Askerlik Şubesi'],['Surucu Kursu','Sürücü Kursu'],[/T K I Çan Linyit.*/,'TKİ Çan Linyit İşletmesi'],[/TKI CLI.*/,'TKİ Çan Linyitleri'],['Ulku Ocakları','Ülkü Ocakları'],['UEDAS','UEDAŞ'],['Maatba','Matbaa'],[/^(Spotçu ikinci el).*/i,'Spotçu İkinci El Eşya'],['Hexxgymofficial','Hexx Gym'],['Çan Ptt','PTT Çan']])a=a.replace(x,y);return a};
@@ -11,7 +11,7 @@ const tur=(a,k)=>{if(k!='diger')return k;const q=a.normalize('NFC').toLocaleLowe
   if(/kırtasiye|kirtasiye|kitap|ticaret|tica|spotçu|karınca|karinca|müzik|music|kuş|çanta|korse|ahşap|mermer|metal|dekorasyon|tarım|çelik|flower|enerji|balbadem|kalem$/.test(q)&&!/kurs/.test(q))return k;return'ofis'};
 export async function yukle(ilerle){
   const ad=['arazi','yollar','binalar','dukkanlar','zemin','agaclar','sokak','yuzey'],o={};let n=0;
-  await Promise.all(ad.map(async a=>{const r=await fetch(`data/${a}.json?v=d670ca54`);if(!r.ok)throw Error(a+' dosyası gelmedi ('+r.status+')');o[a]=await r.json();ilerle(++n/(ad.length+1))}).concat(fetch('data/insan.json?v=d670ca54').then(async r=>{if(!r.ok)throw Error('insan dosyası gelmedi ('+r.status+')');o.insan=Uint8Array.from(atob((await r.json()).b),c=>c.charCodeAt(0)).buffer;ilerle(++n/(ad.length+1))})));
+  await Promise.all(ad.map(async a=>{const r=await fetch(`data/${a}.json?v=20d59b30`);if(!r.ok)throw Error(a+' dosyası gelmedi ('+r.status+')');o[a]=await r.json();ilerle(++n/(ad.length+1))}).concat(fetch('data/insan.json?v=20d59b30').then(async r=>{if(!r.ok)throw Error('insan dosyası gelmedi ('+r.status+')');o.insan=Uint8Array.from(atob((await r.json()).b),c=>c.charCodeAt(0)).buffer;ilerle(++n/(ad.length+1))})));
   return o}
 async function sis(b64){return new Response(new Blob([Uint8Array.from(atob(b64),c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()}
 async function ac(b64){
@@ -103,8 +103,13 @@ export function araziKur(D,sahne,F){
       if(e>.7)v=[.12,.12,.1,.66*kis(e/2,.5,1)+.0];if(e>.7){const s=v[0]+v[1]+v[2]+v[3];v=v.map(q=>q/s)}
       v=[v[0]*(1-eg),v[1]*(1-eg*.7),v[2]+eg*.7,v[3]+eg*.1];q.set(v,k*4);c.set(r,k*3);
       if(i<w-1&&j<d-1)ix.push(k,k+w,k+1,k+1,k+w,k+w+1)}
-    const g=new THREE.BufferGeometry();for(const[k,a,s]of[['position',p,3],['normal',n,3],['uv',u,2],['color',c,3],['pay',q,4]])g.setAttribute(k,new THREE.BufferAttribute(a,s));g.setIndex(ix);
-    const o=new THREE.Mesh(g,m);o.receiveShadow=true;sahne.add(o)}
+    const g=new THREE.BufferGeometry();for(const[k,a,s]of[['position',p,3],['normal',n,3],['uv',u,2],['color',c,3],['pay',q,4]])g.setAttribute(k,new THREE.BufferAttribute(a,s));
+    // uzak parçalar için seyrek üçgenler; parçanın kenarı hep tam kalır ki aralık açılmasın
+    const kad=[[0,ix.length]];for(const s of[2,4]){const b0=ix.length;for(let j=0;j<d-1;j+=s)for(let i=0;i<w-1;i+=s){const a=Math.min(i+s,w-1),b=Math.min(j+s,d-1),o=(i+a>>1)+(j+b>>1)*w,l=[];
+        if(a-i<2||b-j<2){for(let y=j;y<b;y++)for(let x=i;x<a;x++){const k=y*w+x;ix.push(k,k+w,k+1,k+1,k+w,k+w+1)}continue}
+        for(let y=j;y<b;y+=i?b-j:1)l.push(y*w+i);for(let x=i;x<a;x+=b<d-1?a-i:1)l.push(b*w+x);for(let y=b;y>j;y-=a<w-1?b-j:1)l.push(y*w+a);for(let x=a;x>i;x-=j?a-i:1)l.push(j*w+x);
+        for(let k=0;k<l.length;k++)ix.push(o,l[k],l[(k+1)%l.length])}kad.push([b0,ix.length-b0])}
+    g.setIndex(ix);g.setDrawRange(...kad[0]);const o=new THREE.Mesh(g,m),K=D.araziP||(D.araziP=[]);o.receiveShadow=true;o.userData.kad=kad;o.userData.kutu=[D.minX+I*h,D.minZ+J*h,D.minX+(I+w-1)*h,D.minZ+(J+d-1)*h];K.push(o);sahne.add(o)}
 }
 
 const BUYUK=new Set(['trunk','primary','secondary','tertiary','unclassified']);
@@ -157,6 +162,7 @@ export function yolKur(D,sahne,T,F){
       if(i%9==4&&oy>2)h.kutu(mx,D.arazi(mx,mz)-1,mz,-dz,dx,w*2+kw,oy+.2,1,[.75,.74,.7])}}
   for(const[t,,q]of D.zemin){const k={0:.06,1:.03,2:.03,3:.045,4:.02,5:.05,6:.07}[t],u={0:2.4,1:1.7,2:1.7,3:3,4:2.6,5:4.2,6:2.4}[t];for(let i=0;i<q.length;i+=6){const x=q[i]/10,z=q[i+1]/10,h=kat('z'+t,x,z);const s=[];for(let j=0;j<6;j+=2){const X=q[i+j]/10,Z=q[i+j+1]/10;s.push(h.v(X,D.arazi(X,Z)+k,Z,...nrm(X,Z),X/u,Z/u))}
     const a=(q[i+2]-q[i])*(q[i+5]-q[i+1])-(q[i+3]-q[i+1])*(q[i+4]-q[i]);a>0?h.i.push(s[0],s[2],s[1]):h.i.push(...s)}}
+  for(const k in mat)mat[k].name=k;
   for(const[k,y]of par){const t=k.split('|')[0],o=new THREE.Mesh(y.geo(),mat[t]);o.receiveShadow=true;o.renderOrder={cizgi:3,kapak:3,z6:2}[t]||1;if(t=='beton'||t=='demir')o.castShadow=true;const uz={beton:420,demir:700,cizgi:700,kapak:200}[t];if(uz){o.geometry.computeBoundingSphere();o.userData.uz=uz;(D.yolUz||(D.yolUz=[])).push(o)}sahne.add(o)}
   return suKur(D,sahne,T)}
 

@@ -1,6 +1,6 @@
 // Araç modelleri, sürüş ve trafik
 import * as THREE from 'three';
-import {Yigin,rng,kis,ara,renk,aciFark} from './temel.js?v=d670ca54';
+import {Yigin,rng,kis,ara,renk,aciFark} from './temel.js?v=20d59b30';
 const M4=()=>new THREE.Matrix4(),TR=(x,y,z)=>M4().makeTranslation(x,y,z);
 function profil(nokta,en,bev=.05,f){const s=new THREE.Shape();nokta.forEach((p,i)=>i?s.lineTo(...p):s.moveTo(...p));const g=new THREE.ExtrudeGeometry(s,{depth:en-bev*2,bevelEnabled:true,bevelSize:bev,bevelThickness:bev,bevelSegments:2,curveSegments:8});g.translate(0,0,-(en-bev*2)/2);g.rotateY(-Math.PI/2);if(f){const p=g.attributes.position,n=g.attributes.normal;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),e=(f(y+.02,z)-f(y-.02,z))/.04;if(Math.abs(n.getX(i))>.3){const a=n.getX(i),b=n.getY(i)-kis(x*a*e*.5,-.5,.5),c=n.getZ(i),l=Math.hypot(a,b,c)||1;n.setXYZ(i,a/l,b/l,c/l)}p.setX(i,x*f(y,z))}}return g}
 const SOF=(x,y,z,o)=>({x,y,z,...o});
@@ -86,6 +86,8 @@ export class Araclar{
     this.tk=kur(teker(1,.62),tm,EN*8);this.far=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:Dk.isik,color:'#fff',side:THREE.DoubleSide,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}),EN*4);this.far.frustumCulled=false;this.far.setColorAt(0,this.K);sahne.add(this.far);
     this.duran=[];const p=D.park,r=rng(31);for(let i=0;i<p.length;i+=3){const q=r(),tur=q<.36?'sedan':q<.86?'hatch':q<.905?'dolmus':q<.93?'spor':q<.97?'motor':'traktor';this.duran.push(this.yap(tur,p[i],p[i+1],p[i+2]+(r()<.12?Math.PI:0),r))}
     for(const[x,z,y]of[[-1335,-40,2.2],[-1350,20,1.2],[-1600,-60,-1.5],[-1690,40,.4],[-1790,-90,2.6],[-1850,10,-.6]])this.duran.push(this.yap('kamyon',x,z,y,()=>0));for(const[x,z,y]of D.otobus||[])this.duran.push(this.yap('otobus',x,z,y,r));this.duran.forEach(a=>this.otur(a));this.tamir=(D.tamir||[]).map(([x,z,y,t,o])=>{const a=this.yap(t,x,z,y,r);this.otur(a);a.y=o.y;if(o.renk)a.renk=o.renk;a.sabit=1;return a});this.trafik=[];this.n=kalite?64:30;for(const y of D.yollar){y.ic=false;for(let q=0;q<=y.boy&&!y.ic;q+=2.5){const[x,z]=D.yolda(y,q);y.ic=D.yakinBina(x,z).some(b=>D.icinde(b,x,z))}}this.yollar=D.yollar.filter(y=>!y.ic&&!['track','steps','pedestrian'].includes(y.sinif)&&y.boy>8);this.r=Math.random}
+  // trafikten bağımsız sürülen araçlar: polisler ve yarış rakipleri
+  get ek(){return(this.ekler||[]).flat()}
   yap(tur,x,z,yon,r=Math.random){const T=TUR[tur];return{tur,T,x,z,yon,y:this.D.yer(x,z),v:0,yan:0,dir:0,egim:0,yat:0,don:0,renk:T.renk[r()*T.renk.length|0],isik:false,fren:false}}
   // oyuncunun sürdüğü araç
   sur(a,g,dt,cb){const T=a.T,D=this.D,q=D.yol(a.x,a.z),yolda=q&&q.d<1.5,sinir=T.hiz*(yolda?1:.55)*(a.itki?1.3:1),v=a.v;let iv=0;a.fren=false;

@@ -1,10 +1,10 @@
 // Aranma ve polis: yayaya çarpma, sert kaza ve kırmızı ışık; polis aracı yol ağından kovalar, yakalarsa ceza keser
 import * as THREE from 'three';
-import {kis,aciFark} from './temel.js?v=d670ca54';
-import {enYakin,rota} from './is.js?v=d670ca54';
+import {kis,aciFark} from './temel.js?v=20d59b30';
+import {enYakin,rota} from './is.js?v=20d59b30';
 const lira=v=>v.toLocaleString('tr')+' ₺';
 export class Polis{
-  constructor(D,sahne,o){Object.assign(this,o);this.D=D;this.l=this.arac.ek=[];this.puan=0;this.yak=0;this.kac=0;this.sn=0;this.ceza=0;
+  constructor(D,sahne,o){Object.assign(this,o);this.D=D;this.l=[];(this.arac.ekler||(this.arac.ekler=[])).push(this.l);this.puan=0;this.yak=0;this.kac=0;this.sn=0;this.ceza=0;
     const g=new THREE.BoxGeometry(.46,.13,.24);this.isik=Array.from({length:8},(_,i)=>{const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:'#000',toneMapped:false}));m.visible=false;m.userData.r=i&1;sahne.add(m);return m});this.pl=new THREE.PointLight('#3b6bff',0,22,1.4);sahne.add(this.pl)}
   get yildiz(){return this.puan<1?0:Math.min(3,Math.floor(this.puan))}
   kes(n){const k=Math.min(n,this.isler.para);this.isler.para-=k;this.depo.koy('para',this.isler.para);return k}

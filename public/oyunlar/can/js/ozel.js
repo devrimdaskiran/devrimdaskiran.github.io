@@ -1,8 +1,8 @@
 // Çan'ın bilinen yerleri: MYO (içine girilir), hastane, kaymakamlık, belediye, stadyum, yaya köprüsü, üst geçit, Menderes Parkı.
 // Biçim ve renkler gerçek fotoğraflara bakılarak elle kuruldu; iç mekânlar tahmindir.
 import * as THREE from 'three';
-import {Yigin,renk,rng,kis,tuval,doku} from './temel.js?v=d670ca54';
-import {sehirHazirla,isikKur,kyk,sanayi,sinir} from './sehir.js?v=d670ca54';
+import {Yigin,renk,rng,kis,tuval,doku} from './temel.js?v=20d59b30';
+import {sehirHazirla,isikKur,kyk,sanayi,sinir} from './sehir.js?v=20d59b30';
 const M4=(x,y,z)=>new THREE.Matrix4().makeTranslation(x,y,z),PI=Math.PI,R2=(r,a)=>[Math.cos(a)*r,Math.sin(a)*r];
 const YF='"Barlow Condensed",sans-serif';
 
@@ -81,14 +81,14 @@ const bayrakCiz=(g,x,y,w,h)=>{g.fillStyle='#e30a17';g.fillRect(x,y,w,h);const r=
 const logo=(g,x,y,r)=>{g.fillStyle='#fff';g.beginPath();g.arc(x,y,r,0,7);g.fill();g.strokeStyle='#173f8a';g.lineWidth=r*.12;g.beginPath();g.arc(x,y,r*.9,0,7);g.stroke();g.fillStyle='#173f8a';g.textAlign='center';g.textBaseline='middle';g.font=`700 ${r*.62}px ${YF}`;g.fillText('ÇOMÜ',x,y-r*.12);g.font=`600 ${r*.36}px ${YF}`;g.fillText('1992',x,y+r*.42)};
 
 export function ozelKur(D,sahne,T,F,kalite,isiklar){
-  const par=new Map(),W={D,sahne,uz:[],isikli:[],yig(m,x,z){const k=m+'|'+Math.floor(x/400)+'|'+Math.floor(z/400);let y=par.get(k);y||par.set(k,y=new Yigin());return y}},X=dokular_(),S=o=>new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85,...o});
+  const par=new Map(),W={D,sahne,uz:[],isikli:[],yig(m,x,z){const c=m=='esya'||m=='kitap'?80:400,k=m+'|'+Math.floor(x/c)+'|'+Math.floor(z/c);let y=par.get(k);y||par.set(k,y=new Yigin());return y}},X=dokular_(),S=o=>new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85,...o});
   const isil=(m,k)=>{const e=m.onBeforeCompile;m.onBeforeCompile=function(s,r){e?.call(this,s,r);s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*'+k+';')};const c=m.customProgramCacheKey?.();m.customProgramCacheKey=()=>'isil'+k+(c||'');return m};
   const dt={map:F.beton,roughness:.92,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-6},mat={duz:S({}),metal:S({roughness:.4,metalness:.35}),ic:isil(S({roughness:.9}),'.30'),esya:isil(S({roughness:.7}),'.22'),karo:isil(S({map:X.karo,roughness:.35}),'.26'),ahsap:isil(S({map:X.parke,roughness:.5}),'.26'),kitap:isil(S({map:X.kitap}),'.3'),siding:S({map:X.siding}),tas:S({map:X.tas}),beyaz:S({map:X.beyaz,roughness:.6}),tugla:S({map:X.tugla}),turuncu:S({map:X.turuncu,roughness:.55}),siva:S({map:F.siva}),sac:S({map:F.oluklu,normalMap:F.olukluN,roughness:.45,metalness:.25}),pen:S({map:X.pen,emissiveMap:X.pen,emissive:'#ffd9a0',emissiveIntensity:0,roughness:.12,metalness:.1}),cam:S({roughness:.05,transparent:true,opacity:.30,depthWrite:false}),
     plaka:S({...dt,map:F.plaka_gri,normalMap:F.plaka_griN}),kirmizi:S({...dt,map:F.plaka_kirmizi,normalMap:F.plaka_kirmiziN}),cim:S({...dt,map:F.cim,polygonOffsetFactor:-4,polygonOffsetUnits:-8}),asfalt:S({...dt,map:F.asfalt,normalMap:F.asfaltN}),boya:S({roughness:.8,polygonOffset:true,polygonOffsetFactor:-8,polygonOffsetUnits:-16}),pist:S({...dt,map:X.serit}),brezent:S({roughness:.9,side:THREE.DoubleSide})};
   W.isikli.push([mat.pen,.38]);const O={W,D,isiklar,F,T,kalite};
   myo(O);hastane(O);konak(O);belediye(O);stadyum(O);gecit(O);menderes(O);kyk(O);sanayi(O);sinir(O);isikKur(O);
   const UZ={esya:190,kitap:150,ic:420,cam:240,karo:200,ahsap:200,metal:520,boya:420,brezent:420};
-  for(const[k,y]of par){const t=k.split('|')[0];if(!y.say)continue;const o=new THREE.Mesh(y.geo(),mat[t]);o.castShadow=!['cam','pen','boya','plaka','kirmizi','cim','asfalt','pist','karo','ahsap','kitap'].includes(t);o.receiveShadow=true;if(['plaka','kirmizi','asfalt','pist'].includes(t))o.renderOrder=1;if(t=='cim')o.renderOrder=2;if(t=='boya')o.renderOrder=3;if(UZ[t]){o.userData.uz=UZ[t];W.uz.push(o)}sahne.add(o)}
+  for(const[k,y]of par){const t=k.split('|')[0];if(!y.say)continue;const o=new THREE.Mesh(y.geo(),mat[t]);o.material.name='ozel '+t;o.castShadow=!['cam','pen','boya','plaka','kirmizi','cim','asfalt','pist','karo','ahsap','kitap'].includes(t);o.receiveShadow=true;if(['plaka','kirmizi','asfalt','pist'].includes(t))o.renderOrder=1;if(t=='cim')o.renderOrder=2;if(t=='boya')o.renderOrder=3;if(UZ[t]){o.userData.uz=UZ[t];W.uz.push(o)}sahne.add(o)}
   return{isikli:W.isikli,uz:W.uz}}
 
 // ---- ortak eşyalar

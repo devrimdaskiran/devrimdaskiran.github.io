@@ -1,6 +1,6 @@
 // Yakup'un işleri: yaya ya da motorla kurye, arabayla taksi. Yol tarifi haritadaki yol ağından bulunur.
 import * as THREE from 'three';
-import {kis} from './temel.js?v=d670ca54';
+import {kis} from './temel.js?v=20d59b30';
 const GIT=new Set(['steps','track']);
 export function enYakin(D,x,z){let e=null,d=1e9;for(const y of D.yollar){if(y.ic||GIT.has(y.sinif))continue;const p=y.p;for(let k=0;k<p.length/2-1;k++){const x0=p[k*2],z0=p[k*2+1],dx=p[k*2+2]-x0,dz=p[k*2+3]-z0;if(Math.abs(x0-x)>d+Math.abs(dx)||Math.abs(z0-z)>d+Math.abs(dz))continue;const t=kis(((x-x0)*dx+(z-z0)*dz)/(dx*dx+dz*dz||1),0,1),m=Math.hypot(x0+dx*t-x,z0+dz*t-z);if(m<d){d=m;e={y,s:y.s[k]+(y.s[k+1]-y.s[k])*t}}}}return e}
 const parca=(y,a,b)=>{const l=[],n=y.s.length,g=a<=b,K=[...Array(n).keys()].filter(k=>y.s[k]>Math.min(a,b)&&y.s[k]<Math.max(a,b));if(!g)K.reverse();return K.map(k=>[y.p[k*2],y.p[k*2+1]])};

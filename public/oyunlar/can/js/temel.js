@@ -5,9 +5,19 @@ export function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15
 export const aciFark=(a,b)=>{let d=(a-b)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;return d};
 export const sade=s=>s.toLocaleLowerCase('tr').replace(/[çğıöşüâîû]/g,c=>({ç:'c',ğ:'g',ı:'i',ö:'o',ş:'s',ü:'u',â:'a',î:'i',û:'u'})[c]);
 
+// Büyüyen tipli dizi: düz sayı dizisinin sekizde biri ile yarısı kadar yer tutar
+export class Tampon{
+  constructor(T,k=1){this.a=new T(96);this.k=k;this.length=0}
+  push(){const n=arguments.length,l=this.length,k=this.k;if(l+n>this.a.length){const b=new this.a.constructor(Math.ceil((l+n)*1.6));b.set(this.a);this.a=b}const a=this.a;for(let i=0;i<n;i++)a[l+i]=arguments[i]*k;return this.length=l+n}
+  slice(s,e){const q=[];for(let i=s;i<Math.min(e,this.length);i++)q.push(this.a[i]/this.k);return q}
+  get dolu(){return this.a.slice(0,this.length)}}
+// ekran kartına yüklenen sabit geometrinin işlemci tarafındaki kopyası bırakılır
+function birak(){this.array=null}
+// üçlüleri dörder baytlık hizada saklar
+const uclu=(t,T)=>{const n=t.length/3,d=new T(n*4),a=t.a;for(let i=0,j=0,k=0;i<n;i++,j+=4,k+=3){d[j]=a[k];d[j+1]=a[k+1];d[j+2]=a[k+2]}const b=new THREE.InterleavedBuffer(d,4);b.onUpload(birak);return new THREE.InterleavedBufferAttribute(b,3,0,true)};
 // Üçgenleri tek bir BufferGeometry'de toplar
 export class Yigin{
-  constructor(){this.p=[];this.n=[];this.u=[];this.c=[];this.i=[]}
+  constructor(){this.p=new Tampon(Float32Array);this.n=new Tampon(Int8Array,127);this.u=new Tampon(Float32Array);this.c=new Tampon(Uint8ClampedArray,255);this.i=new Tampon(Uint32Array)}
   get say(){return this.p.length/3}
   v(x,y,z,nx,ny,nz,u,w,r=1,g=1,b=1){this.p.push(x,y,z);this.n.push(nx,ny,nz);this.u.push(u,w);this.c.push(r,g,b);return this.p.length/3-1}
   dort(a,b,c,d,n,uv,col=[1,1,1]){ // a,b,c,d saat yönünün tersine
@@ -31,9 +41,17 @@ export class Yigin{
     for(let k=0;k<p.count;k++){a.fromBufferAttribute(p,k);if(m)a.applyMatrix4(m);this.p.push(a.x,a.y,a.z);a.fromBufferAttribute(n,k);if(m)a.applyMatrix3(nm).normalize();this.n.push(a.x,a.y,a.z);
       this.u.push(u?u.getX(k):0,u?u.getY(k):0);col?this.c.push(...col):c?this.c.push(c.getX(k),c.getY(k),c.getZ(k)):this.c.push(1,1,1)}
     if(g.index)for(const k of g.index.array)this.i.push(s+k);else for(let k=0;k<p.count;k++)this.i.push(s+k);return this}
-  geo(){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(this.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(this.n,3));
-    g.setAttribute('uv',new THREE.Float32BufferAttribute(this.u,2));g.setAttribute('color',new THREE.Float32BufferAttribute(this.c,3));
-    g.setIndex(this.say>65535?new THREE.Uint32BufferAttribute(this.i,1):new THREE.Uint16BufferAttribute(this.i,1));g.computeBoundingSphere();return g}
+  sabit(t,n){return new THREE.BufferAttribute(t.dolu,n).onUpload(birak)}
+  // pozisyon 12, normal 4, doku 8, renk 4 bayt; biriktirici bir kez kullanılır
+  geo(){const g=new THREE.BufferGeometry(),b=this.say>65535;g.setAttribute('position',this.sabit(this.p,3));g.setAttribute('normal',uclu(this.n,Int8Array));g.setAttribute('uv',this.sabit(this.u,2));g.setAttribute('color',uclu(this.c,Uint8Array));
+    g.setIndex(new THREE.BufferAttribute(b?this.i.dolu:Uint16Array.from(this.i.a.subarray(0,this.i.length)),1).onUpload(birak));g.computeBoundingSphere();this.p=this.n=this.u=this.c=this.i=null;return g}
+}
+// Kutuları tek tek köşe yerine örnek olarak saklar (bir kutu 540 yerine 76 bayt); yalnız dokusuz malzemeler için
+let birim=null;const birimKutu=()=>{if(!birim){const y=new Yigin();y.kutu(0,0,0,1,0,1,1,1,[1,1,1]);birim=y.geo();for(const k in birim.attributes)(birim.attributes[k].data||birim.attributes[k]).onUpload(()=>{});birim.index.onUpload(()=>{})}return birim};
+export class KutuYigin extends Yigin{
+  constructor(){super();this.k=new Tampon(Float32Array);this.kr=new Tampon(Float32Array)}
+  kutu(cx,y0,cz,dx,dz,L,h,W,col,uv){if(uv)return super.kutu(cx,y0,cz,dx,dz,L,h,W,col,uv);this.k.push(dx*L,0,dz*L,0,0,h,0,0,-dz*W,0,dx*W,0,cx,y0,cz,1);this.kr.push(col[0],col[1],col[2])}
+  aglar(m){const l=[],n=this.k.length/16;if(n){const q=new THREE.InstancedMesh(birimKutu(),m,0);q.instanceMatrix=new THREE.InstancedBufferAttribute(this.k.dolu,16);q.instanceColor=new THREE.InstancedBufferAttribute(this.kr.dolu,3);q.count=n;q.computeBoundingSphere();l.push(q)}this.k=this.kr=null;if(this.say)l.push(new THREE.Mesh(this.geo(),m));return l}
 }
 export const renk=h=>{const c=new THREE.Color(h);return[c.r,c.g,c.b]};
 
