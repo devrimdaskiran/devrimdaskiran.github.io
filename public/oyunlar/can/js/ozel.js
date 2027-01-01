@@ -1,8 +1,8 @@
 // Çan'ın bilinen yerleri: MYO (içine girilir), hastane, kaymakamlık, belediye, stadyum, yaya köprüsü, üst geçit, Menderes Parkı.
 // Biçim ve renkler gerçek fotoğraflara bakılarak elle kuruldu; iç mekânlar tahmindir.
 import * as THREE from 'three';
-import {Yigin,renk,rng,kis,tuval,doku} from './temel.js?v=d9a60b40';
-import {sehirHazirla,isikKur,kyk,sanayi,sinir} from './sehir.js?v=d9a60b40';
+import {Yigin,renk,rng,kis,tuval,doku} from './temel.js?v=90a946a3';
+import {sehirHazirla,isikKur,kyk,sanayi,sinir} from './sehir.js?v=90a946a3';
 const M4=(x,y,z)=>new THREE.Matrix4().makeTranslation(x,y,z),PI=Math.PI,R2=(r,a)=>[Math.cos(a)*r,Math.sin(a)*r];
 const YF='"Barlow Condensed",sans-serif';
 

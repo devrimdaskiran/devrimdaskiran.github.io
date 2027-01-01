@@ -1,6 +1,6 @@
 // Yakup'un işleri: yaya ya da motorla kurye, arabayla taksi. Yol tarifi haritadaki yol ağından bulunur.
 import * as THREE from 'three';
-import {kis} from './temel.js?v=d9a60b40';
+import {kis} from './temel.js?v=90a946a3';
 const GIT=new Set(['steps','track']);
 export function enYakin(D,x,z){let e=null,d=1e9;for(const y of D.yollar){if(y.ic||GIT.has(y.sinif))continue;const p=y.p;for(let k=0;k<p.length/2-1;k++){const x0=p[k*2],z0=p[k*2+1],dx=p[k*2+2]-x0,dz=p[k*2+3]-z0;if(Math.abs(x0-x)>d+Math.abs(dx)||Math.abs(z0-z)>d+Math.abs(dz))continue;const t=kis(((x-x0)*dx+(z-z0)*dz)/(dx*dx+dz*dz||1),0,1),m=Math.hypot(x0+dx*t-x,z0+dz*t-z);if(m<d){d=m;e={y,s:y.s[k]+(y.s[k+1]-y.s[k])*t}}}}return e}
 const parca=(y,a,b)=>{const l=[],n=y.s.length,g=a<=b,K=[...Array(n).keys()].filter(k=>y.s[k]>Math.min(a,b)&&y.s[k]<Math.max(a,b));if(!g)K.reverse();return K.map(k=>[y.p[k*2],y.p[k*2+1]])};
@@ -38,7 +38,7 @@ export class Isler{
     const dur=O.v<1.3,ya=i.tur=='yetis'?9:i.tur=='taksi'?6.5:O.binek?5:3;if(m>ya||!dur&&i.tur=='taksi'||O.binek&&!dur&&i.tur!='yetis')return;
     if(i.tur=='taksi'&&!(O.binek&&TAKSI.has(O.binek.tur))){if(!i.uy){i.uy=1;this.ipucu('Yolcu araba bekliyor')}return}
     if(i.e=='al'){if(i.yolcu){this.insan.l=this.insan.l.filter(q=>q!==i.yolcu);i.yolcu=null;this.ses.kapi()}this.ses.bip(520,780,.16,.09);this.koy('ver',{x:i.tur=='taksi'||O.binek?i.v.x:i.v.kx,z:i.tur=='taksi'||O.binek?i.v.z:i.v.kz,ad:i.tur=='taksi'?(i.v.ad||'Yolcunun evi'):'Teslimat'+(i.v.ad?', '+i.v.ad:'')});this.ipucu((i.tur=='taksi'?'Yolcu bindi, ':i.mal+' sende, ')+Math.ceil(i.t)+' saniyen var',4);return}
-    const hiz=i.t/i.sure,ek=hiz>.35?Math.round(i.ucret*.3):0,k=i.ucret+ek;this.para+=k;this.depo.koy('para',this.para);for(const[j,f]of[660,880,1320].entries())this.ses.bip(f,f,.16,.08,'sine',j*.1);if(i.tur=='taksi')this.ses.kapi();
+    const hiz=i.t/i.sure,ek=hiz>.35?Math.round(i.ucret*.3):0,k=i.ucret+ek;this.para+=k;this.depo.koy('para',this.para);this.bitti?.();for(const[j,f]of[660,880,1320].entries())this.ses.bip(f,f,.16,.08,'sine',j*.1);if(i.tur=='taksi')this.ses.kapi();
     if(i.tur=='yetis'){this.bitir();if(O.binek)this.yetis(O,i.yer);this.ipucu(`+${lira(k)}, yetiştin!${this.i?' Sıradaki: '+this.i.yer:''}`,5);return}
     this.ipucu(`+${lira(k)}${ek?' (hız bahşişiyle)':''}. ${SOZ[Math.random()*SOZ.length|0]} Yeni iş için ${this.dokunmatik?'İş':'G'}`,6);this.bitir()}
   yazi(){const i=this.i;return{para:lira(this.para),is:!i?'':i.e=='al'?(i.tur=='taksi'?'Yolcuyu al':i.mal+' al'):`${i.tur=='yetis'?'Yetiş':i.tur=='taksi'?'Yolcuyu bırak':i.mal+' götür'}  ${Math.floor(i.t/60)}:${String(Math.floor(i.t%60)).padStart(2,'0')}`,az:!!i&&i.e=='ver'&&i.t<15}}

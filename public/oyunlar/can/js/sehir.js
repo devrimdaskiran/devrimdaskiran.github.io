@@ -1,7 +1,7 @@
 // Trafik ışıkları ve kavşak kuralları, KYK yurdu, sanayi sitesi, şehrin sınırı ve stadyumdaki maç
 import * as THREE from 'three';
-import {Yigin,renk,rng,kis,tuval,doku,aciFark} from './temel.js?v=d9a60b40';
-import {Cer,PEN,bayrakDirek,bank,cit,saksiAgac,sandalye,masa} from './ozel.js?v=d9a60b40';
+import {Yigin,renk,rng,kis,tuval,doku,aciFark} from './temel.js?v=90a946a3';
+import {Cer,PEN,bayrakDirek,bank,cit,saksiAgac,sandalye,masa} from './ozel.js?v=90a946a3';
 const PI=Math.PI,KO=[.06,.065,.07],YF='"Barlow Condensed",sans-serif';
 
 // ---------------------------------------------------------------- kavşaklar
