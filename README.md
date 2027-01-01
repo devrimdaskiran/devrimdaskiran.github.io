@@ -199,6 +199,15 @@ Paylaşım görseli (LinkedIn, WhatsApp): `public/images/og/<slug>.jpg`, 1200×6
 ## Oynanabilir sahneler
 
 Ana sayfadaki her proje, `profile.js` içindeki `world` alanıyla kendi rengini, cümlesini ve sahnesini alır.
-Sahneler `src/assets/js/toys.js` dosyasında: `lidar` (açılış), `dog`, `bins`, `sera`, `dert`, `gunes`, `damla`.
+Sahneler `src/assets/js/toys.js` dosyasında: `lidar` (açılış), `dog`, `bins`, `sera`, `dert`, `gunes`, `damla`, `lumivane`.
 Yeni projede sahne yoksa `layout: "photo"` yaz; proje kendi fotoğrafıyla görünür. Bölüm sırası `scripts/build.mjs` → `BAND_ORDER`.
 Eğitim, yetenek ve sertifikalar `/belgeler/` sayfasındadır.
+
+## Yakında Play Store'da
+
+Ana sayfadaki liste `profile.js` → `apps` alanından gelir. Uygulama yayınlanınca `play` alanına mağaza adresini yaz; "Play Store'dan indir" düğmesi kendiliğinden çıkar.
+
+## Ziyaret sayacı ve haftalık rapor
+
+`profile.js` → `site.goatcounter` alanına GoatCounter kodunu yaz (boşken sayaç kapalıdır). Sayfa görüntülemeleri ve oynanan sahneler sayılır (`oynandi-lumivane`, `oynandi-damla` gibi olaylar). Çerez kullanılmaz.
+Haftalık e-posta: GoatCounter → ayarlar → Email reports → Weekly.

@@ -94,6 +94,16 @@
       if (ptr.inside && toy.click) toy.click(ptr.x, ptr.y);
       env.wake();
     });
+    // Oynandı bilgisi: ziyaretçi sahneye ilk dokunduğunda bir kez sayılır (kişisel veri yok)
+    let played = false;
+    const count = (e) => {
+      if (played || e.target.closest("a")) return;
+      played = true;
+      const name = { lidar: "Açılış LiDAR", bins: "Çöp konteyneri", dog: "Robotik köpek", sera: "Akıllı sera", dert: "DERT", gunes: "Güneş paneli", damla: "Damla Damla", lumivane: "Lumivane" }[root.dataset.toy] || root.dataset.toy;
+      window.goatcounter?.count?.({ path: "oynandi-" + root.dataset.toy, title: "Oynandı: " + name, event: true });
+    };
+    root.addEventListener("click", count);
+    root.addEventListener("input", count);
     if (env.ui) env.ui.addEventListener("input", env.wake);
     if (env.ui) env.ui.addEventListener("click", env.wake);
 
@@ -670,7 +680,121 @@
     };
   }
 
-  const TOYS = { lidar, bins, dog, sera, dert, gunes, damla };
+  // ------------------------------------------------------------------
+  // 8) Lumivane: ışık ipinin üzerinde süzülen yelken
+  // ------------------------------------------------------------------
+  function lumivane(env) {
+    const SHIP = 3.6, CAM = 1.5, LEAN = 1.35, EVERY = 52, GAP = 6.5, FAR = 62;
+    let s = 0, u = 0, aim = 0, tilt = 0, air = 0, fall = 0, score = 0, best = 0, idle = 99, flash = 0, got = new Set(), bits = [], roll = 0, sensor = -1e9;
+    // İpin sağa sola kıvrımı ve yüksekliği
+    const bend = (z) => Math.sin(z * 0.045) * 2.6 + Math.sin(z * 0.019 + 1) * 4.2;
+    const rise = (z) => Math.sin(z * 0.03 + 2) * 0.7;
+    const inGap = (z) => z > 20 && z % EVERY > EVERY - GAP;
+    const gemAt = (i) => ({ z: i * 4 + 8, u: Math.sin(i * 1.13) * 0.62 });
+    const hop = () => { idle = 0; if (!air && !fall) { air = 0.0001; } };
+    const fly = button("İpi bırak, süzül", hop);
+    const nodes = [fly];
+    if (matchMedia("(hover: none)").matches && "DeviceOrientationEvent" in window) {
+      const b = button("Telefonu eğerek oyna", async () => {
+        try { if (DeviceOrientationEvent.requestPermission && (await DeviceOrientationEvent.requestPermission()) !== "granted") return env.say("Sensör izni verilmedi, parmağınla sürebilirsin."); } catch {}
+        addEventListener("deviceorientation", (e) => { if (e.gamma == null) return; sensor = performance.now(); tilt = clamp(e.gamma / 22, -1, 1); });
+        b.remove(); env.say("Telefonu sağa sola yatır.");
+      });
+      nodes.push(b);
+    }
+    env.controls(...nodes);
+    env.say("Yelkeni sağa sola sür, ip kopunca tıklayıp süzül.");
+    const ROCKS = Array.from({ length: 16 }, (_, i) => ({ z: i * 9, side: i % 2 ? 1 : -1, x: 7 + ((i * 7919) % 50) / 9, h: 3 + ((i * 104729) % 60) / 10, w: 1.6 + ((i * 31) % 17) / 9, d: ((i * 53) % 10) / 10 }));
+    const LOOP = 16 * 9;
+    return {
+      click: hop,
+      draw(c, W, H, dt) {
+        const wide = W > 860, top = wide ? 0 : H - env.scene, SH = H - top;
+        const hx = wide ? W * 0.72 : W * 0.5, hy = top + SH * (wide ? 0.4 : 0.36), F = SH * (wide ? 0.62 : 0.68);
+        idle += dt;
+        // --- sürüş
+        const live = performance.now() - sensor < 500;
+        if (live) { aim = tilt; idle = 0; }
+        else if (env.ptr.inside && env.ptr.y > top && performance.now() - env.ptr.moved < 3500) { aim = clamp((env.ptr.x - hx) / (W * 0.16), -1, 1); idle = Math.min(idle, 1); }
+        else { const g = gemAt(Math.ceil((s + SHIP - 7) / 4)); aim = g.u; }
+        const auto = idle > 4, ground = s + SHIP;
+        if (!fall) {
+          s += (9 + (air ? 1.5 : 0)) * dt;
+          const pu = u; u += (aim - u) * ease(5, dt); roll = lerp(roll, clamp((u - pu) / dt / 2.4, -1, 1), ease(8, dt));
+          if (air) { air += dt / 0.95; if (air >= 1) air = 0; }
+          if (!air && auto && inGap(ground + 1.6)) air = 0.0001;
+          if (!air && inGap(ground)) { fall = 0.0001; best = Math.max(best, score); }
+        } else {
+          fall += dt;
+          if (fall > 1.1) { s = (Math.floor(ground / EVERY) + 1) * EVERY - SHIP + 1; fall = 0; u = 0; score = 0; env.say(`İp koptu, düştün. En iyi: ${best} kıvılcım. Kopmadan hemen önce tıkla.`); }
+        }
+        const lift = air ? Math.sin(air * Math.PI) * 1.05 : 0;
+        // --- kamera
+        const cz = s, cx = bend(s + SHIP), cy = rise(s + SHIP) + CAM;
+        const P = (x, y, z) => { const k = F / Math.max(0.35, z - cz); return [hx + (x - cx) * k, hy + (cy - y) * k, k]; };
+        // --- gökyüzü
+        let g = c.createLinearGradient(0, 0, 0, hy);
+        g.addColorStop(0, "#251748"); g.addColorStop(wide ? 0.35 : Math.max(0, (top - 10) / hy), "#3d2263"); g.addColorStop(wide ? 0.78 : 0.9, "#c24d78"); g.addColorStop(1, "#ffb37a");
+        c.fillStyle = g; c.fillRect(0, 0, W, hy + 1);
+        const sunX = hx + clamp(-(bend(s + 30) - cx) * 9, -W * 0.12, W * 0.12), sunR = SH * 0.105;
+        g = c.createRadialGradient(sunX, hy - sunR * 0.7, sunR * 0.4, sunX, hy - sunR * 0.7, sunR * 5); g.addColorStop(0, "rgba(255,226,170,.75)"); g.addColorStop(1, "rgba(255,190,120,0)");
+        c.fillStyle = g; c.fillRect(0, 0, W, hy + 1); disc(c, sunX, hy - sunR * 0.7, sunR, "#fff0cf");
+        g = c.createLinearGradient(0, hy, 0, H); g.addColorStop(0, "#f79a78"); g.addColorStop(0.16, "#b04f7c"); g.addColorStop(0.6, "#4a2569"); g.addColorStop(1, "#251748");
+        c.fillStyle = g; c.fillRect(0, hy, W, H - hy);
+        // --- taş adalar (uzaktan yakına)
+        const rocks = ROCKS.map((r) => ({ ...r, zz: r.z + Math.ceil((s + 1.5 - r.z) / LOOP) * LOOP })).sort((a, b) => b.zz - a.zz);
+        for (const r of rocks) {
+          const d = r.zz - cz; if (d > FAR * 1.5) continue;
+          const x = bend(r.zz) + r.side * r.x, t = clamp(d / 60), y = rise(r.zz);
+          const pt = (a, b) => P(x + a * r.w, y + b * r.h, r.zz);
+          const poly = (pts, col) => { c.beginPath(); pts.forEach((q, i) => { const [X, Y] = pt(...q); i ? c.lineTo(X, Y) : c.moveTo(X, Y); }); c.fillStyle = col; c.fill(); };
+          c.globalAlpha = clamp(d / 5) * clamp((FAR * 1.5 - d) / 15);
+          poly([[-0.9, 0.55], [-0.35, 1 + r.d * 0.2], [0.5, 0.92], [0.95, 0.35], [0.5, -0.5], [0, -1], [-0.6, -0.45]], mix([74, 38, 96], [214, 110, 124], t));
+          poly([[0.1, 0.96], [0.5, 0.92], [0.95, 0.35], [0.5, -0.5], [0, -1], [0.22, 0.1]], mix([48, 25, 74], [180, 84, 116], t));
+          c.globalAlpha = 1;
+        }
+        // --- ışık ipi
+        const STEP = 1, z0 = Math.ceil((s + 0.8) / STEP) * STEP;
+        for (let z = z0 + FAR; z >= z0; z -= STEP) {
+          const a = Math.max(s + 0.7, z - STEP); if (inGap(z) || inGap(a)) continue;
+          const A = P(bend(a), rise(a), a), B = P(bend(z), rise(z), z), fog = clamp((z - s) / FAR);
+          const quad = (l, r, col) => { c.beginPath(); c.moveTo(A[0] + l * A[2], A[1]); c.lineTo(A[0] + r * A[2], A[1]); c.lineTo(B[0] + r * B[2], B[1]); c.lineTo(B[0] + l * B[2], B[1]); c.fillStyle = col; c.fill(); };
+          const lit = z < ground ? 1 : 0;
+          quad(-LEAN, LEAN, mix(lit ? [34, 150, 158] : Math.floor(z / 2) % 2 ? [17, 92, 112] : [20, 103, 121], [236, 132, 120], fog * fog));
+          quad(-LEAN, -LEAN + 0.07, mix([140, 244, 255], [255, 214, 170], fog)); quad(LEAN - 0.07, LEAN, mix([140, 244, 255], [255, 214, 170], fog));
+        }
+        // --- kıvılcımlar
+        for (let i = Math.floor((s + FAR * 0.7) / 4); i >= Math.max(0, Math.floor((s - 6) / 4)); i--) {
+          const q = gemAt(i), d = q.z - s; if (got.has(i) || d < 1 || inGap(q.z)) continue;
+          const [X, Y, k] = P(bend(q.z) + q.u * LEAN, rise(q.z) + 0.34, q.z), r = k * 0.15;
+          c.beginPath(); c.moveTo(X, Y - r * 1.5); c.lineTo(X + r, Y); c.lineTo(X, Y + r * 1.5); c.lineTo(X - r, Y); c.fillStyle = "#ffe3a3"; c.fill();
+          if (!fall && Math.abs(q.z - ground) < 0.45 && Math.abs(q.u - u) < 0.3 && lift < 0.7) {
+            got.add(i); score++; flash = 1;
+            for (let n = 0; n < 8; n++) bits.push({ x: X, y: Y, vx: (Math.random() - 0.5) * 260, vy: -Math.random() * 220, l: 1 });
+            if (!auto) env.say(`${score} kıvılcım topladın.`);
+          }
+        }
+        if (got.size > 60) got = new Set([...got].slice(-20));
+        // --- yelken
+        const drop = fall ? fall * fall * 7 : 0;
+        const [X, Y, k] = P(bend(ground) + u * LEAN * 0.8, rise(ground) + 0.3 + lift - drop, ground);
+        if (!fall && !inGap(ground)) { const q = P(bend(ground) + u * LEAN * 0.8, rise(ground), ground); c.beginPath(); c.ellipse(q[0], q[1], k * 0.5, k * 0.09, 0, 0, TAU); c.fillStyle = "rgba(8,20,50,.35)"; c.fill(); }
+        c.save(); c.translate(X, Y); c.rotate(roll * 0.5 + fall * 2.4);
+        g = c.createRadialGradient(0, 0, 0, 0, 0, k * (0.5 + flash * 0.25)); g.addColorStop(0, "rgba(180,250,255,.7)"); g.addColorStop(1, "rgba(120,240,255,0)"); disc(c, 0, 0, k * (0.5 + flash * 0.25), g);
+        const wing = 0.82 + (air ? 0.16 : 0);
+        c.beginPath(); c.moveTo(0, -k * 0.13); c.lineTo(k * wing, k * 0.07); c.lineTo(k * 0.16, k * 0.09); c.lineTo(0, k * 0.15); c.lineTo(-k * 0.16, k * 0.09); c.lineTo(-k * wing, k * 0.07); c.closePath(); c.fillStyle = "#f4fbff"; c.fill();
+        c.beginPath(); c.moveTo(0, -k * 0.13); c.lineTo(k * wing, k * 0.07); c.lineTo(k * 0.1, k * 0.04); c.closePath(); c.fillStyle = "#9fe6f5"; c.fill();
+        c.beginPath(); c.arc(0, 0, k * 0.2, 0, TAU); c.lineWidth = Math.max(1.5, k * 0.035); c.strokeStyle = "#ffc46b"; c.stroke(); disc(c, 0, 0, k * 0.07, "#fff6dc");
+        c.restore();
+        flash = Math.max(0, flash - dt * 3);
+        bits = bits.filter((b) => { b.vy += 520 * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.l -= dt * 1.7; c.globalAlpha = Math.max(0, b.l); disc(c, b.x, b.y, 2.6, "#ffe3a3"); c.globalAlpha = 1; return b.l > 0; });
+        // Yazının arkası okunur kalsın
+        if (wide) { g = c.createLinearGradient(0, 0, W * 0.6, 0); g.addColorStop(0, "rgba(37,23,72,.96)"); g.addColorStop(0.62, "rgba(37,23,72,.8)"); g.addColorStop(1, "rgba(37,23,72,0)"); c.fillStyle = g; c.fillRect(0, 0, W * 0.6, H); }
+      },
+    };
+  }
+
+  const TOYS = { lidar, bins, dog, sera, dert, gunes, damla, lumivane };
   const init = () => document.querySelectorAll("[data-toy]").forEach((root) => { if (TOYS[root.dataset.toy]) mount(root, TOYS[root.dataset.toy]); });
   // Harflerin doğru yere düşmesi için önce yazı tipinin yüklenmesini bekle
   Promise.race([document.fonts.load('800 80px "Archivo"', "Dğş").then(() => document.fonts.ready), new Promise((r) => setTimeout(r, 2500))]).then(init, init);

@@ -10,7 +10,7 @@ import { icons, categoryIcon } from "./icons.mjs";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DIST = path.join(ROOT, "dist");
 const data = await import(pathToFileURL(path.join(ROOT, "src/data/profile.js")).href + `?t=${Date.now()}`);
-const { site, profile, contact, education, skills, projects, projectCategories, games = [] } = data;
+const { site, profile, contact, education, skills, projects, projectCategories, games = [], apps = [] } = data;
 const experience = data.experience || [];
 const certificates = data.certificates || [];
 
@@ -169,6 +169,7 @@ ${body}
 ${footer(base)}
 <script src="${base}assets/js/main.js" defer></script>${toys ? `
 <script src="${base}assets/js/toys.js" defer></script>` : ""}
+${counter()}
 </body>
 </html>
 `;
@@ -316,7 +317,7 @@ function band(p, base = "", page = false) {
 }
 
 // Ana sayfadaki sıra
-const BAND_ORDER = ["ros-robot-supurge", "robotik-kopek", "akilli-cop-konteyneri", "akilli-sera-ros2", "dert-yenilenebilir-enerji", "akilli-gunes-takip-paneli", "damla-damla-gol-olur"];
+const BAND_ORDER = ["ros-robot-supurge", "robotik-kopek", "akilli-cop-konteyneri", "akilli-sera-ros2", "dert-yenilenebilir-enerji", "akilli-gunes-takip-paneli", "damla-damla-gol-olur", "lumivane"];
 function projectsSection() {
   const banded = projects.filter((p) => p.world?.layout).sort((a, b) => ((BAND_ORDER.indexOf(a.slug) + 99) % 99) - ((BAND_ORDER.indexOf(b.slug) + 99) % 99));
   const rows = projects.filter((p) => !p.world?.layout);
@@ -325,12 +326,34 @@ function projectsSection() {
   <p>Hepsinin gerçeği var; bir kısmını tek başıma, bir kısmını ekip arkadaşlarımla yaptım. Buradakiler oynayabileceğin küçük simülasyonları.</p></div>
   ${banded.map((p) => band(p)).join("\n")}
 </div>
+${appsSection()}
 <section class="container rows-wrap" aria-labelledby="bot-title"><h2 id="bot-title">Bir de ben uyurken çalışanlar</h2>
   <ul class="rows">${rows
     .map((p) => `<li><a href="projeler/${esc(p.slug)}/"><strong>${esc(p.world?.name || p.title)}</strong><span>${esc(p.world?.line || p.summary)}</span><small>${esc(p.technologies.slice(0, 3).join(", "))}</small></a></li>`)
     .join("")}</ul>
 </section>`;
 }
+
+function appsSection() {
+  if (!apps.length) return "";
+  return `<section class="apps" id="uygulamalar" aria-labelledby="apps-title"><div class="container">
+  <h2 id="apps-title">Yakında Play Store’da</h2>
+  <p class="apps-lead">Bu ${["", "uygulama", "iki uygulama", "üç uygulama", "dört uygulama"][apps.length] || "uygulamalar"} son hazırlıklarında. Çıkınca indirme bağlantıları burada olacak.</p>
+  <ul>${apps
+    .map((a) => {
+      const pic = has(a.icon)
+        ? `<img src="${esc(a.icon)}" alt="" width="112" height="112" loading="lazy" decoding="async">`
+        : `<span class="app-blank" aria-hidden="true"></span>`;
+      const more = has(a.play) ? btn(esc(a.play), "Play Store’dan indir", "", "btn", ' target="_blank" rel="noopener"') : has(a.slug) ? `<a class="text-link" href="projeler/${esc(a.slug)}/">Nasıl bir oyun?</a>` : "";
+      return `<li>${pic}<div><h3>${esc(a.name)}</h3><p>${esc(a.text)}</p>${more}</div></li>`;
+    })
+    .join("")}</ul>
+</div></section>`;
+}
+
+// Ziyaret sayacı: kod boşsa hiçbir şey eklenmez
+const counter = () =>
+  has(site.goatcounter) ? `<script data-goatcounter="https://${esc(site.goatcounter)}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>` : "";
 
 function gamesSection() {
   return `<section class="games" id="oyunlar" aria-labelledby="oyunlar-title">
@@ -778,6 +801,13 @@ await write("index.html", homePage());
 await write("cv/index.html", cvPage());
 await write("belgeler/index.html", docsPage());
 for (const p of projects) await write(`projeler/${p.slug}/index.html`, projectPage(p));
+// Hazır oyun sayfaları public/ altından geldiği için sayaç burada eklenir
+if (counter())
+  for (const g of games) {
+    const rel = `oyunlar/${g.slug}/index.html`;
+    const html = await fs.readFile(path.join(DIST, rel), "utf8");
+    await write(rel, html.includes("</body>") ? html.replace("</body>", () => `${counter()}\n</body>`) : html + counter());
+  }
 await write("404.html", notFoundPage());
 await write("sitemap.xml", sitemap());
 await write("robots.txt", robots());

@@ -17,6 +17,9 @@ export const site = {
   locale: "tr_TR",
   // Google Search Console "HTML etiketi" doğrulama kodu (yalnızca content="..." içindeki değer).
   googleSiteVerification: "",
+  // Ziyaret sayacı (goatcounter.com, çerez kullanmaz). Hesap açarken seçtiğin kod buraya yazılır:
+  // adres https://devrimdaskiran.goatcounter.com ise kod "devrimdaskiran" olur. Boşken sayaç kapalıdır.
+  goatcounter: "",
 };
 
 export const profile = {
@@ -583,6 +586,42 @@ export const projects = [
     ],
   },
   {
+    slug: "lumivane",
+    world: {"toy": "lumivane", "bg": "#251748", "fg": "#ffffff", "name": "Lumivane", "line": "Işığa tutun. Rüzgârı bırak.", "text": "Telefonu eğerek oynanan bir gökyüzü oyunu yaptım. Dev taş adaların arasında ışıktan ipler gerili; kopuk yerleri süzülerek geçiyorsun.", "layout": "full"},
+    title: "Lumivane",
+    category: "oyun",
+    context: "Kişisel Proje",
+    status: "Geliştirme aşamasında",
+    summary:
+      "Telefonun eğimiyle kontrol edilen 3B gökyüzü oyunu: ışık iplerinin üzerinde bir ışık yelkeni uçuruyorsun.",
+    technologies: ["JavaScript", "three.js", "WebAudio", "Android (Java, WebView)"],
+    image: "images/projeler/lumivane.webp",
+    imageAlt: "Lumivane oyununun dört bölümünden yan yana ekran görüntüleri",
+    github: "",
+    demo: "",
+    details: [
+      "Lumivane, güneşin hiç tam batmadığı bir gökyüzünde geçiyor. Taş adaları birbirine bağlayan ışık ipleri sönmek üzere; bir ipi baştan sona sürdüğünde ip yeniden tutuşuyor.",
+      "Telefonu sağa sola yatırınca yön değişiyor, öne eğince araç hızlanıyor, geri çekince yavaşlıyor. İki başparmağın ekrandayken ipe kenetlisin; kaldırınca ipi bırakıp süzülüyorsun. Kopuk iplerin üzerinden böyle geçiliyor.",
+      "Beş bölüm ve sürüşü birbirinden farklı sekiz araç var: Işık Yelkeni, Hover Araba, Manyetik Tren, Işık Küresi, Kâğıt Turna, Nabız Motoru, Rüzgâr Sörfü ve Gök Balinası. Jiroskopu olmayan telefonlar için dokunmatik kontrol de var, oyun Türkçe ve İngilizce.",
+    ],
+    cv: false,
+    highlights: ["5 bölüm", "8 araç", "Günlük görevler", "14 başarım", "İnternetsiz oynanır"],
+    galleryTitle: "Oyundan görüntüler",
+    gallery: [
+      ["safak-kiyisi", "Şafak Kıyısı: ilk bölüm, pembe bir gün doğumu."],
+      ["ruzgar-tezgahi", "Rüzgâr Tezgâhı: kopuk ipler ve yan rüzgâr."],
+      ["prizma-oyugu", "Prizma Oyuğu: ip ikiye ayrılıyor, araç Manyetik Tren."],
+      ["burgu", "Burgu: kendi etrafında dönen ip, araç Işık Küresi."],
+      ["dokumacinin-kalbi", "Dokumacının Kalbi: ip arkandan çözülüyor, yavaşlarsan yakalıyor."],
+      ["garaj", "Garaj: araçların hız, çeviklik, süzülme ve dayanıklılık değerleri."],
+    ].map(([n, caption]) => ({ src: `images/projeler/lumivane/${n}.webp`, thumb: `images/projeler/lumivane/${n}-k.webp`, alt: `Lumivane ekran görüntüsü. ${caption}`, caption })),
+    challenges: [
+      { problem: "Bir bölümde geçilmesi imkânsız bir yer kalırsa oyuncu bunu kendi hatası sanar.", solution: "Her bölümü önce bir otopilot oynuyor. Hiç hasar almadan ve düşmeden bitiremiyorsa o bölüm testten geçmiyor." },
+      { problem: "Dönen kristaller dar ipin ortasındayken yanından geçecek yer neredeyse kalmıyordu.", solution: "Kristaller yana kaydırıldı ve yavaşlatıldı. Artık bir tarafta her zaman güvenli bir şerit var." },
+      { problem: "Bazı tarayıcı sürümlerinde sensör izni gelmeyince eğim kontrolü sessizce ölüyordu.", solution: "Sensör artık her durumda dinleniyor; çalışıp çalışmadığına gelen veriye bakılarak karar veriliyor." },
+    ],
+  },
+  {
     slug: "musicai",
     world: {"bg": "#5b35d5", "fg": "#ffffff", "name": "MUSİCAİ", "line": "Haftada iki şarkı yapıp onayımı bekleyen bot."},
     title: "MUSİCAİ — Yapay Zekâ ile Şarkı Üretim Hattı",
@@ -604,6 +643,13 @@ export const projects = [
     ],
     highlights: ["Uçtan uca otomasyon", "Kodla söz denetimi", "İnsan onayı", "Açık kaynak model"],
   },
+];
+
+/* Yakında Play Store'da. slug varsa proje sayfasına bağlanır. Yayınlanınca "play" alanına mağaza adresini yaz. */
+export const apps = [
+  { name: "Damla Damla Göl Olur", slug: "damla-damla-gol-olur", icon: "images/projeler/damla-damla-gol-olur/simge.webp", text: "Avucunla su taşıyarak başla, koca bir göl doldur.", play: "" },
+  { name: "Lumivane", slug: "lumivane", icon: "images/projeler/lumivane/simge.webp", text: "Telefonu eğ, ışık iplerine tutun, boşlukların üstünden süzül.", play: "" },
+  { name: "Kaç Kaydırdın", slug: "", icon: "", text: "Ayrıntılarını yakında buraya yazacağım.", play: "" },
 ];
 
 /* Oyunlar: dosyaları public/oyunlar/<slug>/ altında durur, olduğu gibi yayınlanır. */
