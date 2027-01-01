@@ -1,8 +1,8 @@
 // Bina cephesi ve vitrin malzemeleri: pencere girintisi, doğrama, perde ve içerideki oda gölgelendiricide hesaplanır
 import * as THREE from 'three';
-import {G,yama} from './isik.js?v=20d59b30';
-import {GURULTU} from './dunya.js?v=20d59b30';
-import {tuval,doku,rng} from './temel.js?v=20d59b30';
+import {G,yama} from './isik.js?v=1fe4ac05';
+import {GURULTU} from './dunya.js?v=1fe4ac05';
+import {tuval,doku,rng} from './temel.js?v=1fe4ac05';
 const VK=`attribute vec4 cp;attribute float ck;flat varying vec4 vCp;flat varying float vCk;varying vec3 vDy,vN0;varying vec2 vPm;`;
 const VG=s=>{s.vertexShader=s.vertexShader.replace('void main() {',VK+'\nvoid main() {vCp=cp;vCk=ck;vPm=uv;vN0=normal;').replace('#include <begin_vertex>','#include <begin_vertex>\nvDy=transformed;')};
 const ODA=`// düz duvarın arkasındaki kutu oda: dönen xyz = çarpma noktası, w = yüz (0 arka,1 yan,2 tavan,3 taban)

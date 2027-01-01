@@ -1,6 +1,6 @@
 // Şehre saklı 20 altın çan: bulanı para kazandırır; yerleri haritadaki gerçek yerlerin yanındadır
 import * as THREE from 'three';
-import {enYakin} from './is.js?v=20d59b30';
+import {enYakin} from './is.js?v=1fe4ac05';
 const YER=['Şehir Meydanı','Menderes Parkı','Çarşı Cami','Kaynanalar Parkı','İda Parkı','Çan Otogar','Dr. İbrahim Bodur Stadyumu','Çan Kaymakamlığı','Çan Lisesi','Çan Fen Lisesi','Akşemseddin Cami','Yeni Cami','Fatih Cami','Çan Belediyesi Termal Park','Garip Analar Piknik Alanı','Çan Meslek Yüksekokulu','Cumhuriyet İlkokulu','Sadullah Kozlıu Parkı','Erenler camii','Çan Belediyesi İsmet İnönü Parkı','Çan Merkez Anadolu Lisesi','Etili','Harmanlar Spor Aktivite Alanı','Çan Anaokulu'];
 export const ODUL=100,BUYUK=3000;
 export class Canlar{

@@ -1,23 +1,23 @@
 // Ana döngü: girdi, kamera, oyuncu, arayüz
 import * as THREE from 'three';
-import {dokular,kis,ara,aciFark,rng} from './temel.js?v=20d59b30';
-import {Isler,enYakin} from './is.js?v=20d59b30';
-import {yukle,Dunya,araziKur,yolKur,agacKur,gokKur,fotoDokular} from './dunya.js?v=20d59b30';
-import {IsikHarita,G} from './isik.js?v=20d59b30';
-import {binaKur,esyaKur} from './bina.js?v=20d59b30';
-import {ozelHazirla,ozelKur} from './ozel.js?v=20d59b30';
-import {Mac,Kivilcim,Cubbe} from './sehir.js?v=20d59b30';
-import {Araclar} from './arac.js?v=20d59b30';
-import {Insanlar} from './insan.js?v=20d59b30';
-import {Ses} from './ses.js?v=20d59b30';
-import {Carsi} from './carsi.js?v=20d59b30';
-import {Harita} from './harita.js?v=20d59b30';
-import {Polis} from './polis.js?v=20d59b30';
-import {Canlar} from './can.js?v=20d59b30';
-import {Hava} from './hava.js?v=20d59b30';
-import {Hikaye} from './hikaye.js?v=20d59b30';
-import {Yaris} from './yaris.js?v=20d59b30';
-import {Konus} from './konus.js?v=20d59b30';
+import {dokular,kis,ara,aciFark,rng} from './temel.js?v=1fe4ac05';
+import {Isler,enYakin} from './is.js?v=1fe4ac05';
+import {yukle,Dunya,araziKur,yolKur,agacKur,gokKur,fotoDokular} from './dunya.js?v=1fe4ac05';
+import {IsikHarita,G} from './isik.js?v=1fe4ac05';
+import {binaKur,esyaKur} from './bina.js?v=1fe4ac05';
+import {ozelHazirla,ozelKur} from './ozel.js?v=1fe4ac05';
+import {Mac,Kivilcim,Cubbe} from './sehir.js?v=1fe4ac05';
+import {Araclar} from './arac.js?v=1fe4ac05';
+import {Insanlar} from './insan.js?v=1fe4ac05';
+import {Ses} from './ses.js?v=1fe4ac05';
+import {Carsi} from './carsi.js?v=1fe4ac05';
+import {Harita} from './harita.js?v=1fe4ac05';
+import {Polis} from './polis.js?v=1fe4ac05';
+import {Canlar} from './can.js?v=1fe4ac05';
+import {Hava} from './hava.js?v=1fe4ac05';
+import {Hikaye} from './hikaye.js?v=1fe4ac05';
+import {Yaris} from './yaris.js?v=1fe4ac05';
+import {Konus} from './konus.js?v=1fe4ac05';
 
 const $=i=>document.getElementById(i),dokunmatik=matchMedia('(pointer:coarse)').matches&&!matchMedia('(pointer:fine)').matches;
 const depo={al(k,v){try{return JSON.parse(localStorage.getItem('can3d.'+k))??v}catch{return v}},koy(k,v){try{localStorage.setItem('can3d.'+k,JSON.stringify(v))}catch{}}};
@@ -104,7 +104,7 @@ function yerKaydet(){if(kip!='oyun')return;const O=binek||insan.ben;depo.koy('ye
 $('sahne').addEventListener('webglcontextlost',e=>{e.preventDefault();yerKaydet();ipucu('Görüntü kesildi, geri geliyor…',60)});$('sahne').addEventListener('webglcontextrestored',()=>location.reload());
 function adim(dt,cizme){zaman+=dt;if(ayar.saat=='akar')akan=((akan??saat())+dt/60)%24;
   const O=binek||insan.ben;
-  if(kip=='oyun'){if(binek){const a=binek,g=yaris?.kilit?{gaz:0,don:0,el:false,gev:20}:dokunmatik&&ayar.surus&&!klavye()?cubukSur(a,dt):{gaz:(tus.KeyW||tus.ArrowUp?1:0)-(tus.KeyS||tus.ArrowDown?1:0)+ks.gaz-ks.fren,don:kis((tus.KeyD||tus.ArrowRight?1:0)-(tus.KeyA||tus.ArrowLeft?1:0)+ks.x*1.2,-1,1),el:!!(tus.Space||ks.el)};arac.sur(a,g,dt,h=>{ses.carp(h);polis?.carpma(h);sarsinti=Math.min(1,h*.05);if(h>4)navigator.vibrate?.(40)});insan.ben.x=a.x;insan.ben.z=a.z;ses.kare(a,g.gaz>0,suUzak,gok.gece);yakin=biri=null}else{yuru(dt);ses.kare(null,0,suUzak,gok.gece)}}
+  if(kip=='oyun'){if(binek){const a=binek,g=yaris?.kilit?{gaz:0,don:0,el:false,gev:20}:dokunmatik&&ayar.surus&&!klavye()?cubukSur(a,dt):{gaz:(tus.KeyW||tus.ArrowUp?1:0)-(tus.KeyS||tus.ArrowDown?1:0)+ks.gaz-ks.fren,don:kis((tus.KeyD||tus.ArrowRight?1:0)-(tus.KeyA||tus.ArrowLeft?1:0)+ks.x*1.2,-1,1),el:!!(tus.Space||ks.el)};arac.sur(a,g,dt,h=>{ses.carp(h);if(!yaris?.acik)polis?.carpma(h);sarsinti=Math.min(1,h*.05);if(h>4)navigator.vibrate?.(40)});insan.ben.x=a.x;insan.ben.z=a.z;ses.kare(a,g.gaz>0,suUzak,gok.gece);yakin=biri=null}else{yuru(dt);ses.kare(null,0,suUzak,gok.gece)}}
   if(kip=='oyun'&&isler)isler.guncelle(dt,zaman);ses.dinle=O;const yon=[Math.sin(bakis.y),Math.cos(bakis.y)];
   if(kip=='menu'){const m=D.meydan;arac.guncelle(dt,{x:m[0]-60,z:m[1],yon:0},null,insan.l,null);insan.guncelle(dt,{x:m[0]-60,z:m[1]},arac.trafik)}
   else{arac.guncelle(dt,insan.ben,yon,insan.l,binek);insan.guncelle(dt,O,binek?arac.trafik.concat(binek):arac.trafik)}

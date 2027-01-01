@@ -1,7 +1,7 @@
 // Sokak yarışı: hazır parkurlar, üç rakip, kontrol noktaları, derece ve ödül
 import * as THREE from 'three';
-import {kis,aciFark} from './temel.js?v=20d59b30';
-import {rota} from './is.js?v=20d59b30';
+import {kis,aciFark} from './temel.js?v=1fe4ac05';
+import {rota} from './is.js?v=1fe4ac05';
 const lira=v=>v.toLocaleString('tr')+' ₺',sn=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 // yerler, giriş parası, ilk üçün ödülü, rakiplerin araçları
 export const PARKUR=[

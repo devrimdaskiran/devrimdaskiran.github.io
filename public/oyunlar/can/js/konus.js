@@ -1,6 +1,6 @@
 // Sokaktakilerle konuşma: yaklaşınca düğme çıkar, karşılıklı iki üç cümle konuşma balonunda yazar
 import * as THREE from 'three';
-import {aciFark} from './temel.js?v=20d59b30';
+import {aciFark} from './temel.js?v=1fe4ac05';
 const S={
  selam:['Selamün aleyküm.','Merhaba, kolay gelsin.','Nasılsın, iyi misin?','Hayırlı günler.'],
  selamG:['İyi akşamlar.','Selamün aleyküm, hayırlı geceler.','Kolay gelsin, geç kalmışsın.'],

@@ -1,7 +1,7 @@
 // Arazi, yollar, çay, ağaçlar, gökyüzü ve "şurada zemin kaç metre" gibi sorular
 import * as THREE from 'three';
-import {Yigin,rng,kis,ara,renk,tuval,doku} from './temel.js?v=20d59b30';
-import {G,yama} from './isik.js?v=20d59b30';
+import {Yigin,rng,kis,ara,renk,tuval,doku} from './temel.js?v=1fe4ac05';
+import {G,yama} from './isik.js?v=1fe4ac05';
 
 // haritadaki dükkân adlarını düzeltir, dükkân olmayanları eler, resmi daireleri mağazadan ayırır
 const isim=a=>{a=a.normalize('NFC').replace(/i\u0307/g,'i').replace(/\s+/g,' ').trim().replace(/[a-zçğıöşü][A-ZÇĞİÖŞÜ]{2,}|[A-ZÇĞİÖŞÜ]{2,}[a-zçğıöşü]/.test(a)?/[^\s-]+/g:/(?!)/,w=>w[0]+w.slice(1).toLocaleLowerCase('tr'));for(const[x,y]of[[/\bCan(?= )/g,'Çan'],['Muftulugu','Müftülüğü'],['Askerlik Subesi Baskanlıgı','Askerlik Şubesi'],['Surucu Kursu','Sürücü Kursu'],[/T K I Çan Linyit.*/,'TKİ Çan Linyit İşletmesi'],[/TKI CLI.*/,'TKİ Çan Linyitleri'],['Ulku Ocakları','Ülkü Ocakları'],['UEDAS','UEDAŞ'],['Maatba','Matbaa'],[/^(Spotçu ikinci el).*/i,'Spotçu İkinci El Eşya'],['Hexxgymofficial','Hexx Gym'],['Çan Ptt','PTT Çan']])a=a.replace(x,y);return a};
@@ -11,7 +11,7 @@ const tur=(a,k)=>{if(k!='diger')return k;const q=a.normalize('NFC').toLocaleLowe
   if(/kırtasiye|kirtasiye|kitap|ticaret|tica|spotçu|karınca|karinca|müzik|music|kuş|çanta|korse|ahşap|mermer|metal|dekorasyon|tarım|çelik|flower|enerji|balbadem|kalem$/.test(q)&&!/kurs/.test(q))return k;return'ofis'};
 export async function yukle(ilerle){
   const ad=['arazi','yollar','binalar','dukkanlar','zemin','agaclar','sokak','yuzey'],o={};let n=0;
-  await Promise.all(ad.map(async a=>{const r=await fetch(`data/${a}.json?v=20d59b30`);if(!r.ok)throw Error(a+' dosyası gelmedi ('+r.status+')');o[a]=await r.json();ilerle(++n/(ad.length+1))}).concat(fetch('data/insan.json?v=20d59b30').then(async r=>{if(!r.ok)throw Error('insan dosyası gelmedi ('+r.status+')');o.insan=Uint8Array.from(atob((await r.json()).b),c=>c.charCodeAt(0)).buffer;ilerle(++n/(ad.length+1))})));
+  await Promise.all(ad.map(async a=>{const r=await fetch(`data/${a}.json?v=1fe4ac05`);if(!r.ok)throw Error(a+' dosyası gelmedi ('+r.status+')');o[a]=await r.json();ilerle(++n/(ad.length+1))}).concat(fetch('data/insan.json?v=1fe4ac05').then(async r=>{if(!r.ok)throw Error('insan dosyası gelmedi ('+r.status+')');o.insan=Uint8Array.from(atob((await r.json()).b),c=>c.charCodeAt(0)).buffer;ilerle(++n/(ad.length+1))})));
   return o}
 async function sis(b64){return new Response(new Blob([Uint8Array.from(atob(b64),c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()}
 async function ac(b64){

@@ -1,17 +1,19 @@
 // Yakup'un işleri: yaya ya da motorla kurye, arabayla taksi. Yol tarifi haritadaki yol ağından bulunur.
 import * as THREE from 'three';
-import {kis} from './temel.js?v=20d59b30';
+import {kis} from './temel.js?v=1fe4ac05';
 const GIT=new Set(['steps','track']);
 export function enYakin(D,x,z){let e=null,d=1e9;for(const y of D.yollar){if(y.ic||GIT.has(y.sinif))continue;const p=y.p;for(let k=0;k<p.length/2-1;k++){const x0=p[k*2],z0=p[k*2+1],dx=p[k*2+2]-x0,dz=p[k*2+3]-z0;if(Math.abs(x0-x)>d+Math.abs(dx)||Math.abs(z0-z)>d+Math.abs(dz))continue;const t=kis(((x-x0)*dx+(z-z0)*dz)/(dx*dx+dz*dz||1),0,1),m=Math.hypot(x0+dx*t-x,z0+dz*t-z);if(m<d){d=m;e={y,s:y.s[k]+(y.s[k+1]-y.s[k])*t}}}}return e}
 const parca=(y,a,b)=>{const l=[],n=y.s.length,g=a<=b,K=[...Array(n).keys()].filter(k=>y.s[k]>Math.min(a,b)&&y.s[k]<Math.max(a,b));if(!g)K.reverse();return K.map(k=>[y.p[k*2],y.p[k*2+1]])};
-// iki nokta arası en kısa yol: [[x,z],...], uzunluk
-export function rota(D,ox,oz,hx,hz){const A=enYakin(D,ox,oz),B=enYakin(D,hx,hz);if(!A||!B)return null;const nk=(e)=>{const q=D.yolda(e.y,e.s);return[q[0],q[1]]};
+// iki nokta arası en kısa yol: [[x,z],...], uzunluk. ters: tek yön sayılmaz (polis)
+export function rota(D,ox,oz,hx,hz,ters){const A=enYakin(D,ox,oz),B=enYakin(D,hx,hz);if(!A||!B)return null;const nk=(e)=>{const q=D.yolda(e.y,e.s);return[q[0],q[1]]};
   if(A.y===B.y)return{l:[nk(A),...parca(A.y,A.s,B.s),nk(B)],u:Math.abs(A.s-B.s)};
   const U=new Map(),on=new Map(),h=[],koy=(k,u,o)=>{if(u>=(U.get(k)??1e9))return;U.set(k,u);on.set(k,o);h.push([u,k]);let i=h.length-1;while(i){const p=i-1>>1;if(h[p][0]<=h[i][0])break;[h[p],h[i]]=[h[i],h[p]];i=p}},al=()=>{const t=h[0],s=h.pop();if(h.length){h[0]=s;let i=0;for(;;){let c=2*i+1;if(c>=h.length)break;if(c+1<h.length&&h[c+1][0]<h[c][0])c++;if(h[i][0]<=h[c][0])break;[h[c],h[i]]=[h[i],h[c]];i=c}}return t};
-  if(A.y.tek!=1)koy(A.y.a,A.s,null);if(A.y.tek!=-1)koy(A.y.b,A.y.boy-A.s,null);const son=k=>k===B.y.a&&B.y.tek!=-1?B.s:k===B.y.b&&B.y.tek!=1?B.y.boy-B.s:null;let en=1e9,enk=null;
+  if(ters||A.y.tek!=1)koy(A.y.a,A.s,null);if(ters||A.y.tek!=-1)koy(A.y.b,A.y.boy-A.s,null);const son=k=>k===B.y.a&&(ters||B.y.tek!=-1)?B.s:k===B.y.b&&(ters||B.y.tek!=1)?B.y.boy-B.s:null;let en=1e9,enk=null;
   while(h.length){const[u,k]=al();if(u>U.get(k))continue;if(u>=en)break;const s=son(k);if(s!=null&&u+s<en){en=u+s;enk=k}
-    for(const[y,uc]of D.dugum.get(k)||[]){if(GIT.has(y.sinif)||y.tek==1&&uc==1||y.tek==-1&&uc==0)continue;koy(uc?y.a:y.b,u+y.boy,[k,y,uc])}}
+    for(const[y,uc]of D.dugum.get(k)||[]){if(GIT.has(y.sinif)||!ters&&(y.tek==1&&uc==1||y.tek==-1&&uc==0))continue;koy(uc?y.a:y.b,u+y.boy,[k,y,uc])}}
   if(enk==null)return null;const l=[];let k=enk;while(on.get(k)){const[q,y,uc]=on.get(k);l.unshift(...(uc?[...Array(y.s.length).keys()].reverse():[...Array(y.s.length).keys()]).map(i=>[y.p[i*2],y.p[i*2+1]]));k=q}
+  // iki sokak tek köşede buluşuyorsa köşenin kendisi de yola girer; yoksa çizgi binanın içinden geçer
+  if(!l.length){const p=A.y.p,m=k===A.y.a?0:p.length-2;l.push([p[m],p[m+1]])}
   return{l:[nk(A),...parca(A.y,A.s,k===A.y.a?0:A.y.boy),...l,...parca(B.y,enk===B.y.a?0:B.y.boy,B.s),nk(B)],u:en}}
 
 const TAKSI=new Set(['sedan','hatch','dolmus']),lira=v=>v.toLocaleString('tr')+' ₺';
