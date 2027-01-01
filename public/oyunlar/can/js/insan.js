@@ -1,6 +1,6 @@
 // İnsanlar: MakeHuman tabanlı (CC0) kemikli gövdeler, tek dokudan okunan kemik matrisleriyle toplu çizilir
 import * as THREE from 'three';
-import {kis,ara,renk,aciFark,tuval,doku} from './temel.js?v=5e2af542';
+import {kis,ara,renk,aciFark,tuval,doku} from './temel.js?v=d7f62ea5';
 const KS=17,UST=[-1,0,1,2,3,2,5,6,2,8,9,0,11,12,0,14,15];
 const TEN=['#d9a07c','#c98e69','#e2ae8b','#b97f5c','#dda687'],SAC=['#17110e','#231811','#3a261a','#0f0d0c','#4d3423'],BEYAZ=['#8d8a86','#b9b6b0','#6f6b67'],
  KOYU=['#23282f','#2d3b2f','#5a2420','#20304a','#3a3530','#171819','#6b5638','#4b5a66','#6d2a35','#2e4a52'],ACIK=['#8fa5b8','#d9d3c5','#b4552f','#7a8f6d','#c9a64f','#a33b3b','#4d6f94','#e6e2da','#93708f'],KOT=['#2b3a52','#1e2a3d','#4b5f7c','#22252b','#3a3d40','#5b5344','#77694f'],ORTU=['#7d2b3a','#d8cdb8','#2f4a6d','#58674a','#8a5a78','#33383d','#c9a27a','#a34a3a','#cfd6da'];
@@ -15,7 +15,7 @@ const VS=`uniform sampler2D kmt;attribute vec4 ki,kw;attribute float mal,kim;att
 varying vec3 vR,vRn,vT,vU,vA,vS;varying float vMal;
 mat4 kem(float b){int x=int(b+.5)*3,y=int(kim+.5);vec4 a=texelFetch(kmt,ivec2(x,y),0),c=texelFetch(kmt,ivec2(x+1,y),0),d=texelFetch(kmt,ivec2(x+2,y),0);return mat4(a.x,c.x,d.x,0.,a.y,c.y,d.y,0.,a.z,c.z,d.z,0.,a.w,c.w,d.w,1.);}`;
 const VM=`mat4 sk=kem(ki.x)*kw.x+kem(ki.y)*kw.y+kem(ki.z)*kw.z+kem(ki.w)*kw.w;vR=position;vRn=normal;vMal=mal;vT=cT;vU=cU;vA=cA;vS=cS;`;
-const FS=`uniform vec3 gz;uniform float stil;uniform sampler2D yazi;varying vec3 vR,vRn,vT,vU,vA,vS;varying float vMal;
+const FS=`uniform vec3 cb,cp,cs;uniform vec3 gz;uniform float stil;uniform sampler2D yazi;varying vec3 vR,vRn,vT,vU,vA,vS;varying float vMal;
 float ih(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
 float in3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(ih(i),ih(i+vec3(1,0,0)),f.x),mix(ih(i+vec3(0,1,0)),ih(i+vec3(1,1,0)),f.x),f.y),mix(mix(ih(i+vec3(0,0,1)),ih(i+vec3(1,0,1)),f.x),mix(ih(i+vec3(0,1,1)),ih(i+vec3(1,1,1)),f.x),f.y),f.z);}
 float cz(float x,float w){return 1.-smoothstep(w,w+.0015+fwidth(x),abs(x));}
@@ -33,12 +33,12 @@ vec3 insanRenk(){vec3 p=vR,c,gS=vS;float forma=step(1.5,vS.r);gS.r-=2.*forma;flo
     c=mix(c,mix(vec3(.050,.045,.041),vec3(.25,.24,.23),ks2*.8+.25*gr),yn*(.92+.08*ks2));iPur=mix(.42,.88,yn);iBump+=ks2*.0009*yn;}}
  else if(m==1){c=vU;iPur=.86;float ko=smoothstep(.17,.20,ax);iBump=in3(p*vec3(26.,16.,26.))*.0035+in3(p*700.)*.0002;
   if(stil<.5){/* lacivert cübbe, mavi saten yaka, sim şerit; içte siyah fermuarlı kazak */
-    float gv=1.-ko,on2=on*gv,yk=.030+.030*smoothstep(1.00,1.42,p.y),dy=.098+.012*smoothstep(1.2,1.42,p.y);c=vec3(.015,.019,.042);iPur=.82;
-    float mv=on2*smoothstep(yk,yk+.002,ax)*(1.-smoothstep(dy,dy+.002,ax));c=mix(c,vec3(.010,.055,.33)*(.75+.5*in3(p*vec3(40.,9.,40.))),mv);iPur=mix(iPur,.34,mv);
-    float si=on2*cz(ax-dy-.004,.0042);c=mix(c,vec3(.62,.63,.62)*(.7+.5*step(.5,fract(p.y*240.))),si);iPur=mix(iPur,.35,si);
-    float yx=ax-(yk+dy)*.5,sl=sin(p.y*88.)*.009,lf=cz(yx-sl,.0016)+(1.-smoothstep(.0045,.006,length(vec2(yx-sign(sin(p.y*88.))*.011,(fract(p.y*28.)-.5)/28.*.55))));c=mix(c,vec3(.60,.62,.64),clamp(lf,0.,1.)*mv);
+    float gv=1.-ko,on2=on*gv,yk=.030+.030*smoothstep(1.00,1.42,p.y),dy=.098+.012*smoothstep(1.2,1.42,p.y);c=cb*1.25;iPur=.82;
+    float mv=on2*smoothstep(yk,yk+.002,ax)*(1.-smoothstep(dy,dy+.002,ax));c=mix(c,cp*(.75+.5*in3(p*vec3(40.,9.,40.))),mv);iPur=mix(iPur,.34,mv);
+    float si=on2*cz(ax-dy-.004,.0042);c=mix(c,cs*(.7+.5*step(.5,fract(p.y*240.))),si);iPur=mix(iPur,.35,si);
+    float yx=ax-(yk+dy)*.5,sl=sin(p.y*88.)*.009,lf=cz(yx-sl,.0016)+(1.-smoothstep(.0045,.006,length(vec2(yx-sign(sin(p.y*88.))*.011,(fract(p.y*28.)-.5)/28.*.55))));c=mix(c,cs,clamp(lf,0.,1.)*mv);
     float ic=on2*(1.-smoothstep(yk-.002,yk,ax));c=mix(c,vec3(.010),ic);float zp=cz(p.x,.0022)*ic*step(1.30,p.y);c=mix(c,vec3(.55),zp);
-    float ar=(1.-on)*gv,ya=ar*smoothstep(1.375+ax*.25,1.378+ax*.25,p.y);c=mix(c,vec3(.010,.055,.33),ya);float ys=ar*cz(p.y-1.372-ax*.25,.004);c=mix(c,vec3(.62),ys);
+    float ar=(1.-on)*gv,ya=ar*smoothstep(1.375+ax*.25,1.378+ax*.25,p.y);c=mix(c,cp,ya);float ys=ar*cz(p.y-1.372-ax*.25,.004);c=mix(c,cs,ys);
     vec2 u=vec2(-p.x/.30+.5,(p.y-1.17)/.17);if(on<.5&&u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.){vec4 t=texture2D(yazi,vec2(u.x,u.y*.75+.25));c=mix(c,t.rgb,t.a);}
     iBump+=-abs(sin(p.x*70.))*.0016*(1.-ic)*(1.-mv);}
   else if(stil<-1.){iPur=.5;float k=step(ax,.17);c=mix(c,vec3(.025),ko);c=mix(c,vec3(.02),step(p.y,1.045)*(1.-ko));float zp=cz(p.x,.004)*on*(1.-ko);c=mix(c,vec3(.55),zp);vec2 u=vec2(-p.x/.34+.5,(p.y-1.23)/.20);if(on<.5&&u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.){vec4 t=texture2D(yazi,vec2(u.x,u.y*.75+.25));c=mix(c,t.rgb,t.a);}vec2 w=vec2((p.x-.045)/.085,(p.y-1.32)/.0425);if(on>.5&&w.x>0.&&w.x<1.&&w.y>0.&&w.y<1.){vec4 t=texture2D(yazi,vec2(w.x*.5,w.y*.25));c=mix(c,t.rgb,t.a);}float s=cz(fract(p.y*220.)-.5,.2)*step(p.y,1.045)*(1.-ko);iBump+=s*.0008-zp*.002;}
@@ -64,7 +64,7 @@ export class Insanlar{
   constructor(D,sahne,ses,kalite,veri){this.D=D;this.ses=ses;this.v=insanCoz(veri);this.n=kalite?130:55;const N=this.N=250;this.md=new Float32Array(KS*3*N*4);this.dt=new THREE.DataTexture(this.md,KS*3,N,THREE.RGBAFormat,THREE.FloatType);this.dt.needsUpdate=true;
     const yz=doku(tuval(1024,512,g=>{g.clearRect(0,0,1024,512);g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff3d6';g.font='italic 700 190px "Barlow Condensed",Impact,sans-serif';g.fillText('YAKUP',512,95);g.fillStyle='#ffb21c';g.font='italic 700 200px "Barlow Condensed",Impact,sans-serif';g.fillText('POWER',512,270);g.fillStyle='#fff3d6';g.fillRect(150,358,724,14);
       g.font='italic 700 120px "Barlow Condensed",Impact,sans-serif';g.fillStyle='#ffb21c';g.fillText('YP',256,452)}),{tekrar:false});
-    this.b=[];for(const ad in this.v){const q=this.v[ad],e=ad=='kadin'||ad=='manto'||ad=='teyze'||ad=='kizt',u={kmt:{value:this.dt},gz:{value:new THREE.Vector3(...q.goz)},stil:{value:STIL[ad]},yazi:{value:yz}};
+    this.cub=[0,1,2].map(()=>({value:new THREE.Color()}));this.b=[];for(const ad in this.v){const q=this.v[ad],e=ad=='kadin'||ad=='manto'||ad=='teyze'||ad=='kizt',u={kmt:{value:this.dt},gz:{value:new THREE.Vector3(...q.goz)},stil:{value:STIL[ad]},yazi:{value:yz},cb:this.cub[0],cp:this.cub[1],cs:this.cub[2]};
       const m=new THREE.MeshStandardMaterial({side:THREE.DoubleSide}),d=new THREE.MeshDepthMaterial({side:THREE.DoubleSide});
       const vk=s=>{Object.assign(s.uniforms,u);s.vertexShader=VS+'\n'+s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=(sk*vec4(position,1.)).xyz;')};
       const ob=m.onBeforeCompile;m.onBeforeCompile=function(s){ob.call(this,s);vk(s);s.vertexShader=s.vertexShader.replace('#include <beginnormal_vertex>',VM+'vec3 objectNormal=normalize(mat3(sk)*normal);');s.fragmentShader=`#define IB ${kalite?'1.':'.6'}\n#define KAS ${e?'.0019':'.0036'}\n#define SAKAL ${e?'0.':ad=='dede'?'.5':'.34'}\n#define GEN_DUDAK ${e?'1.':'.6'}\n`+s.fragmentShader.replace('void main() {',FS+'\nvoid main() {').replace('#include <color_fragment>','diffuseColor.rgb=insanRenk();').replace('#include <roughnessmap_fragment>','float roughnessFactor=iPur;').replace('#include <normal_fragment_maps>','normal=iNormal(normal);')};
@@ -73,6 +73,7 @@ export class Insanlar{
     this.M=Array.from({length:KS},()=>new Float32Array(12));this.A=new Float32Array(KS*3);this.o=new THREE.Object3D();this.o.rotation.order='YXZ';
     this.l=[];this.yol=D.yollar.concat(D.yaya||[]).filter(y=>['residential','tertiary','living_street','pedestrian','unclassified'].includes(y.sinif)&&y.boy>18);
     this.ben={x:0,z:0,y:0,yon:0,v:0,f:0,ten:'#dba583',sac:'#3a322d',ust:'#10131f',alt:'#10131c',tip:'yokup',boy:1.0,ben:1,ad:'Yakup Power'};this.renkle(this.ben)}
+  cubRenk(...r){r.forEach((c,i)=>this.cub[i].value.set(c))}
   renkle(a){a.r=[a.ten,a.ust,a.alt,a.sac].map(renk);return a}
   yap(r=Math.random,tp){let q=r(),tip='mont';for(const[t,k]of MT)if((q-=k)<=0){tip=t;break}if(tp)tip=tp;const s=a=>a[r()*a.length|0],yas=tip=='dede'||tip=='teyze';
     return this.renkle({tip,ten:s(TEN),sac:tip=='manto'||tip=='teyze'?s(ORTU):yas||tip=='gomlek'&&r()<.3?s(BEYAZ):s(SAC),ust:s(tip=='gomlek'||tip=='genc'||tip=='kadin'||tip=='teyze'?(r()<.6?ACIK:KOYU):r()<.75?KOYU:ACIK),alt:s(tip=='teyze'?KOYU:KOT),boy:.95+r()*.09,v:0,f:r()*6,hiz:(yas?.75:1.1)+r()*.4,x:0,z:0,y:0,yon:0,dus:0,is:0,tel:r()})}

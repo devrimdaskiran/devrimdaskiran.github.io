@@ -1,6 +1,6 @@
 // Araç modelleri, sürüş ve trafik
 import * as THREE from 'three';
-import {Yigin,rng,kis,ara,renk,aciFark} from './temel.js?v=5e2af542';
+import {Yigin,rng,kis,ara,renk,aciFark} from './temel.js?v=d7f62ea5';
 const M4=()=>new THREE.Matrix4(),TR=(x,y,z)=>M4().makeTranslation(x,y,z);
 function profil(nokta,en,bev=.05,f){const s=new THREE.Shape();nokta.forEach((p,i)=>i?s.lineTo(...p):s.moveTo(...p));const g=new THREE.ExtrudeGeometry(s,{depth:en-bev*2,bevelEnabled:true,bevelSize:bev,bevelThickness:bev,bevelSegments:2,curveSegments:8});g.translate(0,0,-(en-bev*2)/2);g.rotateY(-Math.PI/2);if(f){const p=g.attributes.position,n=g.attributes.normal;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),e=(f(y+.02,z)-f(y-.02,z))/.04;if(Math.abs(n.getX(i))>.3){const a=n.getX(i),b=n.getY(i)-kis(x*a*e*.5,-.5,.5),c=n.getZ(i),l=Math.hypot(a,b,c)||1;n.setXYZ(i,a/l,b/l,c/l)}p.setX(i,x*f(y,z))}}return g}
 const SOF=(x,y,z,o)=>({x,y,z,...o});
@@ -87,11 +87,11 @@ export class Araclar{
     for(const[x,z,y]of[[-1335,-40,2.2],[-1350,20,1.2],[-1600,-60,-1.5],[-1690,40,.4],[-1790,-90,2.6],[-1850,10,-.6]])this.duran.push(this.yap('kamyon',x,z,y,()=>0));for(const[x,z,y]of D.otobus||[])this.duran.push(this.yap('otobus',x,z,y,r));this.duran.forEach(a=>this.otur(a));this.tamir=(D.tamir||[]).map(([x,z,y,t,o])=>{const a=this.yap(t,x,z,y,r);this.otur(a);a.y=o.y;if(o.renk)a.renk=o.renk;a.sabit=1;return a});this.trafik=[];this.n=kalite?64:30;for(const y of D.yollar){y.ic=false;for(let q=0;q<=y.boy&&!y.ic;q+=2.5){const[x,z]=D.yolda(y,q);y.ic=D.yakinBina(x,z).some(b=>D.icinde(b,x,z))}}this.yollar=D.yollar.filter(y=>!y.ic&&!['track','steps','pedestrian'].includes(y.sinif)&&y.boy>8);this.r=Math.random}
   yap(tur,x,z,yon,r=Math.random){const T=TUR[tur];return{tur,T,x,z,yon,y:this.D.yer(x,z),v:0,yan:0,dir:0,egim:0,yat:0,don:0,renk:T.renk[r()*T.renk.length|0],isik:false,fren:false}}
   // oyuncunun sürdüğü araç
-  sur(a,g,dt,cb){const T=a.T,D=this.D,q=D.yol(a.x,a.z),yolda=q&&q.d<1.5,sinir=T.hiz*(yolda?1:.55),v=a.v;let iv=0;a.fren=false;
-    if(g.gaz>0)iv=v<-.5?14:T.ivme*g.gaz*(1-Math.pow(kis(v/sinir,0,1.2),1.6));if(g.gaz<0){if(v>.8){iv=-15;a.fren=true}else iv=-4*(v>-8?1:0)}
+  sur(a,g,dt,cb){const T=a.T,D=this.D,q=D.yol(a.x,a.z),yolda=q&&q.d<1.5,sinir=T.hiz*(yolda?1:.55)*(a.itki?1.3:1),v=a.v;let iv=0;a.fren=false;
+    if(g.gaz>0)iv=v<-.5?14:T.ivme*(a.itki?1.9:1)*g.gaz*(1-Math.pow(kis(v/sinir,0,1.2),1.6));if(g.gaz<0){if(v>.8){iv=-15*(T.tut||1);a.fren=true}else iv=-4*(v>-8?1:0)}
     iv-=Math.sign(v)*(.35+v*v*.0012+(g.gaz?0:1.1)+(yolda?0:Math.abs(v)*.09));if(g.gev){iv-=Math.sign(v)*Math.min(g.gev,Math.abs(v)/dt);if(g.gev>6)a.fren=true}if(g.el){iv-=Math.sign(v)*7;a.fren=true}
     iv-=Math.sin(a.egim)*-6*(Math.abs(v)>.6||Math.abs(a.egim)>.18?1:0);const nv=v+iv*dt;a.v=!g.gaz&&Math.abs(nv)<.25&&Math.sign(nv)!=Math.sign(v||1)||!g.gaz&&Math.abs(nv)<.1?0:nv;a.burun=(a.burun||0)+(-kis((a.v-v)/dt,-15,12)*(T.iki?.002:T.l>5?.0025:.0042)-(a.burun||0))*Math.min(1,dt*7);
-    const h=Math.abs(a.v),mx=T.don/(1+h*h*.0042);a.dir+=(g.don*mx-a.dir)*Math.min(1,dt*7);const db=T.zo-T.za;let w=a.v*Math.tan(a.dir)/db;const tut=g.el&&h>5?1.4:T.iki?14:8.5,lim=(g.el?1.7:1.15)*9.8/Math.max(h,3);w=kis(w,-lim,lim)*(g.el&&h>5?1.45:1);
+    const h=Math.abs(a.v),mx=T.don/(1+h*h*.0042);a.dir+=(g.don*mx-a.dir)*Math.min(1,dt*7);const db=T.zo-T.za;let w=a.v*Math.tan(a.dir)/db;const tut=g.el&&h>5?1.4:T.iki?14:8.5,lim=(g.el?1.7:1.15)*(T.tut||1)*9.8/Math.max(h,3);w=kis(w,-lim,lim)*(g.el&&h>5?1.45:1);
     a.yan+=(-a.yan*tut-w*a.v*(g.el&&h>5?.75:.12))*dt;a.yon-=w*dt;a.w=w;a.kay=Math.abs(a.yan)>1.6||g.el&&h>5;
     const f=[Math.sin(a.yon),Math.cos(a.yon)],s=[-f[1],f[0]];a.x+=(f[0]*a.v+s[0]*a.yan)*dt;a.z+=(f[1]*a.v+s[1]*a.yan)*dt;
     let vur=0;const R=T.w/2+.05;for(const o of T.l>5?[T.l/2-R,0,R-T.l/2]:[T.l/2-R,R-T.l/2]){const px=a.x+Math.sin(a.yon)*o,pz=a.z+Math.cos(a.yon)*o,c=D.it(px,pz,R,a.y+1);if(c){a.x+=c[0]-px;a.z+=c[1]-pz;const n=f[0]*c[2]+f[1]*c[3],hz=-(a.v*n);if(hz>0){vur=Math.max(vur,hz);const k=Math.abs(n);a.v*=k>.6?-.22:1-k*.5;a.yan*=.5;const cr=f[0]*c[3]-f[1]*c[2];a.yon-=Math.sign(o)*cr*k*Math.min(.12,hz*.012)}}}
