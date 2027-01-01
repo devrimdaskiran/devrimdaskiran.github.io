@@ -5,7 +5,7 @@
 export interface Bildirim { id: string; tur: string; metin: string; yer: string; x: number; z: number; enlem: number; boylam: number; yon: number; arac: string; zaman: string; surum: string }
 interface Doc { set(v: unknown): Promise<unknown> }
 type Db = { doc(p: string): Doc } | null;
-const KEY = 'gaziantep3d-bildirim', SURUM = '10';
+const KEY = 'gaziantep3d-bildirim', SURUM = '11';
 export const TURLER = ['Bina yanlış', 'Yol ya da kaldırım yanlış', 'Eksik yer', 'Ad yanlış', 'Oyun hatası', 'Öneri'];
 /** Oyun ekseni (UTM 37K, Kale merkezli) -> yaklaşık enlem, boylam. */
 export function konum(x: number, z: number): [number, number] { const g = (0.975 * Math.PI) / 180, E = x * Math.cos(g) + z * Math.sin(g), N = x * Math.sin(g) - z * Math.cos(g); return [+(37.0663 + N / 110970).toFixed(6), +(37.38334 + E / (111320 * Math.cos((37.0663 * Math.PI) / 180))).toFixed(6)]; }

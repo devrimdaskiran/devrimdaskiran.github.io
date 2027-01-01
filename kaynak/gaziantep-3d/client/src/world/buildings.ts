@@ -17,6 +17,8 @@ const TAS: RGB[] = [[226, 205, 168], [217, 194, 155], [232, 214, 181], [208, 186
 const SIVA: RGB[] = [[246, 245, 240], [246, 245, 240], [240, 232, 212], [232, 214, 178], [236, 196, 160], [226, 168, 140], [206, 128, 100], [242, 222, 168], [234, 206, 140], [198, 212, 176], [158, 184, 148], [184, 208, 220], [138, 172, 196], [214, 216, 216], [176, 182, 186], [136, 142, 148], [232, 200, 200], [206, 176, 190], [214, 204, 186], [188, 168, 142]];
 /** Apartmanın ikinci rengi: balkon, kat bandı ve düşey şeritte. */
 const VURGU: RGB[] = [[150, 62, 46], [196, 104, 52], [60, 92, 122], [74, 108, 84], [92, 96, 102], [246, 244, 238], [214, 158, 62], [118, 74, 62], [52, 60, 70]];
+/** Boya güneşte solar: renk, sıcak açık griye doğru çekilir. */
+const soluk = (c: RGB, k: number): RGB => [c[0] + (232 - c[0]) * k, c[1] + (226 - c[1]) * k, c[2] + (214 - c[2]) * k];
 const DAMLAR: RGB[] = [[176, 174, 170], [150, 152, 154], [206, 206, 202], [188, 176, 156], [168, 112, 92], [126, 130, 132], [142, 158, 142], [226, 226, 222]];
 const TENTE: RGB[] = [[150, 34, 32], [34, 84, 60], [36, 62, 112], [190, 140, 40], [120, 60, 36], [230, 226, 215]];
 const WHITE: RGB = [235, 235, 232], GREY: RGB = [150, 150, 148], DARK: RGB = [70, 68, 66];
@@ -28,8 +30,8 @@ export function build(list: Building[], gba: number[], cx: number, cz: number, H
     const p = b.p.map((v) => v / 10), n = p.length, R = rng(hash(cx * 977 + b.p[0]!, cz * 1231 + b.p[1]!)), h0 = gba[bi] ?? 0; let f = b.f, s = b.s;
     if (s === 2 && h0 > 0) { f = clamp(Math.round(h0 / 3.15), 1, 25); s = 1; }
     const box = obb(p), stone = b.k === 'tas' || b.k === 'cami', shop = !!b.c && b.k !== 'cami' && b.k !== 'kamu', fh = b.k === 'hangar' ? 4 : stone ? 3.4 : 3.1, g0 = b.k === 'cami' ? 0 : shop ? 3.9 : fh, slope = b.t - b.y, gf = slope < 1.3 ? b.t + 0.05 : b.y + slope * (shop ? 0.22 : 0.45);
-    if (b.k === 'cami') f = 1; const top = b.k === 'cami' ? gf + clamp(4.5 + Math.sqrt(box.area) * 0.16, 5, 9) : gf + g0 + (f - 1) * fh, raw = (stone ? TAS : SIVA)[Math.floor(R() * (stone ? TAS : SIVA).length)]!, big = b.q === 1 && box.area > 260, hosp = b.q === 2, tint: RGB = /^Terminal\b|^Gaziantep Otogar$/.test(b.n ?? '') ? [222, 226, 228] : big ? [226, 212, 184] : hosp ? [236, 238, 238] : raw;
-    const mall = /\bAVM\b|alışveriş m|Forum Gaziantep|Primemall|Prime Cadde|Sankopark/i.test(b.n ?? ''), hub = /^Terminal\b|^Gaziantep Otogar$/.test(b.n ?? ''), ana = mall || hub, flat = b.k === 'ev' && !stone && !hub, acc = flat && R() < 0.62 ? VURGU[Math.floor(R() * VURGU.length)]! : null;
+    if (b.k === 'cami') f = 1; const top = b.k === 'cami' ? gf + clamp(4.5 + Math.sqrt(box.area) * 0.16, 5, 9) : gf + g0 + (f - 1) * fh, raw = stone ? TAS[Math.floor(R() * TAS.length)]! : soluk(SIVA[Math.floor(R() * SIVA.length)]!, 0.3), big = b.q === 1 && box.area > 260, hosp = b.q === 2, tint: RGB = /^Terminal\b|^Gaziantep Otogar$/.test(b.n ?? '') ? [222, 226, 228] : big ? [226, 212, 184] : hosp ? [236, 238, 238] : raw;
+    const mall = /\bAVM\b|alışveriş m|Forum Gaziantep|Primemall|Prime Cadde|Sankopark/i.test(b.n ?? ''), hub = /^Terminal\b|^Gaziantep Otogar$/.test(b.n ?? ''), ana = mall || hub, flat = b.k === 'ev' && !stone && !hub, acc = flat && R() < 0.62 ? soluk(VURGU[Math.floor(R() * VURGU.length)]!, 0.22) : null;
     const glass = ana || b.k === 'ticari' || (b.k === 'kamu' && f > 5 && !big && !hosp) || (b.k === 'ev' && f > 6 && box.area > 500 && R() < 0.35), blank = stone || big ? F.TAS : F.SIVA;
     const up = b.k === 'cami' ? F.TASPEN : hub ? F.CAM : b.k === 'hangar' ? F.SIVA : glass ? F.CAM : hosp ? (f > 2 ? F.SERIT : F.PEN) : big ? (f > 6 ? F.SERIT : F.TASPEN) : b.k === 'tas' ? F.TASPEN : f >= 4 ? [F.BALKON, F.SERIT, F.PEN][Math.floor(R() * 3)]! : [F.PEN, F.KEPPEN, F.PEN][Math.floor(R() * 3)]!;
     const bayW = up === F.SERIT || up === F.CAM ? 3.6 : up === F.TASPEN ? 2.7 : 3.1, by = new Map<number, { name: string; kind: string }[]>(); for (const d of b.d ?? []) { const l = by.get(d[0]) ?? []; l.push({ name: d[1], kind: d[2] }); by.set(d[0], l); }
@@ -61,10 +63,11 @@ export function build(list: Building[], gba: number[], cx: number, cz: number, H
         }
         if (f > 1) wall(gf + g0, top, up, bays, 0, f - 1);
         if (acc && !glass && f >= 3 && L > 7) { const w = L / bays, style = Math.floor(hash(b.p[0]!, b.p[1]!) * 3), X = (t: number, d: number): [number, number] => [ax + dx * t + N[0] * d, az + dz * t + N[2] * d]; if (style < 2) for (const t of style ? [0.3, L - 0.3] : Array.from({ length: Math.max(0, bays - 1) }, (_, k) => w * (k + 1)).filter((_, k) => k % 2 === 0)) { const [x, z] = X(t, 0.07); base.box(x, gf + g0, z, dx, dz, style ? 0.3 : 0.17, top + par - gf - g0, 0.08, F.DUZ, acc, F.DUZ); } if (style) for (let k = 0; k < f; k += style === 2 ? 1 : f) { const [x, z] = X(L / 2, 0.06); base.box(x, gf + g0 + k * fh - 0.14, z, dx, dz, L / 2, 0.24, 0.07, F.DUZ, acc); } }
-        if (f >= 3 && b.k === 'ev' && !glass && street && L > 5) {   // balkonlar
-          const w = L / bays, c = acc ?? (R() < 0.5 ? WHITE : tint), solid = R() < 0.5;
+        if (f >= 3 && b.k === 'ev' && !glass && !big && !hosp && L > (street ? 5 : 9) && (street || hash(b.p[0]! + e, b.p[1]!) < 0.6)) {   // balkonlar
+          const w = L / bays, c = acc ?? (R() < 0.5 ? WHITE : tint), solid = R() < 0.5 || !street;
           for (let k = Math.floor(R() * 2); k < bays; k += 2) for (let q = 1; q < f; q++) {
-            const x = ax + dx * w * (k + 0.5) + N[0] * 0.55, z = az + dz * w * (k + 0.5) + N[2] * 0.55, y = gf + g0 + (q - 1) * fh, hw = w * 0.46; fine.box(x, y - 0.14, z, dx, dz, hw, 0.16, 0.56, F.DUZ, c);
+            const x = ax + dx * w * (k + 0.5) + N[0] * 0.55, z = az + dz * w * (k + 0.5) + N[2] * 0.55, y = gf + g0 + (q - 1) * fh, hw = w * 0.46; if (q < 4 && Math.max(H(x + N[0] * 0.6, z + N[2] * 0.6), H(x + dx * hw, z + dz * hw), H(x - dx * hw, z - dz * hw)) > y - 2.5) continue; /* yokuşta balkon yere değmesin */ fine.box(x, y - 0.14, z, dx, dz, hw, 0.16, 0.56, F.DUZ, c);
+            if (up === F.PEN) { const r = (t: number, v: number): V3 => [ax + dx * w * (k + t) + N[0] * 0.03, y + v * fh, az + dz * w * (k + t) + N[2] * 0.03]; fine.quad(r(0.02, 0), r(0.98, 0), r(0.98, 0.985), r(0.02, 0.985), F.BALKON, tint, 0.02, 0.98, 0, 0.985, 0.9, N); } for (const g of [-1, 1]) if (solid) fine.box(x + dx * (hw - 0.05) * g, y, z + dz * (hw - 0.05) * g, dx, dz, 0.05, 0.95, 0.5, F.DUZ, acc ?? tint); else fine.box(x + dx * (hw - 0.03) * g, y + 0.92, z + dz * (hw - 0.03) * g, dx, dz, 0.03, 0.05, 0.5, F.DUZ, DARK);
             if (solid) fine.box(x + N[0] * 0.52, y, z + N[2] * 0.52, dx, dz, hw, 0.95, 0.05, F.DUZ, acc ?? tint); else { fine.box(x + N[0] * 0.52, y + 0.92, z + N[2] * 0.52, dx, dz, hw, 0.05, 0.03, F.DUZ, DARK); for (let r = -4; r <= 4; r++) fine.box(x + N[0] * 0.52 + (dx * hw * r) / 4, y, z + N[2] * 0.52 + (dz * hw * r) / 4, dx, dz, 0.012, 0.93, 0.012, F.DUZ, DARK); }
           }
         }

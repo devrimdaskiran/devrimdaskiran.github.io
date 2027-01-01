@@ -54,3 +54,9 @@ Biga (ShortsAlpha/biga-web) yalnız fikir olarak incelendi; lisans dosyası olma
 - Apartman bahçeleri, açık otoparklar ve yeşil adalar (`world/bahce.ts`) üretilir: yalnız haritada boş görünen şehir zeminine, yol ve kapı önü açık kalacak biçimde konur.
 - Yolcu taşıma işi (`game/kurye.ts`): alınan ve bırakılan yerlerin adı haritadan, yolcu ve ücret oyun içindir.
 - Başlangıç noktalarının bir bölümü elle, kapıyı görecek yere alındı (`tools/regions/sehir.json`).
+
+## On birinci sürüm
+
+- Sıva dokusunun lekesi azaltıldı, boya renkleri soldurulup yumuşatıldı; balkonlar yan cephelere de geldi. Hepsi tahmindir, binanın gerçek cephesi değildir.
+- Bordür taşları, yaprakların güneşe karşı beyazlaması ve kameranın duvara girmesi düzeltildi. Yokuşta yere değen balkonlar konmaz.
+- Trafik: dönüşten hemen sonra kırmızı ışık varsa araç kavşağa girmeden bekler; arkadaki araç kavşak hakkını tutup öndekini kilitleyemez; dar köşede değip kalan iki araçtan biri kaldırılır. Köşe dönüşlerinde araçlar hâlâ arada bir birbirine kısa süre değebilir.
