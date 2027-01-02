@@ -19,7 +19,7 @@ export const site = {
   googleSiteVerification: "",
   // Ziyaret sayacı (goatcounter.com, çerez kullanmaz). Hesap açarken seçtiğin kod buraya yazılır:
   // adres https://devrimdaskiran.goatcounter.com ise kod "devrimdaskiran" olur. Boşken sayaç kapalıdır.
-  goatcounter: "",
+  goatcounter: "devrimdaskiran",
 };
 
 export const profile = {
