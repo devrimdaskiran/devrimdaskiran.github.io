@@ -317,7 +317,7 @@ function band(p, base = "", page = false) {
 }
 
 // Ana sayfadaki sıra
-const BAND_ORDER = ["ros-robot-supurge", "robotik-kopek", "akilli-cop-konteyneri", "akilli-sera-ros2", "dert-yenilenebilir-enerji", "akilli-gunes-takip-paneli", "damla-damla-gol-olur", "lumivane"];
+const BAND_ORDER = ["ros-robot-supurge", "robotik-kopek", "akilli-cop-konteyneri", "akilli-sera-ros2", "dert-yenilenebilir-enerji", "akilli-gunes-takip-paneli", "damla-damla-gol-olur", "lumivane", "kac-kaydirdin"];
 function projectsSection() {
   const banded = projects.filter((p) => p.world?.layout).sort((a, b) => ((BAND_ORDER.indexOf(a.slug) + 99) % 99) - ((BAND_ORDER.indexOf(b.slug) + 99) % 99));
   const rows = projects.filter((p) => !p.world?.layout);
@@ -344,7 +344,7 @@ function appsSection() {
       const pic = has(a.icon)
         ? `<img src="${esc(a.icon)}" alt="" width="112" height="112" loading="lazy" decoding="async">`
         : `<span class="app-blank" aria-hidden="true"></span>`;
-      const more = has(a.play) ? btn(esc(a.play), "Play Store’dan indir", "", "btn", ' target="_blank" rel="noopener"') : has(a.slug) ? `<a class="text-link" href="projeler/${esc(a.slug)}/">Nasıl bir oyun?</a>` : "";
+      const more = has(a.play) ? btn(esc(a.play), "Play Store’dan indir", "", "btn", ' target="_blank" rel="noopener"') : has(a.slug) ? `<a class="text-link" href="projeler/${esc(a.slug)}/">${esc(a.more || "Nasıl bir oyun?")}</a>` : "";
       return `<li>${pic}<div><h3>${esc(a.name)}</h3><p>${esc(a.text)}</p>${more}</div></li>`;
     })
     .join("")}</ul>

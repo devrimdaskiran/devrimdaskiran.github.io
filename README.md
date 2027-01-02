@@ -200,7 +200,7 @@ Paylaşım görseli (LinkedIn, WhatsApp): `public/images/og/<slug>.jpg`, 1200×6
 ## Oynanabilir sahneler
 
 Ana sayfadaki her proje, `profile.js` içindeki `world` alanıyla kendi rengini, cümlesini ve sahnesini alır.
-Sahneler `src/assets/js/toys.js` dosyasında: `lidar` (açılış), `dog`, `bins`, `sera`, `dert`, `gunes`, `damla`, `lumivane`.
+Sahneler `src/assets/js/toys.js` dosyasında: `lidar` (açılış), `dog`, `bins`, `sera`, `dert`, `gunes`, `damla`, `lumivane`, `kaydir`.
 Yeni projede sahne yoksa `layout: "photo"` yaz; proje kendi fotoğrafıyla görünür. Bölüm sırası `scripts/build.mjs` → `BAND_ORDER`.
 Eğitim, yetenek ve sertifikalar `/belgeler/` sayfasındadır.
 

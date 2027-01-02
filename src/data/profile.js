@@ -622,6 +622,42 @@ export const projects = [
     ],
   },
   {
+    slug: "kac-kaydirdin",
+    world: {"toy": "kaydir", "bg": "#9addf1", "fg": "#35221b", "name": "Kaç Kaydırdın?", "line": "Kendi kuyunu kazıyorsun", "text": "TikTok, Instagram ve YouTube’da günde kaç kez kaydırdığını sayan bir Android uygulaması yaptım. Sen kaydırdıkça köstebek Kazım derine iniyor. Bu siteyi gezerken de kazıyordu.", "layout": "split"},
+    title: "Kaç Kaydırdın?",
+    category: "yazilim",
+    context: "Kişisel Proje",
+    status: "Geliştirme aşamasında, test sürümü v0.10.0",
+    summary:
+      "TikTok, Instagram ve YouTube gibi uygulamalarda gün içinde kaç kez kaydırdığını sayan ve hedefini aşınca seni sesli uyaran Android uygulaması.",
+    technologies: ["Java", "Android SDK", "AccessibilityService", "Android Canvas", "Piper (seslendirme)"],
+    image: "images/projeler/kac-kaydirdin.webp",
+    imageAlt: "Kaç Kaydırdın uygulamasından dört ekran: günlük sayaç, Yeter artık uyarısı, haftalık kazı raporu ve Kuyudan çık oyunu",
+    github: "",
+    demo: "",
+    details: [
+      "Günlük hedefini ve uyarı aralığını sen seçiyorsun. Gün boyunca küçük bir sayaç ekranda duruyor; kaydırdıkça köstebek Kazım kuyusunu derinleştiriyor, belirlediğin aralıkta da karşına çıkıp seni sesli uyarıyor. Günü hedefini aşmadan bitirirsen bahçende bir lale açıyor.",
+      "Uygulama, erişilebilirlik izniyle Android’in kaydırma bildirimlerini dinliyor. Video uygulamalarında bir videodan ötekine geçişi, X ve Reddit gibi akışlarda kaydırmayı sayıyor. Ekrandaki yazıları ve görüntüyü okumuyor. İnternet izni yok, veriler telefonda kalıyor.",
+      "İçinde bir de mini oyun var: lav yükselmeden Kazım’ı yüzeye çıkarıyorsun. O da bağımlılık yapmasın diye günde 5 turla sınırlı; önceki gün hedefinde kalan 3 tur daha kazanıyor. Karakteri, sahneleri ve oyunu Android Canvas ile kodla çizdim, dış kütüphane kullanmadım.",
+    ],
+    cv: false,
+    highlights: ["Ekranda duran sayaç", "12 sesli çıkartma, kendininkini de ekleyebilirsin", "Haftalık rapor", "Lale bahçesi ve rozetler", "40 bölümlük mini oyun"],
+    galleryTitle: "Uygulamadan görüntüler (örnek verilerle)",
+    gallery: [
+      ["bugun", "Bugün: kaydırma sayısı, kuyunun derinliği ve günlük hedef."],
+      ["uyari", "Uyarı: hedef dolunca Kazım karşına çıkıyor."],
+      ["rapor", "Kazı raporu: haftanın her günü bir kuyu, hedefin altında kalan gün lale açıyor."],
+      ["bahce", "Bahçe: hedefte kalınan günler, seri ve takvim."],
+      ["cikartmalar", "Sesli çıkartmalar: uyarıda konuşan Kazım’lar; kendi görselini ve sesini de ekleyebiliyorsun."],
+      ["oyun", "Kuyudan çık: taşlarla Kazım’a yeni başlıklar alınan mini oyun."],
+    ].map(([n, caption]) => ({ src: `images/projeler/kac-kaydirdin/${n}.webp`, thumb: `images/projeler/kac-kaydirdin/${n}-k.webp`, alt: `Kaç Kaydırdın ekran görüntüsü. ${caption}`, caption })),
+    challenges: [
+      { problem: "Yanlış sayıyordu: YouTube menüsünde gezinmek sayıyı artırıyor, Shorts’ta aynı videodayken bile sayı yükseliyordu.", solution: "Sayım baştan yazıldı; artık yeni videoya geçilip hareket durunca 1 artıyor. Menü, yorum ve yarım kaydırmalar eleniyor. Kural 16 senaryoyla sınandı." },
+      { problem: "İlk tasarımdaki beyin karakteri benzer bir uygulamayı andırıyordu.", solution: "Karakter tamamen kaldırıldı. Yerine “kendi kuyunu kazıyorsun” fikri, köstebek Kazım ve lale bahçesi tasarlandı." },
+      { problem: "Xiaomi telefonda uygulama son kullanılanlardan silinince sayaç duruyordu.", solution: "Açılışta ve güncellemede durumu denetleyen bir kontrol ile kapanınca haber veren bir bildirim eklendi. Kalıcı çözüm üzerinde çalışıyorum." },
+    ],
+  },
+  {
     slug: "musicai",
     world: {"bg": "#5b35d5", "fg": "#ffffff", "name": "MUSİCAİ", "line": "Haftada iki şarkı yapıp onayımı bekleyen bot."},
     title: "MUSİCAİ — Yapay Zekâ ile Şarkı Üretim Hattı",
@@ -649,7 +685,7 @@ export const projects = [
 export const apps = [
   { name: "Damla Damla Göl Olur", slug: "damla-damla-gol-olur", icon: "images/projeler/damla-damla-gol-olur/simge.webp", text: "Avucunla su taşıyarak başla, koca bir göl doldur.", play: "" },
   { name: "Lumivane", slug: "lumivane", icon: "images/projeler/lumivane/simge.webp", text: "Telefonu eğ, ışık iplerine tutun, boşlukların üstünden süzül.", play: "" },
-  { name: "Kaç Kaydırdın", slug: "", icon: "", text: "Ayrıntılarını yakında buraya yazacağım.", play: "" },
+  { name: "Kaç Kaydırdın?", slug: "kac-kaydirdin", icon: "images/projeler/kac-kaydirdin/simge.webp", text: "Gün içinde kaç kez kaydırdığını say, hedefini aşmazsan lale açsın.", more: "Nasıl çalışıyor?", play: "" },
 ];
 
 /* Oyunlar: dosyaları public/oyunlar/<slug>/ altında durur, olduğu gibi yayınlanır. */
