@@ -18,7 +18,7 @@ export class IsikHarita{
       vertexShader:'attribute vec4 yer;attribute vec3 rk;uniform vec3 m;varying vec2 p;varying vec4 c;void main(){p=position.xy;vec2 w=(yer.xz-m.xy+p*yer.w)/m.z*2.;c=vec4(rk,dot(rk,vec3(.4,.4,.2))*(yer.y+200.));gl_Position=vec4(w,0.,1.);}',
       fragmentShader:'varying vec2 p;varying vec4 c;void main(){float r=length(p);float s=max(0.,1.-r*r);gl_FragColor=c*s*s/(1.+r*r*7.);}'});
     this.s=new THREE.Scene();const o=new THREE.Mesh(this.g,this.m);o.frustumCulled=false;this.s.add(o);this.c=new THREE.Camera();this.x=1e9}
-  guncelle(x,z,gece){G.gece.value=gece;G.imB.value.w=gece;if(gece<.01||Math.hypot(x-this.x,z-this.z)<14)return;const S=420;x=Math.round(x/(S/720))*(S/720);z=Math.round(z/(S/720))*(S/720);this.x=x;this.z=z;
-    let n=0;for(const q of this.l){if(Math.abs(q[0]-x)>S/2+18||Math.abs(q[2]-z)>S/2+18)continue;if(n>=this.N)break;this.a.setXYZW(n,q[0],q[1],q[2],q[3]);this.r.setXYZ(n,q[4],q[5],q[6]);n++}this.g.instanceCount=n;this.a.needsUpdate=this.r.needsUpdate=true;this.m.uniforms.m.value.set(x,z,S);G.imB.value.set(x,z,S,gece);
+  guncelle(x,z,gece){G.gece.value=gece;G.imB.value.w=gece*.7;if(gece<.01||Math.hypot(x-this.x,z-this.z)<14)return;const S=420;x=Math.round(x/(S/720))*(S/720);z=Math.round(z/(S/720))*(S/720);this.x=x;this.z=z;
+    let n=0;for(const q of this.l){if(Math.abs(q[0]-x)>S/2+18||Math.abs(q[2]-z)>S/2+18)continue;if(n>=this.N)break;this.a.setXYZW(n,q[0],q[1],q[2],q[3]);this.r.setXYZ(n,q[4],q[5],q[6]);n++}this.g.instanceCount=n;this.a.needsUpdate=this.r.needsUpdate=true;this.m.uniforms.m.value.set(x,z,S);G.imB.value.set(x,z,S,gece*.7);
     const k=this.k,e=k.getRenderTarget(),c=new THREE.Color();k.getClearColor(c);const al=k.getClearAlpha();k.setRenderTarget(this.rt);k.setClearColor(0,0);k.clear();k.render(this.s,this.c);k.setRenderTarget(e);k.setClearColor(c,al)}
 }

@@ -1,5 +1,5 @@
 // Çarşı: işten kazanılan oyun parasıyla araç, modifiye, ev, işletme, kıyafet ve yiyecek. Gerçek para yoktur.
-import {enYakin} from './is.js?v=c9475ca2';
+import {enYakin} from './is.js?v=807386aa';
 const lira=v=>v.toLocaleString('tr')+' ₺';
 export const ARAC={motor:['Motosiklet','Kuryelikte yaya gitmekten çok daha hızlı',600],sedan:['Eski sedan','Taksiye çıkılacak en ucuz araba',900],traktor:['Traktör','Yavaş ama tarlada rakipsiz',1000],hatch:['Hatchback','Çevik, çarşıda rahat',1400],dolmus:['Dolmuş','Kalabalık taksi işi için',2200],spor:['Spor araba','Yetiş görevlerinin kralı',6000]};
 const BOYA=['#f2f2ef','#15171a','#a5281e','#1f4fa0','#e0a21a','#1f6b45','#6d3a86','#c9632a'],MOD={m:['Motor gücü',[400,900,1800],'Daha hızlı kalkar, son hızı artar'],t:['Lastik ve fren',[350,800],'Virajda tutunur, çabuk durur'],n:['Nitro',[1500],'']};

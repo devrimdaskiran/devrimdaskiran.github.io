@@ -1,8 +1,8 @@
 // Binalar, çatılar, dükkânlar, camiler ve şehrin eşyaları
 import * as THREE from 'three';
-import {Yigin,rng,renk,kis,tuval,doku,Tampon,KutuYigin} from './temel.js?v=c9475ca2';
-import {yama,G} from './isik.js?v=c9475ca2';
-import {cepheMalzeme,vitrinMalzeme,TURLER} from './cephe.js?v=c9475ca2';
+import {Yigin,rng,renk,kis,tuval,doku,Tampon,KutuYigin} from './temel.js?v=807386aa';
+import {yama,G} from './isik.js?v=807386aa';
+import {cepheMalzeme,vitrinMalzeme,TURLER} from './cephe.js?v=807386aa';
 const BOYA=['#e9e0cd','#dfcba6','#ead8b0','#d2b58c','#e2c5b2','#d3d8cf','#c2d0cd','#e0b98d','#cfa583','#eee9de','#bccad6','#d8a184','#cdc4a8','#c0a88c','#e0d38f','#b9c7ae','#d9d5cc','#e6cfc4','#c98f6d','#a9bccb'].map(renk);
 const VIT={yemek:'#a3281a',kafe:'#5a3a26',market:'#17693f',giyim:'#2b2b33',eczane:'#c1121f',banka:'#174a8c',oto:'#30363c',tel:'#146a9e',ev:'#8a5312',berber:'#23272e',tur:'#0f7c8a',emlak:'#a5611a',firin:'#9a5a1e',kasap:'#b01c1c',ofis:'#5b2320',diger:'#4c5560'};
 class CY extends Yigin{constructor(){super();this.cp=new Tampon(Float32Array);this.ck=new Tampon(Float32Array)}
@@ -151,7 +151,7 @@ export function esyaKur(D,sahne,T,F,kalite,isiklar){
   for(const[x,z]of fl){const c=D.it(x,z,.6);const X=c?c[0]:x,Z=c?c[1]:z,q=D.yol(X,Z);if(q&&q.d<.4)continue;const b=!D.anaBayrak&&(D.anaBayrak=1),H=b?16:9,y=D.yer(X,Z);kat(X,Z).ekle(new THREE.CylinderGeometry(.05,.1,H,8),MT(X,y+H/2,Z),[.85,.86,.87]);const w=b?4.2:2.1,g=new THREE.PlaneGeometry(w,w*2/3,14,1);g.translate(w/2,0,0);const m=new THREE.Mesh(g,bm);m.position.set(X,y+H-w/3-.2,Z);m.castShadow=true;m.userData.w=w;sahne.add(m);bay.push(m);D.nokta(X,Z,.15)}
   // yer adı levhaları
   const tb=D.yerler.length,cv=tuval(1024,2048,(g)=>{D.yerler.forEach(([a],i)=>{const X=i%2*512,Y=(i/2|0)*50;g.fillStyle='#6d1c12';g.fillRect(X,Y,512,50);g.strokeStyle='#fff';g.lineWidth=2;g.strokeRect(X+4,Y+4,504,42);g.fillStyle='#fff';let s=32;do g.font=`600 ${s--}px "Barlow Condensed",sans-serif`;while(g.measureText(a).width>484);g.textAlign='center';g.textBaseline='middle';g.fillText(a,X+256,Y+27)})}),yl=new Yigin();
-  D.yerler.forEach(([a,x,z],i)=>{const Yy=(i/2|0)*50;if(Yy>1996)return;const c=D.it(x,z,1.2);if(c){x=c[0];z=c[1]}const q=D.yol(x,z);if(q&&q.d<1.5){const e=q.s,EX=e.x1-e.x0,EZ=e.z1-e.z0,L=Math.hypot(EX,EZ)||1;let sx=-EZ/L,sz=EX/L;if((x-e.x0)*sx+(z-e.z0)*sz<0){sx=-sx;sz=-sz}x+=sx*(1.5-q.d);z+=sz*(1.5-q.d)}const y=D.yer(x,z),U=i%2/2,V=1-Yy/2048;for(const n of[1,-1])yl.dort([x-1.5*n,y+2.1,z+.05*n],[x+1.5*n,y+2.1,z+.05*n],[x+1.5*n,y+2.42,z+.05*n],[x-1.5*n,y+2.42,z+.05*n],[0,0,n],[[U,V-49/2048],[U+.5,V-49/2048],[U+.5,V],[U,V]]);for(const w of[-1.3,1.3]){kat(x,z).kutu(x+w,y-.1,z,1,0,.06,2.55,.06,[.55,.55,.55]);D.nokta(x+w,z,.08)}});
+  D.yerler.forEach(([a,x,z],i)=>{const Yy=(i/2|0)*50;if(Yy>1996||/Köprüsü|Üst Geçit/.test(a))return;const c=D.it(x,z,1.2);if(c){x=c[0];z=c[1]}const q=D.yol(x,z);if(q&&q.d<1.5){const e=q.s,EX=e.x1-e.x0,EZ=e.z1-e.z0,L=Math.hypot(EX,EZ)||1;let sx=-EZ/L,sz=EX/L;if((x-e.x0)*sx+(z-e.z0)*sz<0){sx=-sx;sz=-sz}x+=sx*(1.5-q.d);z+=sz*(1.5-q.d)}const y=D.yer(x,z),U=i%2/2,V=1-Yy/2048;for(const n of[1,-1])yl.dort([x-1.5*n,y+2.1,z+.05*n],[x+1.5*n,y+2.1,z+.05*n],[x+1.5*n,y+2.42,z+.05*n],[x-1.5*n,y+2.42,z+.05*n],[0,0,n],[[U,V-49/2048],[U+.5,V-49/2048],[U+.5,V],[U,V]]);for(const w of[-1.3,1.3]){kat(x,z).kutu(x+w,y-.1,z,1,0,.06,2.55,.06,[.55,.55,.55]);D.nokta(x+w,z,.08)}});
   sahne.add(new THREE.Mesh(yl.geo(),new THREE.MeshStandardMaterial({map:doku(cv,{tekrar:false}),roughness:.6})));
   // köşelere mavi sokak tabelaları: yalnız haritada adı olan yollar
   {const A=[...new Set(D.yollar.filter(y=>y.ad&&y.sinif!='trunk').map(y=>y.ad))],H=64,cv2=tuval(512,H*A.length,g=>A.forEach((a,i)=>{g.fillStyle='#0b3f94';g.fillRect(0,i*H,512,H);g.strokeStyle='#fff';g.lineWidth=3;g.strokeRect(5,i*H+5,502,H-10);g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';let s=42;do g.font=`600 ${s--}px "Barlow Condensed",sans-serif`;while(g.measureText(a).width>470);g.fillText(a,256,i*H+H/2+2)})),t=new Yigin(),kon=[];

@@ -1,17 +1,17 @@
 // Arazi, yollar, çay, ağaçlar, gökyüzü ve "şurada zemin kaç metre" gibi sorular
 import * as THREE from 'three';
-import {Yigin,rng,kis,ara,renk,tuval,doku} from './temel.js?v=c9475ca2';
-import {G,yama} from './isik.js?v=c9475ca2';
+import {Yigin,rng,kis,ara,renk,tuval,doku} from './temel.js?v=807386aa';
+import {G,yama} from './isik.js?v=807386aa';
 
 // haritadaki dükkân adlarını düzeltir, dükkân olmayanları eler, resmi daireleri mağazadan ayırır
-const isim=a=>{a=a.normalize('NFC').replace(/i\u0307/g,'i').replace(/\s+/g,' ').trim().replace(/[a-zçğıöşü][A-ZÇĞİÖŞÜ]{2,}|[A-ZÇĞİÖŞÜ]{2,}[a-zçğıöşü]/.test(a)?/[^\s-]+/g:/(?!)/,w=>w[0]+w.slice(1).toLocaleLowerCase('tr'));for(const[x,y]of[[/\bCan(?= )/g,'Çan'],['Muftulugu','Müftülüğü'],['Askerlik Subesi Baskanlıgı','Askerlik Şubesi'],['Surucu Kursu','Sürücü Kursu'],[/T K I Çan Linyit.*/,'TKİ Çan Linyit İşletmesi'],[/TKI CLI.*/,'TKİ Çan Linyitleri'],['Ulku Ocakları','Ülkü Ocakları'],['UEDAS','UEDAŞ'],['Maatba','Matbaa'],[/^(Spotçu ikinci el).*/i,'Spotçu İkinci El Eşya'],['Hexxgymofficial','Hexx Gym'],['Çan Ptt','PTT Çan']])a=a.replace(x,y);return a};
+import{isim}from'./adlar.js';
 const tur=(a,k)=>{if(k!='diger')return k;const q=a.normalize('NFC').toLocaleLowerCase('tr');
   if(/hava liman|mezarl|şeytan ta|stadyum|yolu$|apart|sitesi|evleri|lojman|mah\.?$|mah |sokak|konak evleri|büyük tepeköy|eceabat|^çanakkale$|anıtı|pazarı|pazar yeri|fabrika|sahası|spor aktivite|gavs|konaklama|çfl|sır üretim|termik|şantiye|bahçesi$|havuz|koca konak|şehi̇t h|demirken|karşıyaka square/.test(q))return null;
   if(/a-101/.test(q)||/büfe/.test(q))return'market';if(/restaurant|yemek|yörüğün|yeri/.test(q))return'yemek';if(/taksi|rentacar|yıkama|shell|damper|yol yardım|makina|taşımacılık|nakliyat/.test(q))return'oto';
   if(/kırtasiye|kirtasiye|kitap|ticaret|tica|spotçu|karınca|karinca|müzik|music|kuş|çanta|korse|ahşap|mermer|metal|dekorasyon|tarım|çelik|flower|enerji|balbadem|kalem$/.test(q)&&!/kurs/.test(q))return k;return'ofis'};
 export async function yukle(ilerle){
   const ad=['arazi','yollar','binalar','dukkanlar','zemin','agaclar','sokak','yuzey'],o={};let n=0;
-  await Promise.all(ad.map(async a=>{const r=await fetch(`data/${a}.json?v=c9475ca2`);if(!r.ok)throw Error(a+' dosyası gelmedi ('+r.status+')');o[a]=await r.json();ilerle(++n/(ad.length+1))}).concat(fetch('data/insan.json?v=c9475ca2').then(async r=>{if(!r.ok)throw Error('insan dosyası gelmedi ('+r.status+')');o.insan=Uint8Array.from(atob((await r.json()).b),c=>c.charCodeAt(0)).buffer;ilerle(++n/(ad.length+1))})));
+  await Promise.all(ad.map(async a=>{const r=await fetch(`data/${a}.json?v=807386aa`);if(!r.ok)throw Error(a+' dosyası gelmedi ('+r.status+')');o[a]=await r.json();ilerle(++n/(ad.length+1))}).concat(fetch('data/insan.json?v=807386aa').then(async r=>{if(!r.ok)throw Error('insan dosyası gelmedi ('+r.status+')');o.insan=Uint8Array.from(atob((await r.json()).b),c=>c.charCodeAt(0)).buffer;ilerle(++n/(ad.length+1))})));
   return o}
 async function sis(b64){return new Response(new Blob([Uint8Array.from(atob(b64),c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()}
 async function ac(b64){
@@ -27,8 +27,8 @@ export class Dunya{
     this.yollar=v.yollar.map(([sinif,ad,gen,tek,a,b,p],i)=>{const q=coz(p),n=q.length/2,s=new Float32Array(n);for(let k=1;k<n;k++)s[k]=s[k-1]+Math.hypot(q[k*2]-q[k*2-2],q[k*2+1]-q[k*2-1]);return{i,sinif,ad,gen,tek,a,b,p:q,s,boy:s[n-1]}});
     this.dugum=new Map();for(const y of this.yollar)for(const[k,u]of[[y.a,0],[y.b,1]]){if(!this.dugum.has(k))this.dugum.set(k,[]);this.dugum.get(k).push([y,u])}
     this.binalar=v.binalar.map(([tur,h,kat,cati,ob,p])=>({tur,h,kat,cati,ob,p:coz(p)}));
-    this.dukkanlar=v.dukkanlar.map(([ad,kat,bina,kenar,bas,en,x,z])=>({ad:isim(ad),kat:tur(ad,kat),bina,kenar,bas,en,x,z})).filter(d=>d.kat);
-    this.merkez=[-196,22];this.zemin=v.zemin;this.agac=v.agaclar;for(const s of v.sokak)this[s[0]=="yer"?"yerler":s[0]]=s.slice(1);
+    this.dukkanlar=v.dukkanlar.map(([ad,kat,bina,kenar,bas,en,x,z])=>({ad:isim(ad),kat:tur(ad,kat),bina,kenar,bas,en,x,z})).filter(d=>d.kat&&d.ad);
+    this.merkez=[-196,22];this.zemin=v.zemin;this.agac=v.agaclar;for(const s of v.sokak)this[s[0]=="yer"?"yerler":s[0]]=s.slice(1);{const g=new Set();this.yerler=this.yerler.map(([a,...k])=>[isim(a),...k]).filter(q=>q[0]&&!g.has(q[0])&&g.add(q[0]))}
     // komşuluk ızgaraları
     this.yg=new Map();this.bg=new Map();
     const koy=(g,B,x0,z0,x1,z1,o)=>{for(let i=Math.floor(x0/B);i<=Math.floor(x1/B);i++)for(let j=Math.floor(z0/B);j<=Math.floor(z1/B);j++){const k=i*4096+j;let l=g.get(k);l||g.set(k,l=[]);l.push(o)}};

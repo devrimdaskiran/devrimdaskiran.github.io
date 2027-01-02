@@ -1,23 +1,23 @@
 // Ana döngü: girdi, kamera, oyuncu, arayüz
 import * as THREE from 'three';
-import {dokular,kis,ara,aciFark,rng} from './temel.js?v=c9475ca2';
-import {Isler,enYakin} from './is.js?v=c9475ca2';
-import {yukle,Dunya,araziKur,yolKur,agacKur,gokKur,fotoDokular} from './dunya.js?v=c9475ca2';
-import {IsikHarita,G} from './isik.js?v=c9475ca2';
-import {binaKur,esyaKur} from './bina.js?v=c9475ca2';
-import {ozelHazirla,ozelKur} from './ozel.js?v=c9475ca2';
-import {Mac,Kivilcim,Cubbe} from './sehir.js?v=c9475ca2';
-import {Araclar} from './arac.js?v=c9475ca2';
-import {Insanlar} from './insan.js?v=c9475ca2';
-import {Ses} from './ses.js?v=c9475ca2';
-import {Carsi} from './carsi.js?v=c9475ca2';
-import {Harita} from './harita.js?v=c9475ca2';
-import {Polis} from './polis.js?v=c9475ca2';
-import {Canlar} from './can.js?v=c9475ca2';
-import {Hava} from './hava.js?v=c9475ca2';
-import {Hikaye} from './hikaye.js?v=c9475ca2';
-import {Yaris} from './yaris.js?v=c9475ca2';
-import {Konus} from './konus.js?v=c9475ca2';
+import {dokular,kis,ara,aciFark,rng} from './temel.js?v=807386aa';
+import {Isler,enYakin} from './is.js?v=807386aa';
+import {yukle,Dunya,araziKur,yolKur,agacKur,gokKur,fotoDokular} from './dunya.js?v=807386aa';
+import {IsikHarita,G} from './isik.js?v=807386aa';
+import {binaKur,esyaKur} from './bina.js?v=807386aa';
+import {ozelHazirla,ozelKur} from './ozel.js?v=807386aa';
+import {Mac,Kivilcim,Cubbe} from './sehir.js?v=807386aa';
+import {Araclar} from './arac.js?v=807386aa';
+import {Insanlar} from './insan.js?v=807386aa';
+import {Ses} from './ses.js?v=807386aa';
+import {Carsi} from './carsi.js?v=807386aa';
+import {Harita} from './harita.js?v=807386aa';
+import {Polis} from './polis.js?v=807386aa';
+import {Canlar} from './can.js?v=807386aa';
+import {Hava} from './hava.js?v=807386aa';
+import {Hikaye} from './hikaye.js?v=807386aa';
+import {Yaris} from './yaris.js?v=807386aa';
+import {Konus} from './konus.js?v=807386aa';
 
 const $=i=>document.getElementById(i),dokunmatik=matchMedia('(pointer:coarse)').matches&&!matchMedia('(pointer:fine)').matches;
 const depo={al(k,v){try{return JSON.parse(localStorage.getItem('can3d.'+k))??v}catch{return v}},koy(k,v){try{localStorage.setItem('can3d.'+k,JSON.stringify(v))}catch{}}};
@@ -73,22 +73,29 @@ function yuru(dt){const b=insan.ben;let x=(tus.KeyD||tus.ArrowRight?1:0)-(tus.Ke
 let kamYer=null;const kv=new THREE.Vector3(),kb=new THREE.Vector3();
 // telefonda kolay sürüş: çubuğu nereye itersen araç oraya döner, bırakınca yavaşlayıp durur, geri çekince geri gider
 const klavye=()=>tus.KeyW||tus.KeyS||tus.KeyA||tus.KeyD||tus.ArrowUp||tus.ArrowDown||tus.ArrowLeft||tus.ArrowRight;
+// sürüş yardımı: gidilecek yönde engel varsa en yakın boş yöne hafifçe kaydırır, boş yer yoksa yavaşlatır
+function bosYon(a,er){const T=a.T,v=Math.abs(a.v),L=Math.min(24,7+v*1.15),w=T.w/2+.16,y=a.y+1,Y=[];for(const b of arac.hepsi||[]){if(b===a)continue;const dx=b.x-a.x,dz=b.z-a.z;if(dx*dx+dz*dz<(L+6)**2)Y.push([b,Math.sin(b.yon),Math.cos(b.yon),Math.abs(b.v)>.5?b.v:0])}
+  const bos=A=>{const s=Math.sin(A),c=Math.cos(A);for(let u=T.l/2-.3;u<L;u+=.9){const x=a.x+s*u,z=a.z+c*u,t=Math.max(0,u-T.l/2)/Math.max(v,4);for(const[b,bs,bc,bv]of Y){const dx=x-b.x-bs*bv*t,dz=z-b.z-bc*bv*t,i=dx*bs+dz*bc,k=dx*bc-dz*bs;if(Math.abs(i)<b.T.l/2+w*.7&&Math.abs(k)<b.T.w/2+w)return u-T.l/2}if(u>T.l/2&&D.it(x,z,w,y))return u-T.l/2}return L};
+  const A=a.yon+er,f0=bos(A);if(f0>=L)return[er,99];let en=null,ep=1e9;for(const o of[0,.07,-.07,.14,-.14,.22,-.22,.32,-.32,.44,-.44,.58,-.58]){const f=o?bos(A+o):f0,p=Math.abs(o)*1.1+(1-f/L)*1.5+Math.abs(o-(a.kay_||0))*.25;if(p<ep){ep=p;en=[o,f]}}a.kay_=en[0];return[er+en[0],en[1]]}
+// gaz ve fren düğmeli düzende de park etmiş araca ve duvara sürtmemek için direksiyona hafif destek
+function dugmeYardim(a,g,dt){if(g.el||a.v<3){a.ysap=0;return}const x=Math.abs(g.don);if((a.yt=(a.yt||0)-dt)<=0){a.yt=.06;const er=-g.don*.25;a.ysap=bosYon(a,er)[0]-er}g.don=kis(g.don-kis(a.ysap,-.35,.35)*2*(1-.6*x),-1,1)}
 function cubukSur(a,dt){const m=Math.min(1,Math.hypot(ks.x,ks.y)),v=a.v,T=a.T,el=!!ks.el,g={gaz:0,don:0,el,gev:0};if(ks.fren){a.takil=0;return{gaz:-1,don:kis(ks.x*1.1,-1,1),el,gev:0}}
-  // iki engel arasında sıkıştıysa (4 saniye yerinde sayıyorsa) yola alınır
-  if(m>.3||ks.gaz){if(!a.sk||Math.hypot(a.x-a.sk[0],a.z-a.sk[1])>1.6)a.sk=[a.x,a.z,0];else if((a.sk[2]+=dt)>4){a.sk=null;a.kurtul=0;yolaDon();return g}}else a.sk=null;
+  // iki engel arasında sıkıştıysa (6 saniye aynı yerdeyse) yola alınır
+  if(m>.3||ks.gaz){if(!a.sk||Math.hypot(a.x-a.sk[0],a.z-a.sk[1])>5)a.sk=[a.x,a.z,0];else if((a.sk[2]+=dt)>6){a.sk=null;a.kurtul=0;yolaDon();return g}}else a.sk=null;
   if(a.kurtul>0){a.kurtul-=dt;g.gaz=-1;g.don=-a.kurY;return g}
   if(m<.16&&!ks.gaz){g.gev=Math.abs(v)>.3?5:2;a.geri=0;return g}
   let er=m<.16?0:aciFark(bakis.y+Math.atan2(-ks.x,-ks.y),a.yon);const M=Math.abs(er);a.geri=!ks.gaz&&(a.geri?M>1.75:M>2.3);
   if(a.geri){const h=-5.5*m;g.don=kis(ks.x*1.3,-1,1);if(v>.8)g.gaz=-1;else if(v>h)g.gaz=-1;else g.gev=3;return g}
   // çubuk ortadayken araç yolun yönüne kendiliğinden hizalanır
   if(Math.abs(ks.x)<.3&&M<.5){const q=D.yol(a.x,a.z);if(q&&q.d<.5){const r=D.yolda(q.y,q.s);let ye=aciFark(Math.atan2(r[2],r[3]),a.yon);if(Math.abs(ye)>Math.PI/2)ye=aciFark(ye+Math.PI,0);if(Math.abs(ye)<.5)er=er*.35+ye*.9}}
-  const E=Math.abs(er),hd=(ks.gaz?T.hiz:Math.min(T.hiz*.8,a.tur=='spor'?19:T.l>7?12:15)*Math.pow(Math.max(m,.16),1.3))*(1-.62*kis((E-.12)/1.1,0,1)),fk=hd-v;g.gaz=fk>0?kis(fk*.45,.05,1):0;if(fk<-.8)g.gev=Math.min(10,-fk*2.2);g.don=kis(-er*1.7,-1,1);
+  let fren=99;if(!el&&Math.abs(v)>1.5){if((a.yt=(a.yt||0)-dt)<=0){a.yt=.06;const[e,f]=bosYon(a,er);a.ysap=e-er;a.yfr=f}er+=a.ysap;fren=a.yfr>90?99:Math.max(3,Math.sqrt(2*8*Math.max(0,a.yfr-1)))}else a.ysap=0;
+  const E=Math.abs(er),hd=Math.min(fren,(ks.gaz?T.hiz:Math.min(T.hiz*.8,a.tur=='spor'?19:T.l>7?12:15)*Math.pow(Math.max(m,.16),1.3)))*(1-.62*kis((E-.12)/1.1,0,1)),fk=hd-v;g.gaz=fk>0?kis(fk*.45,.05,1):0;if(fk<-.8)g.gev=Math.min(10,-fk*2.2);g.don=kis(-er*1.7,-1,1);
   // duvara dayandıysa biraz geri gelip döner
   a.takil=Math.abs(v)<.5?(a.takil||0)+dt:0;if(a.takil>1.1){a.takil=0;a.kurtul=.9;a.kurY=g.don||1}return g}
 function kamera(dt){
   if(kip=='menu'){const t=zaman*.028,m=D.meydan;const r=230+60*Math.sin(t*.7),x=m[0]-60+Math.cos(t+2.4)*r,z=m[1]+Math.sin(t+2.4)*r;cam.position.set(x,D.arazi(x,z)+78,z);const g=innerWidth>820?-55:0;kb.set(m[0]-60+Math.sin(t+2.4)*g,D.arazi(m[0],m[1])+6,m[1]-Math.cos(t+2.4)*g);cam.lookAt(kb);return}
   const b=binek||insan.ben,a=binek;let L=a?(3.3+a.T.l*.85+Math.abs(a.v)*.045)*uzaklik:3.7*uzaklik,h=a?(a.tur=='kamyon'?2.6:a.tur=='otobus'?2.9:a.tur=='dolmus'?2.2:1.35):b.yuz?1.75:1.62;
-  if(a){const s=performance.now()-sonBak;if(s>900&&Math.abs(a.v)>1.5){const y=a.v<-1&&!(dokunmatik&&ayar.surus)?a.yon+Math.PI:a.yon;bakis.y+=aciFark(y,bakis.y)*Math.min(1,dt*2.6);bakis.p+=(.17-bakis.p)*Math.min(1,dt*1.5)}}
+  if(a){const s=performance.now()-sonBak;if(s>900&&Math.abs(a.v)>1.5){const y=a.v<-1&&!(dokunmatik&&ayar.surus)?a.yon+Math.PI:a.yon;bakis.y+=aciFark(y,bakis.y)*Math.min(1,dt*2.6);bakis.p+=((a.geri?.42:.17)-bakis.p)*Math.min(1,dt*(a.geri?2.5:1.5))}a.gk=ara(a.gk||0,a.geri&&a.v<-.5?2.2:0,Math.min(1,dt*2));L+=a.gk}
   kb.set(b.x,b.y+h,b.z);if(!a){kb.x+=-Math.cos(bakis.y)*.38;kb.z+=Math.sin(bakis.y)*.38}
   const cp=Math.cos(bakis.p),dx=-Math.sin(bakis.y)*cp,dy=Math.sin(bakis.p),dz=-Math.cos(bakis.y)*cp;let l=L;for(let i=1;i<=16;i++){const t=L*i/16,x=kb.x+dx*t,y=kb.y+dy*t,z=kb.z+dz*t;if(D.yakinBina(x,z).some(q=>y<q.y+q.h+.4&&D.icinde(q,x,z))){l=Math.max(.5,t-L/16-.25);break}}
   if(!kamYer)kamYer=l;kamYer=l<kamYer?l:ara(kamYer,l,Math.min(1,dt*4));cam.position.set(kb.x+dx*kamYer,kb.y+dy*kamYer,kb.z+dz*kamYer);let g=D.yer(cam.position.x,cam.position.z,cam.position.y)+.35;const sk=D.suYuk(cam.position.x,cam.position.z);if(sk!=null&&cam.position.y>sk-1.5&&cam.position.y<sk+3)g=Math.max(g,sk+.3);if(cam.position.y<g)cam.position.y=g;if(!a){const t=D.tavan(b.x,b.z,b.y)-.22;if(cam.position.y>t)cam.position.y=t}
@@ -104,7 +111,7 @@ function yerKaydet(){if(kip!='oyun')return;const O=binek||insan.ben;depo.koy('ye
 $('sahne').addEventListener('webglcontextlost',e=>{e.preventDefault();yerKaydet();ipucu('Görüntü kesildi, geri geliyor…',60)});$('sahne').addEventListener('webglcontextrestored',()=>location.reload());
 function adim(dt,cizme){zaman+=dt;if(ayar.saat=='akar')akan=((akan??saat())+dt/60)%24;
   const O=binek||insan.ben;
-  if(kip=='oyun'){if(binek){const a=binek,g=yaris?.kilit?{gaz:0,don:0,el:false,gev:20}:dokunmatik&&ayar.surus&&!klavye()?cubukSur(a,dt):{gaz:(tus.KeyW||tus.ArrowUp?1:0)-(tus.KeyS||tus.ArrowDown?1:0)+ks.gaz-ks.fren,don:kis((tus.KeyD||tus.ArrowRight?1:0)-(tus.KeyA||tus.ArrowLeft?1:0)+ks.x*1.2,-1,1),el:!!(tus.Space||ks.el)};arac.sur(a,g,dt,h=>{ses.carp(h);if(!yaris?.acik)polis?.carpma(h);sarsinti=Math.min(1,h*.05);if(h>4)navigator.vibrate?.(40)});insan.ben.x=a.x;insan.ben.z=a.z;ses.kare(a,g.gaz>0,suUzak,gok.gece);yakin=biri=null}else{yuru(dt);ses.kare(null,0,suUzak,gok.gece)}}
+  if(kip=='oyun'){if(binek){const a=binek,g=yaris?.kilit?{gaz:0,don:0,el:false,gev:20}:dokunmatik&&ayar.surus&&!klavye()?cubukSur(a,dt):{gaz:(tus.KeyW||tus.ArrowUp?1:0)-(tus.KeyS||tus.ArrowDown?1:0)+ks.gaz-ks.fren,don:kis((tus.KeyD||tus.ArrowRight?1:0)-(tus.KeyA||tus.ArrowLeft?1:0)+ks.x*1.2,-1,1),el:!!(tus.Space||ks.el)};if(dokunmatik&&!ayar.surus&&!klavye()&&!yaris?.kilit)dugmeYardim(a,g,dt);arac.sur(a,g,dt,h=>{ses.carp(h);if(!yaris?.acik)polis?.carpma(h);sarsinti=Math.min(1,h*.05);if(h>4)navigator.vibrate?.(40)});insan.ben.x=a.x;insan.ben.z=a.z;ses.kare(a,g.gaz>0,suUzak,gok.gece);yakin=biri=null}else{yuru(dt);ses.kare(null,0,suUzak,gok.gece)}}
   if(kip=='oyun'&&isler)isler.guncelle(dt,zaman);ses.dinle=O;const yon=[Math.sin(bakis.y),Math.cos(bakis.y)];
   if(kip=='menu'){const m=D.meydan;arac.guncelle(dt,{x:m[0]-60,z:m[1],yon:0},null,insan.l,null);insan.guncelle(dt,{x:m[0]-60,z:m[1]},arac.trafik)}
   else{arac.guncelle(dt,insan.ben,yon,insan.l,binek);insan.guncelle(dt,O,binek?arac.trafik.concat(binek):arac.trafik)}
@@ -138,7 +145,7 @@ let dustu=0;const kilitDustu=()=>performance.now()-dustu<400;document.addEventLi
 const eylem=()=>konus?.a?konus.ileri():yakin?bin(yakin):biri&&konus.basla(biri);
 const yolaDon=()=>{const O=binek||insan.ben,e=enYakin(D,O.x,O.z);if(!e)return;const q=D.yolda(e.y,e.s),n=Math.cos(O.yon)*q[3]+Math.sin(O.yon)*q[2]<0?-1:1,o=e.y.tek?0:Math.min(e.y.gen*.25,2.6),yon=Math.atan2(q[2]*n,q[3]*n);let x=q[0]-q[3]*n*o,z=q[1]+q[2]*n*o;if(D.it(x,z,1)){x=q[0];z=q[1]}if(!binek){isinla(x,z,yon);return}Object.assign(binek,{x,z,yon,v:0,yan:0,dir:0,burun:0,suda:0,y:D.yer(x,z)});arac.otur(binek);arac.trafik=arac.trafik.filter(a=>Math.hypot(a.x-x,a.z-z)>9);bakis.y=yon;bakis.p=.17;kamYer=null};
 const korna=()=>{if(!binek)return;ses.korna(binek);for(const a of insan.l)if(!a.dus&&Math.hypot(a.x-binek.x,a.z-binek.z)<13&&a.yolda){a.kac=1.5}};
-const saatIleri=()=>{ayar.saat=SAATLER[(SAATLER.indexOf(ayar.saat)+1)%SAATLER.length];akan=null;depo.koy('ayar',ayar);$('a-saat').value=ayar.saat;ipucu({gercek:'Çan’ın gerçek saati',akar:'Hızlı akan gün','7.2':'Sabah','12.5':'Öğle','18.4':'Akşamüstü','22':'Gece'}[ayar.saat]);hy=4};
+const saatIleri=()=>{ayar.saat=SAATLER[(SAATLER.indexOf(ayar.saat)+1)%SAATLER.length];akan=null;depo.koy('ayar',ayar);$('a-saat').value=ayar.saat;ipucu({gercek:'Çan’ın gerçek saati',akar:'Hızlı akan gün','7.2':'Sabah','12.5':'Öğle','18.4':'Akşamüstü','22':'Gece'}[ayar.saat]);hy=4};$('saat').onclick=saatIleri;
 const bak=(dx,dy,k=1)=>{bakis.y-=dx*.0024*ayar.hassas*k;bakis.p=kis(bakis.p+dy*.002*ayar.hassas*k,-.35,1.25);sonBak=performance.now()};
 const sh=$('sahne');let sur=null;sh.addEventListener('pointerdown',e=>{if(kip!='oyun')return;ses.ac();if(e.pointerType=='mouse'){if(!document.pointerLockElement){try{sh.requestPointerLock?.()?.catch?.(()=>{})}catch{}}}if(sur===null||e.pointerType=='mouse'){sur=e.pointerId;sx=e.clientX;sy=e.clientY;try{sh.setPointerCapture(e.pointerId)}catch{}}});let sx=0,sy=0;
 sh.addEventListener('pointermove',e=>{if(kip!='oyun')return;if(document.pointerLockElement){bak(kis(e.movementX,-200,200),kis(e.movementY,-200,200));return}if(e.pointerId===sur){bak(e.clientX-sx,e.clientY-sy,e.pointerType=='mouse'?1.6:2.3);sx=e.clientX;sy=e.clientY}});
@@ -174,7 +181,7 @@ $('a-kalite').onchange=e=>{ayar.kalite=+e.target.value;depo.koy('ayar',ayar);ara
 $('a-menu').onclick=()=>{$('ayar').close();yerKaydet();menuKur();polis.bitir();yaris.birak();konus.bitir();ses.sus();if(binek)inis(true);kip='menu';$('menu').hidden=false;$('hud').hidden=true};
 let notlar=depo.al('notlar',[]);notlar=Array.isArray(notlar)?notlar.filter(n=>n&&typeof n.t=='string'):[];function notCiz(){$('n-liste').replaceChildren(...notlar.map((n,i)=>{const l=document.createElement('li'),s=document.createElement('span'),b=document.createElement('button');s.textContent=n.t+(n.y?' ('+n.y+')':'');b.textContent='Sil';b.onclick=()=>{notlar.splice(i,1);depo.koy('notlar',notlar);notCiz()};l.append(s,b);return l}));$('n-kopya').hidden=!notlar.length}
 // geri bildirim: web3forms üzerinden oyunu yapanın e-postasına düşer; anahtar herkese açık türdendir
-const GERI={adres:'https://api.web3forms.com/submit',anahtar:'8911a967-89e9-4e40-889b-909d3f3dca3c',surum:9};
+const GERI={adres:'https://api.web3forms.com/submit',anahtar:'8911a967-89e9-4e40-889b-909d3f3dca3c',surum:10};
 const geriAc=()=>{$('g-durum').textContent='';$('g-kopya').hidden=true;ac($('geri'));dokunmatik||$('g-yazi').focus()};
 const geriMetin=()=>{const b=binek||insan.ben;return[$('g-yazi').value.trim(),'',`Gönderen: ${$('g-ad').value.trim()||'adsız'}`,`Yer: x ${Math.round(b.x)}, z ${Math.round(b.z)}${$('sokak').textContent?' · '+$('sokak').textContent:''}`,`Durum: ${binek?binek.T.ad+' sürüyor':'yaya'}, oyun saati ${$('saat').textContent}`,`Sürüm ${GERI.surum} · ${dokunmatik?'telefon ya da tablet':'bilgisayar'} · ${innerWidth}x${innerHeight} · ${/Edg|Firefox|Chrome|Safari/.exec(navigator.userAgent)?.[0]||'başka tarayıcı'}`].join('\n')};
 $('g-form').onsubmit=async e=>{e.preventDefault();const y=$('g-yazi').value.trim(),d=$('g-durum');if(y.length<3){d.textContent='Önce bir şeyler yaz.';return}if(Date.now()-depo.al('geriT',0)<20000){d.textContent='Az önce gönderdin, birkaç saniye bekle.';return}$('g-yolla').disabled=true;d.textContent='Gönderiliyor…';

@@ -1,11 +1,12 @@
 // Şehre saklı 20 altın çan: bulanı para kazandırır; yerleri haritadaki gerçek yerlerin yanındadır
+import{isim}from'./adlar.js';
 import * as THREE from 'three';
-import {enYakin} from './is.js?v=c9475ca2';
+import {enYakin} from './is.js?v=807386aa';
 const YER=['Şehir Meydanı','Menderes Parkı','Çarşı Cami','Kaynanalar Parkı','İda Parkı','Çan Otogar','Dr. İbrahim Bodur Stadyumu','Çan Kaymakamlığı','Çan Lisesi','Çan Fen Lisesi','Akşemseddin Cami','Yeni Cami','Fatih Cami','Çan Belediyesi Termal Park','Garip Analar Piknik Alanı','Çan Meslek Yüksekokulu','Cumhuriyet İlkokulu','Sadullah Kozlıu Parkı','Erenler camii','Çan Belediyesi İsmet İnönü Parkı','Çan Merkez Anadolu Lisesi','Etili','Harmanlar Spor Aktivite Alanı','Çan Anaokulu'];
 export const ODUL=100,BUYUK=3000;
 export class Canlar{
   constructor(D,sahne,o){Object.assign(this,o);this.D=D;const b=this.depo.al('can',[]);this.b=new Set(Array.isArray(b)?b.filter(q=>typeof q=='string'):[]);this.l=[];
-    for(const ad of YER){if(this.l.length>=20)break;const q=D.yerler.find(q=>q[0]==ad);if(!q)continue;const e=this.bosluk(q[1],q[2],ad.length);if(e)this.l.push({ad,x:e[0],z:e[1],y:D.yer(e[0],e[1])})}
+    for(const ad of YER){if(this.l.length>=20)break;const q=D.yerler.find(q=>q[0]==isim(ad));if(!q)continue;const e=this.bosluk(q[1],q[2],ad.length);if(e)this.l.push({ad,x:e[0],z:e[1],y:D.yer(e[0],e[1])})}
     for(const ad of this.b)if(!this.l.some(q=>q.ad==ad))this.b.delete(ad);
     const p=[[.02,.62],[.07,.61],[.13,.57],[.17,.48],[.19,.34],[.23,.18],[.31,.06],[.36,0],[.33,0],[.27,.07],[.2,.2],[.15,.45],[.02,.53]].map(q=>new THREE.Vector2(...q)),m=new THREE.MeshStandardMaterial({color:'#f2b632',metalness:.85,roughness:.22,emissive:'#7a4a00',emissiveIntensity:.5,side:THREE.DoubleSide});
     this.m=new THREE.InstancedMesh(new THREE.LatheGeometry(p,28),m,20);this.t=new THREE.InstancedMesh(new THREE.SphereGeometry(.075,12,8),m,20);this.k=new THREE.InstancedMesh(new THREE.TorusGeometry(.07,.022,8,18),m,20);this.h=new THREE.InstancedMesh(new THREE.RingGeometry(.55,.72,32).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:'#ffc845',transparent:true,opacity:.6,depthWrite:false}),20);
